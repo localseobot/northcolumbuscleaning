@@ -1395,10 +1395,10 @@ def write_vercel_json(rmap):
     redirects = [
         # The vercel.app alias serves the same site; send it to the real domain.
         {"source": "/:path*", "has": [{"type": "host", "value": "northcolumbuscleaning.vercel.app"}],
-         "destination": f"{BASE}/:path*", "permanent": True},
+         "destination": f"{BASE}/:path*", "statusCode": 301},
     ]
-    redirects += [{"source": s, "destination": d, "permanent": True} for s, d in MANUAL_REDIRECTS]
-    redirects += [{"source": s, "destination": d, "permanent": True} for s, d in sorted(rmap.items())]
+    redirects += [{"source": s, "destination": d, "statusCode": 301} for s, d in MANUAL_REDIRECTS]
+    redirects += [{"source": s, "destination": d, "statusCode": 301} for s, d in sorted(rmap.items())]
     cfg["redirects"] = redirects
     p.write_text(json.dumps(cfg, indent=2) + "\n")
     print(f"  wrote vercel.json ({len(redirects)} redirects)")
