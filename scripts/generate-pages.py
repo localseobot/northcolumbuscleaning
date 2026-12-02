@@ -5,6 +5,7 @@ Run from the project root: python3 scripts/generate-pages.py
 """
 import json
 import os
+import re
 from pathlib import Path
 from urllib.parse import quote_plus
 
@@ -805,6 +806,7 @@ def header(phone=MAIN_PHONE):
         <a href="/services">Services</a>
         <a href="/locations">Areas</a>
         <a href="/quote">Contact</a>
+        <a href="/blog">Blog</a>
         <a href="/#owner">About</a>
         <a href="/#faq">FAQ</a>
         <a href="tel:{phone['e164']}" class="nav-call"{phone['attr']}>{phone['display']}</a>
@@ -1801,6 +1803,29 @@ def services_hub():
 
 # ============ SITEMAP ============
 
+BLOG_DIR = ROOT / "blog"
+BLOG_DATE_RE = re.compile(r'"date(?:Modified|Published)":\s*"(\d{4}-\d{2}-\d{2})"')
+
+
+def blog_post_lastmod(path):
+    """Newest dateModified/datePublished in a post's JSON-LD."""
+    dates = BLOG_DATE_RE.findall(path.read_text(encoding="utf-8"))
+    if not dates:
+        raise SystemExit(f"{path.relative_to(ROOT)}: no datePublished/dateModified found")
+    return max(dates)
+
+
+def blog_sitemap_urls(base):
+    """Blog index plus every post in blog/. The blog pages are hand-written,
+    not generated here; the index takes the newest post's date."""
+    posts = sorted(p for p in BLOG_DIR.glob("*.html") if p.name != "index.html")
+    if not posts:
+        return []
+    post_urls = [(f"{base}/blog/{p.stem}", "0.6", "monthly", blog_post_lastmod(p)) for p in posts]
+    index_lastmod = max(u[3] for u in post_urls)
+    return [(f"{base}/blog", "0.6", "monthly", index_lastmod), *post_urls]
+
+
 def sitemap():
     """Generate sitemap.xml covering every page."""
     base = "https://northcolumbuscleaning.com"
@@ -1820,11 +1845,14 @@ def sitemap():
     for s in SERVICES:
         for n in NEIGHBORHOODS:
             urls.append((f"{base}/services/{s['slug']}/{n['slug']}", "0.7", "monthly"))
+    urls.extend(blog_sitemap_urls(base))
 
-    url_blocks = "\n".join(
-        f"  <url>\n    <loc>{u}</loc>\n    <changefreq>{freq}</changefreq>\n    <priority>{p}</priority>\n  </url>"
-        for u, p, freq in urls
-    )
+    def url_block(u, p, freq, lastmod=None):
+        lastmod_line = f"\n    <lastmod>{lastmod}</lastmod>" if lastmod else ""
+        return (f"  <url>\n    <loc>{u}</loc>{lastmod_line}\n    <changefreq>{freq}</changefreq>"
+                f"\n    <priority>{p}</priority>\n  </url>")
+
+    url_blocks = "\n".join(url_block(*entry) for entry in urls)
     return f"""<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 {url_blocks}
