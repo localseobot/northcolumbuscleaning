@@ -1119,7 +1119,7 @@ def combo_page(s, n):
     <div class="container">
       <div class="section-head">
         <span class="eyebrow">What&rsquo;s included</span>
-        <h2>What&rsquo;s included in our {s['name'].lower()} in {n['name']}</h2>
+        <h2>What&rsquo;s included in our {s['name'].lower()} in {n['name']}, OH</h2>
         <p class="section-sub">{s['intro']}</p>
       </div>
       <ul class="included-list">
@@ -1132,7 +1132,7 @@ def combo_page(s, n):
     <div class="container">
       <div class="section-head">
         <span class="eyebrow">Why {n['name']} picks us</span>
-        <h2>Why {n['name']} homes and businesses choose us for {s['name'].lower()}</h2>
+        <h2>Why {n['name']}, OH homes and businesses choose us for {s['name'].lower()}</h2>
       </div>
       <div class="grid benefits-grid">
         <div class="benefit"><h4>We clean here weekly</h4><p>Our crews are in {n['name']} regularly &mdash; we know the area, the home styles, and the traffic patterns.</p></div>
@@ -1259,7 +1259,7 @@ def location_page(n):
     <div class="container">
       <div class="section-head">
         <span class="eyebrow">Local crews</span>
-        <h2>Why {n['name']} homes and businesses choose us</h2>
+        <h2>Why {n['name']}, OH homes and businesses choose us</h2>
       </div>
       <div class="grid benefits-grid">
         <div class="benefit"><h4>We know the area</h4><p>From older homes with original woodwork to newer builds with modern finishes, our crews clean across {n['name']} every week.</p></div>
@@ -1372,7 +1372,7 @@ def service_page(s):
     <div class="container">
       <div class="section-head">
         <span class="eyebrow">Service area</span>
-        <h2>{s['name']} service areas around Columbus</h2>
+        <h2>{s['name']} service areas around Columbus, OH</h2>
         <p class="section-sub">Across Franklin, Delaware, Fairfield, and Pickaway counties. Each link is {s['name'].lower()} in that neighborhood. For a full local overview, start from our <a href="/locations">service areas</a>.</p>
       </div>
       <ul class="areas-list">
@@ -1597,7 +1597,7 @@ def office_page(o):
     <div class="container">
       <div class="section-head">
         <span class="eyebrow">What we clean</span>
-        <h2>Cleaning services from our {place} office</h2>
+        <h2>Cleaning services from our {place}, OH office</h2>
         <p class="section-sub">{c['services_sub']}</p>
       </div>
       <div class="grid services-grid">
@@ -1610,7 +1610,7 @@ def office_page(o):
     <div class="container">
       <div class="section-head">
         <span class="eyebrow">Areas served</span>
-        <h2>Towns and neighborhoods near the {place} office</h2>
+        <h2>Towns and neighborhoods near the {place}, OH office</h2>
         <p class="section-sub">{c['areas_from']} it&rsquo;s a short drive to {nearby_sentence}. Somewhere else? See <a href="/locations">every area we serve</a>.</p>
       </div>
       <div class="grid areas-grid">
@@ -1635,7 +1635,7 @@ def office_page(o):
     <div class="container">
       <div class="section-head">
         <span class="eyebrow">Questions</span>
-        <h2>{place} office questions</h2>
+        <h2>{place}, OH office questions</h2>
       </div>
       <div class="faq">
         <details>
@@ -1674,7 +1674,7 @@ def locations_hub():
     title = "Cleaning Service Areas Around Columbus, OH"
     desc = (
         f"Cleaning services across {n_count} Columbus, OH neighborhoods and suburbs "
-        f"&mdash; Worthington, Dublin, Grove City, Canal Winchester, and more. "
+        f"&mdash; Worthington, OH, Dublin, OH, Grove City, OH, Canal Winchester, OH, and more. "
         f"Call {PHONE_DISPLAY}."
     )
     cards = "\n".join(f"""        <a class="area-card" href="/locations/{n['slug']}">
