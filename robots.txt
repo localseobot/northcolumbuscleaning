@@ -1,9 +1,11 @@
+# North Columbus Cleaning
+# Public pages are open to all search and AI crawlers (Googlebot, Bingbot,
+# OAI-SearchBot, GPTBot, PerplexityBot, ClaudeBot, and others).
 User-agent: *
 Allow: /
 
-# The buyer's dashboard and its API are private — the signed link is the
-# credential, and none of it should ever appear in a search result.
+# Private: the buyer's dashboard and the serverless API.
 Disallow: /dashboard
-Disallow: /api/buyer/
+Disallow: /api/
 
-Sitemap: https://northcolumbuscleaning.com/sitemap.xml
+Sitemap: https://www.northcolumbuscleaning.com/sitemap.xml

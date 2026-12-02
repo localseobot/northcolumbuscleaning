@@ -12,8 +12,16 @@ within seconds, and prove what was delivered.
 ## The public site quotes no prices
 
 Because we do not do the work, we cannot promise what it costs. No page,
-form, popup, or meta description may show a dollar figure, a discount
-percentage, or an "instant price" to a homeowner. The site's only job is to
+form, popup, or meta description may show **our** price, a discount
+percentage, or an "instant price" to a homeowner.
+
+The one exception (owner decision, December 2026): service pages and cost
+guides may show **published third-party market estimates** (HomeAdvisor,
+Angi, HomeGuide, ISSA) so the site can answer "how much does it cost"
+searches. Every such figure must come from `PRICE_SOURCES` in
+`scripts/site_data.py` (or the cited sources section of a guide), be
+attributed where it appears, and be labelled as a market estimate, not a
+North Columbus Cleaning price. The site's only job is to
 produce **a phone call or a short form fill**; the buyer quotes the job on
 the call back.
 
@@ -320,8 +328,39 @@ step. Node 24.
 python3 -m http.server 8000   # serve the static site locally
 ```
 
-Location and service pages under `locations/` and `services/` are generated
-by `scripts/generate-pages.py` — edit the template there, not the output.
+### How the public pages are built
+
+Almost every public page is generated. Edit the sources, then rebuild:
+
+```sh
+python3 scripts/generate-pages.py   # writes pages, sitemaps, robots.txt, vercel.json redirects
+python3 scripts/qa-site.py          # SEO checks: links, titles, canonicals, schema, sitemaps
+```
+
+| Source | What it controls |
+|---|---|
+| `scripts/site_data.py` | Business NAP (must match the Google Business Profile), services, service areas, which service-in-town pages exist (`COMBOS`), price sources |
+| `content/blog/*.html` | Blog articles: a JSON `<!--meta -->` block (title, SEO title, description, FAQ) plus the article body |
+| `scripts/generate-pages.py` | Templates, structured data, sitemaps, redirects |
+
+Generated: `services/`, `locations/`, `blog/`, `about.html`, `sitemap*.xml`,
+`robots.txt`, and the `redirects` list in `vercel.json`. The hand-written
+pages (`index.html`, `quote.html`, `privacy.html`, `sms-terms.html`) keep
+their own content, but the generator rewrites their nav, footer, structured
+data, and any internal links that point at retired URLs.
+
+Rules the generator enforces:
+
+- **One canonical host:** `https://www.northcolumbuscleaning.com` (the apex
+  domain redirects there on Vercel).
+- **One business entity:** a single `HouseholdCleaningService` node
+  (`/#business`) with the Sunbury address, used on every page. Town pages
+  are service areas, never offices.
+- **Service-in-town pages only where they add something:** add a
+  `(service, town)` entry to `COMBOS` with its own local copy. Anything not
+  listed redirects (301) to the town page.
+- **Retired URLs always redirect:** `redirect_map()` builds them; the QA
+  script fails on redirect chains, links to redirected URLs, and broken links.
 
 ## Still to wind down
 
