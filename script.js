@@ -47,6 +47,46 @@ window.__NCC_LOCATION_PHONE = (function () {
     .catch(function () {});
 })();
 
+// ---------------------------------------------------------------------------
+// Attribution: remember where this visit started (first page, referrer, UTM
+// tags) so every lead can say which landing page produced it, and expose
+// phone-click and lead events on window.dataLayer for GA4 / Tag Manager.
+// ---------------------------------------------------------------------------
+window.__nccAttribution = (function () {
+  var KEY = 'ncc_attribution';
+  var data = null;
+  try { data = JSON.parse(sessionStorage.getItem(KEY) || 'null'); } catch (_) {}
+  if (!data) {
+    var params = new URLSearchParams(window.location.search);
+    var utm = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'gclid']
+      .filter(function (k) { return params.get(k); })
+      .map(function (k) { return k + '=' + params.get(k); })
+      .join('&');
+    var ref = document.referrer || '';
+    if (ref.indexOf(window.location.host) !== -1) ref = '';
+    data = { landing: window.location.pathname, referrer: ref, utm: utm };
+    try { sessionStorage.setItem(KEY, JSON.stringify(data)); } catch (_) {}
+  }
+  return data;
+})();
+
+window.__nccTrack = function (event, extra) {
+  var payload = {
+    event: event,
+    page_path: window.location.pathname,
+    landing_page: (window.__nccAttribution || {}).landing || ''
+  };
+  for (var k in (extra || {})) payload[k] = extra[k];
+  window.dataLayer = window.dataLayer || [];
+  window.dataLayer.push(payload);
+  if (typeof window.gtag === 'function') window.gtag('event', event, payload);
+};
+
+document.addEventListener('click', function (e) {
+  var a = e.target && e.target.closest ? e.target.closest('a[href^="tel:"]') : null;
+  if (a) window.__nccTrack('phone_click', { link_location: a.className || 'link' });
+});
+
 // Mobile nav toggle + backdrop overlay
 (function () {
   var toggle = document.getElementById('nav-toggle');
@@ -177,6 +217,9 @@ window.__nccWireLeadForm = (function () {
           bedrooms: val(form, 'bedrooms'),
           bathrooms: val(form, 'bathrooms'),
           page: window.location.pathname,
+          landing: (window.__nccAttribution || {}).landing || '',
+          referrer: (window.__nccAttribution || {}).referrer || '',
+          utm: (window.__nccAttribution || {}).utm || '',
           website: val(form, 'website')
         })
       })
@@ -187,6 +230,7 @@ window.__nccWireLeadForm = (function () {
           });
         })
         .then(function () {
+          window.__nccTrack('generate_lead', { form_source: source || 'form' });
           successPanel(form, phone);
         })
         .catch(function (err) {

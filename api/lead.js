@@ -6,7 +6,7 @@
 // visitor's mail client, which meant a lead only arrived if the visitor had a
 // configured mail app and actually pressed send. Most didn't.
 //
-// POST { name, email, phone, service, message, sqft?, bedrooms?, bathrooms?, page?, website? }
+// POST { name, email, phone, service, message, sqft?, bedrooms?, bathrooms?, page?, landing?, referrer?, utm?, website? }
 // → 200 { ok: true }
 //
 // The handler answers 200 as long as we captured something usable. A visitor
@@ -77,6 +77,9 @@ export default async function handler(req, res) {
     body.bedrooms ? `${s(body.bedrooms, 10)} bed` : "",
     body.bathrooms ? `${s(body.bathrooms, 10)} bath` : "",
     body.page ? `Submitted from ${s(body.page, 120)}` : "",
+    body.landing && body.landing !== body.page ? `First landing page: ${s(body.landing, 120)}` : "",
+    body.referrer ? `Referrer: ${s(body.referrer, 200)}` : "",
+    body.utm ? `Campaign: ${s(body.utm, 300)}` : "",
   ]
     .filter(Boolean)
     .join("\n");

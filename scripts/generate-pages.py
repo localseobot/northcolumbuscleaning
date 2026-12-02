@@ -1,746 +1,243 @@
 #!/usr/bin/env python3
-"""Generate location and service pages for northcolumbuscleaning.com.
+"""Build the public pages of northcolumbuscleaning.com.
 
-Run from the project root: python3 scripts/generate-pages.py
+Run from the project root:  python3 scripts/generate-pages.py
+
+Writes:
+  services/*.html, services/<service>/<town>.html  (only pages in COMBOS)
+  locations/*.html, about.html, blog/*.html (from content/blog/*.html)
+  sitemap.xml (index) + sitemap-*.xml, robots.txt, vercel.json redirects
+And updates the shared header nav, footer, structured data, and internal
+links of the hand-written pages (index, quote, privacy, sms-terms, review).
+
+Copy lives in scripts/site_data.py; article bodies live in content/blog/.
+Edit those, not the generated HTML.
 """
+import datetime
+import html
 import json
-import os
+import re
+import subprocess
 from pathlib import Path
-from urllib.parse import quote_plus
+
+from site_data import (
+    BASE, BUSINESS, COMBOS, EMAIL, FORM_OPTIONS, LOCATION_BY_SLUG, LOCATIONS,
+    OLD_LOCATION_SLUGS, OLD_SERVICE_SLUGS, PHONE_DISPLAY, PHONE_E164, PHONE_SCHEMA,
+    PRICE_SOURCES, SERVICE_BY_SLUG, SERVICES, TRUST, place_name,
+)
 
 ROOT = Path(__file__).parent.parent
+TODAY = datetime.date.today().isoformat()
+BRAND = "North Columbus Cleaning"
+BIZ_ID = f"{BASE}/#business"
+SITE_ID = f"{BASE}/#website"
 
-# Public click-to-call fallback baked into generated HTML. Runtime overlay
-# in /script.js replaces this when TRACKING_NUMBER is set in Vercel.
-PHONE_E164 = "+16143522588"
-PHONE_DISPLAY = "(614) 352-2588"
-PHONE_SCHEMA = "+1-614-352-2588"
-
-# Shared header, footer, and CTA pieces take one of these. "attr" marks links
-# that script.js must not rewrite to the tracking number.
-MAIN_PHONE = {"e164": PHONE_E164, "display": PHONE_DISPLAY, "attr": ""}
-
-# ============ DATA ============
-NEIGHBORHOODS = [
-    {
-        "slug": "worthington",
-        "name": "Worthington",
-        "county": "Franklin County",
-        "zips": ["43085", "43235"],
-        "blurb": (
-            "Historic Worthington sits directly north of Columbus along High Street, with "
-            "Old Worthington's walkable core of 19th-century storefronts, a top-rated school "
-            "district, and a mix of century homes and modern builds. We clean across "
-            "Worthington Hills, Colonial Hills, Linworth, and Rush Creek Village."
-        ),
-    },
-    {
-        "slug": "clintonville",
-        "name": "Clintonville",
-        "county": "Franklin County",
-        "zips": ["43202", "43214", "43224"],
-        "blurb": (
-            "Clintonville's tree-lined streets and pre-war bungalows stretch from the Ohio "
-            "State campus up to Morse Road. It's a neighborhood of older homes with character "
-            "— and with character comes crown molding, radiators, and hardwood floors that "
-            "need someone who knows how to clean them properly."
-        ),
-    },
-    {
-        "slug": "westerville",
-        "name": "Westerville",
-        "county": "Franklin County",
-        "zips": ["43081", "43082", "43086"],
-        "blurb": (
-            "Home to Otterbein University and Uptown Westerville's brick sidewalks, "
-            "Westerville covers a wide mix of homes from historic uptown streets to newer "
-            "subdivisions along Africa Road and State Route 3. Whatever kind of house you're "
-            "in, we have a crew familiar with it."
-        ),
-    },
-    {
-        "slug": "dublin",
-        "name": "Dublin",
-        "county": "Franklin County",
-        "zips": ["43016", "43017", "43054"],
-        "blurb": (
-            "Dublin runs from the Scioto River west past the Memorial Tournament grounds. "
-            "Whether you're in Muirfield Village, Tartan Fields, Historic Dublin, or one of "
-            "the newer developments near Bridge Street, we keep homes and offices looking "
-            "sharp across the zip."
-        ),
-    },
-    {
-        "slug": "powell",
-        "name": "Powell",
-        "county": "Delaware County",
-        "zips": ["43065"],
-        "blurb": (
-            "Powell's quick growth along Sawmill Parkway and Liberty Road means a lot of "
-            "newer construction, big kitchens, and families juggling schedules. Recurring "
-            "cleaning is popular here — same crew, same day, every other week."
-        ),
-    },
-    {
-        "slug": "upper-arlington",
-        "name": "Upper Arlington",
-        "county": "Franklin County",
-        "zips": ["43220", "43221"],
-        "blurb": (
-            "Upper Arlington — UA to locals — sits just west of the Ohio State campus. The "
-            "mix of 1920s English Tudors, mid-century ranches, and new builds in Tremont "
-            "means no two cleans look the same. We bring the right products for stone, "
-            "hardwood, and original tile."
-        ),
-    },
-    {
-        "slug": "new-albany",
-        "name": "New Albany",
-        "county": "Franklin County",
-        "zips": ["43054"],
-        "blurb": (
-            "New Albany's planned Georgian architecture, white fences, and bluestone walks "
-            "create a specific look — and the homes inside match. We handle estate-sized "
-            "properties as well as the newer builds in the Country Club, Upland, and Edge "
-            "neighborhoods."
-        ),
-    },
-    {
-        "slug": "gahanna",
-        "name": "Gahanna",
-        "county": "Franklin County",
-        "zips": ["43230"],
-        "blurb": (
-            "Gahanna's Creekside District has brought new restaurants and businesses to the "
-            "area, and the surrounding neighborhoods run the gamut from split-levels along "
-            "Hamilton Road to newer homes in Academy Park and Royal Manor. Whatever kind of "
-            "space you have, we clean it."
-        ),
-    },
-    {
-        "slug": "polaris",
-        "name": "Polaris",
-        "county": "Delaware County",
-        "zips": ["43240"],
-        "blurb": (
-            "The Polaris area — around Polaris Parkway and I-71 — is a hub of newer homes, "
-            "offices, and retail. With so much construction dust and drive-through traffic, "
-            "deep cleans and recurring service are what most of our Polaris clients ask for."
-        ),
-    },
-    {
-        "slug": "lewis-center",
-        "name": "Lewis Center",
-        "county": "Delaware County",
-        "zips": ["43035"],
-        "blurb": (
-            "Lewis Center sits between Polaris and Delaware along US-23, with rapid growth "
-            "in the Cheshire, Olentangy, and Highbanks areas. New homes, young families, and "
-            "full schedules — we're a short drive from anywhere in the township."
-        ),
-    },
-    {
-        "slug": "delaware",
-        "name": "Delaware",
-        "county": "Delaware County",
-        "zips": ["43015"],
-        "blurb": (
-            "The city of Delaware — home to Ohio Wesleyan University — combines a historic "
-            "downtown with a growing west side along Sawmill Parkway. We clean homes, "
-            "student rentals, and offices throughout Delaware and out to the county edge."
-        ),
-    },
-    {
-        "slug": "hilliard",
-        "name": "Hilliard",
-        "county": "Franklin County",
-        "zips": ["43026"],
-        "blurb": (
-            "Hilliard's Old Hilliard district and the newer Hilliard Station Park have "
-            "turned this west-side suburb into a destination. We clean across Brookfield, "
-            "Heritage, and the established neighborhoods around Hilliard Davidson and "
-            "Bradley high schools."
-        ),
-    },
-    {
-        "slug": "grove-city",
-        "name": "Grove City",
-        "county": "Franklin County",
-        "zips": ["43123"],
-        "blurb": (
-            "Grove City sits southwest of downtown Columbus, a short hop down I-71 to a "
-            "walkable Town Center and the old Beulah Park grounds, now a neighborhood of "
-            "new homes beside a large central park. We clean across Beulah Park, the "
-            "Broadway corridor, and established streets off Stringtown and Hoover roads."
-        ),
-    },
-    {
-        "slug": "groveport",
-        "name": "Groveport",
-        "county": "Franklin County",
-        "zips": ["43125"],
-        "blurb": (
-            "Groveport is a canal-era town about 11 miles southeast of downtown, with a "
-            "compact Main Street, Blacklick Creek, and neighborhoods that spread toward "
-            "Hamilton Road and the Groveport Recreation Center. Homes here run from older "
-            "village houses to newer builds, and we clean both."
-        ),
-    },
-    {
-        "slug": "obetz",
-        "name": "Obetz",
-        "county": "Franklin County",
-        "zips": ["43207"],
-        "blurb": (
-            "Obetz is a south-side village inside the I-270 loop, about seven miles from "
-            "downtown along Alum Creek Drive. Fortress Obetz and Memorial Park sit beside "
-            "a mix of ranch houses, newer streets, and small businesses in the 43207 zip. "
-            "We cover the village and the blocks just around it."
-        ),
-    },
-    {
-        "slug": "canal-winchester",
-        "name": "Canal Winchester",
-        "county": "Franklin County",
-        "zips": ["43110"],
-        "blurb": (
-            "Canal Winchester is about 16 miles southeast of downtown, where a historic "
-            "canal-town center meets newer subdivisions and retail along Gender Road. The "
-            "city reaches into Fairfield County in the 43110 zip — brick storefronts "
-            "downtown, and larger family homes toward US-33."
-        ),
-    },
-    {
-        "slug": "lockbourne",
-        "name": "Lockbourne",
-        "county": "Franklin County",
-        "zips": ["43137"],
-        "blurb": (
-            "Lockbourne is a small village about 13 miles south of downtown, just past "
-            "Rickenbacker, with residential streets off Lockbourne Road and the old canal "
-            "corridor. The 43137 zip is quiet and spread out. We still make the drive for "
-            "homes and the small businesses that need a regular crew."
-        ),
-    },
-    {
-        "slug": "commercial-point",
-        "name": "Commercial Point",
-        "county": "Pickaway County",
-        "zips": ["43116"],
-        "blurb": (
-            "Commercial Point is a growing Pickaway County village about 18 miles south of "
-            "Columbus along US-23. The old Main Street core is surrounded by newer "
-            "subdivisions as the town fills in between the Scioto River and the Teays "
-            "Valley schools. Most visits here are family homes in the 43116 zip."
-        ),
-    },
-    {
-        "slug": "ashville",
-        "name": "Ashville",
-        "county": "Pickaway County",
-        "zips": ["43103"],
-        "blurb": (
-            "Ashville sits on US-23 in Pickaway County, roughly 20 miles south of downtown "
-            "Columbus, with a historic railroad depot and a walkable downtown. Teays Valley "
-            "schools draw families into the 43103 zip, where we clean older village houses "
-            "and the newer homes going up on the edges of town."
-        ),
-    },
-    {
-        "slug": "lithopolis",
-        "name": "Lithopolis",
-        "county": "Fairfield County",
-        "zips": ["43136"],
-        "blurb": (
-            "Lithopolis is a small Fairfield County village about 17 miles southeast of "
-            "Columbus, just south of Canal Winchester. The landmark is the Wagnalls "
-            "Memorial — library and theater on East Columbus Street — with brick homes and "
-            "newer streets filling the 43136 zip around it."
-        ),
-    },
-    {
-        "slug": "urbancrest",
-        "name": "Urbancrest",
-        "county": "Franklin County",
-        "zips": ["43123"],
-        "blurb": (
-            "Urbancrest is a small Franklin County village tucked against Grove City, about "
-            "nine miles southwest of downtown and sharing the 43123 zip. Residential "
-            "streets sit just off Central Avenue, in the South-Western schools area, close "
-            "enough to I-71 that a recurring visit fits a Grove City loop."
-        ),
-    },
-    {
-        "slug": "harrisburg",
-        "name": "Harrisburg",
-        "county": "Franklin County",
-        "zips": ["43126"],
-        "blurb": (
-            "Harrisburg, Ohio — the village on Harrisburg Pike, not the city in "
-            "Pennsylvania — sits about 15 miles southwest of downtown, where Franklin "
-            "County meets Pickaway. The 43126 zip is a compact Main Street core with rural "
-            "edges, a short hop from Grove City and the Big Darby corridor."
-        ),
-    },
-    {
-        "slug": "german-village",
-        "name": "German Village",
-        "county": "Franklin County",
-        "zips": ["43206", "43215"],
-        "blurb": (
-            "German Village is the brick-street neighborhood immediately south of downtown "
-            "Columbus. Schiller Park, Third Street, and the Book Loft sit among "
-            "19th-century cottages with plaster walls, original woodwork, and tight "
-            "staircases that need a careful clean."
-        ),
-    },
-    {
-        "slug": "brewery-district",
-        "name": "Brewery District",
-        "county": "Franklin County",
-        "zips": ["43215", "43206"],
-        "blurb": (
-            "The Brewery District runs along South Front Street, just south of downtown and "
-            "west of German Village. Converted brewery lofts and brick warehouses mix with "
-            "newer condos, a few blocks from Scioto Audubon Metro Park and the Whittier "
-            "Peninsula."
-        ),
-    },
-    {
-        "slug": "merion-village",
-        "name": "Merion Village",
-        "county": "Franklin County",
-        "zips": ["43206", "43207"],
-        "blurb": (
-            "Merion Village sits just south of German Village, roughly between Thurman "
-            "Avenue and the railroad. Parsons Avenue is the commercial edge. The housing "
-            "is cottages, foursquares, and renovated rentals — older Columbus houses our "
-            "crews already know how to clean."
-        ),
-    },
-    {
-        "slug": "schumacher-place",
-        "name": "Schumacher Place",
-        "county": "Franklin County",
-        "zips": ["43206"],
-        "blurb": (
-            "Schumacher Place is the smaller historic pocket east of German Village and "
-            "west of Parsons Avenue. Whittier, Jaeger, and Reinhard streets hold brick "
-            "cottages and renovated doubles about a mile south of downtown, between German "
-            "Village and Merion Village."
-        ),
-    },
-]
-
-SERVICES = [
-    {
-        "slug": "residential-cleaning",
-        "name": "Residential cleaning",
-        "kw": "house cleaning",
-        "coverage_label": "house cleaning",
-        "short": "Standard house cleans for occupied homes.",
-        "hero_img": "/images/residential.jpg",
-        "intro": (
-            "Reliable, consistent house cleaning so you get your weekends back. We follow a "
-            "room-by-room checklist that leaves kitchens, bathrooms, bedrooms, and living "
-            "spaces looking the way they should."
-        ),
-        "local_hook": lambda n: (
-            f"Residential cleaning in {n['name']} by a local team that knows the difference "
-            f"between a drywall-and-builder-grade new build and a century home with plaster "
-            f"walls and original woodwork. Same room-by-room checklist, different tools, "
-            f"predictable results."
-        ),
-        "included": [
-            "All kitchen surfaces, appliances exterior, stovetop, and sink",
-            "Bathrooms: tubs, showers, toilets, sinks, mirrors, and floors",
-            "Dusting all horizontal surfaces, light fixtures, and baseboards",
-            "Vacuuming carpets and rugs; mopping hard floors",
-            "Making beds and tidying visible surfaces",
-            "Emptying trash and replacing liners",
-        ],
-        "good_fit": (
-            "Families, working professionals, and anyone who'd rather spend Saturday doing "
-            "anything else."
-        ),
-    },
-    {
-        "slug": "commercial-cleaning",
-        "name": "Commercial cleaning",
-        "kw": "commercial cleaning",
-        "coverage_label": "commercial cleaning",
-        "short": "Offices, salons, retail, and medical.",
-        "hero_img": "/images/commercial.jpg",
-        "intro": (
-            "Your space is the first thing clients notice. We clean offices, retail shops, "
-            "salons, and medical suites on a schedule that fits your operation — usually "
-            "evenings or weekends so we don't interrupt your day."
-        ),
-        "local_hook": lambda n: (
-            f"Commercial cleaning for {n['name']} businesses &mdash; offices, salons, "
-            f"retail shops, and medical suites. We work evenings or weekends so your "
-            f"customers and staff aren't watching us vacuum at 10am."
-        ),
-        "included": [
-            "Breakrooms, lobbies, conference rooms, and private offices",
-            "Restrooms stocked and sanitized daily or on schedule",
-            "Waste removal and liner replacement",
-            "Glass doors, interior windows, and high-touch surface disinfection",
-            "Vacuuming, mopping, and floor maintenance",
-            "Supply restocking (paper, soap) on request",
-        ],
-        "good_fit": (
-            "Small and mid-sized businesses that need a dependable crew and a clear "
-            "contract — not a big faceless national franchise."
-        ),
-    },
-    {
-        "slug": "deep-cleaning",
-        "name": "Deep cleaning",
-        "kw": "deep cleaning",
-        "coverage_label": "deep cleaning",
-        "short": "Top-to-bottom detail cleans.",
-        "hero_img": "/images/deep-cleaning.jpg",
-        "intro": (
-            "A deep clean is for spaces that need more than a standard visit — a first-time "
-            "clean, a seasonal refresh, or prep for a party or holiday. We get behind, "
-            "under, and inside things most cleans skip."
-        ),
-        "local_hook": lambda n: (
-            f"Deep cleaning in {n['name']} for homes that need more than a weekly tidy. "
-            f"We go after the places a regular visit misses &mdash; inside the oven, "
-            f"behind the fridge, grout lines in the tile shower, baseboards and door "
-            f"frames that have collected dust since last spring."
-        ),
-        "included": [
-            "Inside the oven, microwave, and refrigerator",
-            "Inside cabinets and drawers (on request)",
-            "Baseboards, door frames, and trim hand-wiped",
-            "Blinds and window sills dusted",
-            "Grout scrubbing in tile showers and floors",
-            "Ceiling fans, light fixtures, and vents",
-            "Under and behind furniture you can move",
-        ],
-        "good_fit": (
-            "Anyone whose home hasn't had professional attention in a while, or whose space "
-            "needs to be photo-ready."
-        ),
-    },
-    {
-        "slug": "recurring-service",
-        "name": "Recurring service",
-        "kw": "recurring cleaning service",
-        "coverage_label": "recurring cleaning",
-        "short": "Weekly, bi-weekly, or monthly plans.",
-        "hero_img": "/images/recurring.jpg",
-        "intro": (
-            "The same crew on the same schedule, cleaning to the same standard every visit. "
-            "Most of our customers settle into bi-weekly — it keeps the house in rhythm "
-            "without overkill."
-        ),
-        "local_hook": lambda n: (
-            f"Recurring cleaning service in {n['name']} &mdash; weekly, bi-weekly, or monthly. "
-            f"Same crew, same day, every visit, so the house stays in rhythm without you "
-            f"having to think about it."
-        ),
-        "included": [
-            "Every standard-clean item on every visit",
-            "The same crew each time, once your schedule is set",
-            "Better value than booking one-time visits",
-            "Priority scheduling for holidays and last-minute changes",
-            "Easy rescheduling by phone or email (24 hours notice)",
-            "Satisfaction guarantee on every visit",
-        ],
-        "good_fit": (
-            "Busy households and businesses that want the job taken off their list "
-            "entirely, not just handled once."
-        ),
-    },
-    {
-        "slug": "move-in-move-out-cleaning",
-        "name": "Move-in and move-out cleaning",
-        "kw": "move-out cleaning",
-        "coverage_label": "move-in and move-out cleaning",
-        "short": "Empty-property deep cleans.",
-        "hero_img": "/images/move-out.jpg",
-        "intro": (
-            "Whether you want your deposit back or you're handing keys to a buyer, an "
-            "empty-property clean is the last thing standing between you and done. We handle "
-            "inside cabinets, appliances, and every surface a new occupant will see."
-        ),
-        "local_hook": lambda n: (
-            f"Move-in and move-out cleaning in {n['name']} for renters trying to get deposits "
-            f"back, sellers closing on a house, and buyers who want to walk into a genuinely "
-            f"clean place. We handle every cabinet, every appliance interior, every closet."
-        ),
-        "included": [
-            "Inside every cabinet and drawer",
-            "Inside oven, microwave, refrigerator, and dishwasher",
-            "Inside every closet and pantry",
-            "All baseboards, door frames, and trim",
-            "Windows and window tracks where reachable",
-            "Complete bathroom sanitization",
-            "Full floor care — vacuum, mop, polish as needed",
-        ],
-        "good_fit": (
-            "Tenants getting deposits back, sellers closing on a house, landlords prepping "
-            "a turnover, and buyers wanting a fresh start."
-        ),
-    },
-    {
-        "slug": "short-term-rental-cleaning",
-        "name": "Short-term rental cleaning",
-        "kw": "Airbnb cleaning",
-        "coverage_label": "short-term rental cleaning",
-        "short": "Airbnb and VRBO turnovers.",
-        "hero_img": "/images/short-term.jpg",
-        "intro": (
-            "Back-to-back guests, five-star expectations, and a narrow window between "
-            "check-out and check-in. We turn rentals fast and consistently so your "
-            "calendar keeps booking."
-        ),
-        "local_hook": lambda n: (
-            f"Airbnb and short-term rental cleaning in {n['name']} &mdash; fast turnovers "
-            f"between guests, fresh linens, and photo-ready staging so your next booking "
-            f"walks into a five-star review."
-        ),
-        "included": [
-            "Full unit clean to hotel standard",
-            "Linens stripped, laundered, and remade (or swap fresh sets)",
-            "Towel and amenity restocking",
-            "Kitchen reset — dishes, counters, appliances",
-            "Bathroom sanitization and restock",
-            "Staging — pillows, throws, welcome items back in place",
-            "Photo confirmation after each turnover (on request)",
-        ],
-        "good_fit": (
-            "Short-term rental hosts managing one property or a dozen, who need a reliable "
-            "partner that doesn't ghost them mid-season."
-        ),
-    },
-]
-
-# ============ BRANCH OFFICES ============
-# Each branch office has its own Google Business Profile, and its page (e.g.
-# /grove-city) is that profile's website. Google checks the profile's name,
-# address, phone, and hours against the page, so they live in these blocks and
-# nowhere else. An office with its own number uses it only on its own page;
-# every other page keeps MAIN_PHONE.
-#
-# Copy strings may use {display} (the office number as text) and {call_link}
-# (a tel: link to it). Prefer {call_link} on an office that uses the tracking
-# number: script.js rewrites tel: links, not plain text.
-
-# /locations/grove-city is the service-area page for the town and stays as it
-# is; /grove-city is the office. The two link to each other.
-GROVE_CITY_OFFICE = {
-    "path": "/grove-city",
-    "area_slug": "grove-city",
-    "place": "Grove City",
-    "county": "Franklin County",
-    "name": "North Columbus Cleaning - Grove City",
-    "title": "North Columbus Cleaning - Grove City, OH",
-    "street": "3989 Broadway",
-    "suite": "",  # e.g. "Suite 101" once assigned; fills in the page and schema
-    "city": "Grove City",
-    "region": "OH",
-    "zip": "43123",
-    "phone": {
-        "e164": "+13802336057",
-        "display": "(380) 233-6057",
-        "schema": "+1-380-233-6057",
-        "attr": " data-location-phone",
-    },
-    "open_days": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
-    "opens": "07:00",
-    "closes": "19:00",
-    "hours_rows": [
-        ("Monday &ndash; Saturday", "7am &ndash; 7pm"),
-        ("Sunday", "Closed"),
-    ],
-    # Google Maps embed. Swap in the profile's own "Embed a map" URL once it is
-    # verified; until then the map searches the street address.
-    "map_embed": None,
-    # (name, /locations slug or None, zip or None, line of local copy)
-    "nearby": [
-        ("Grove City", "grove-city", "43123",
-         "Town Center along Broadway, Beulah Park, and the streets off Stringtown and Hoover roads."),
-        ("Urbancrest", "urbancrest", "43123",
-         "The village right next door, off Central Avenue in the same zip."),
-        ("Galloway", None, "43119",
-         "Galloway and Prairie Township, a short drive northwest of Grove City."),
-        ("Orient", None, "43146",
-         "The small village south of Grove City, just over the Pickaway County line."),
-        ("Commercial Point", "commercial-point", "43116",
-         "The growing Pickaway County village south of Grove City, old Main Street and new subdivisions."),
-        ("Harrisburg", "harrisburg", "43126",
-         "The village on Harrisburg Pike, southwest where Franklin County meets Pickaway."),
-        ("Obetz", "obetz", "43207",
-         "The south-side village along Alum Creek Drive, inside the I-270 loop."),
-        ("Lockbourne", "lockbourne", "43137",
-         "The small village just past Rickenbacker, south of the city."),
-        ("Groveport", "groveport", "43125",
-         "The canal-era town southeast of downtown, with its compact Main Street."),
-        ("South and west Columbus", None, None,
-         "Neighborhoods on the city&rsquo;s south and west sides, a short drive up I-71 or around I-270."),
-    ],
-    # The nearby entry that stands for "the rest of the area", and how the
-    # areas sentence names it.
-    "nearby_catchall": ("South and west Columbus", "the south and west sides of Columbus"),
-    # Nearby names that are not a "City" in the JSON-LD: name -> (@type, name).
-    "schema_areas": {
-        "South and west Columbus": ("City", "Columbus, OH"),
-        "Galloway": ("Place", "Galloway, OH"),
-    },
-    "copy": {
-        "desc": "House and office cleaning from our Grove City office at {address}. "
-                "Mon-Sat 7am-7pm. Call {display} or request a free quote.",
-        "lead": "Residential and commercial cleaning from our office on Broadway in Grove City, near the Town Center. Homes and businesses on the south and west side of Columbus can reach a local office directly at {display}.",
-        "hero_more": "The Grove City office covers the city and the towns around it &mdash; Urbancrest next door, Galloway to the northwest, and the villages south toward Pickaway County. Same six services, same free quotes, and a number that rings here.",
-        "hero_local_link": 'Looking for the town itself? See our <a href="/locations/grove-city">Grove City service area</a> page, or <a href="/services">all cleaning services</a>.',
-        "services_sub": "Every service is available to homes and businesses in Grove City and the nearby towns below. Each card opens that service in Grove City.",
-        "areas_from": "From Broadway",
-        "why_h2": "A local office for the south and west side",
-        "benefits": [
-            ("Right on Broadway", "The office sits on Broadway near Grove City&rsquo;s Town Center, a few minutes from I-71 and I-270."),
-            ("A number that rings here", "{display} reaches the Grove City office, Monday through Saturday, 7am to 7pm."),
-        ],
-        "scheduling_area": "Grove City and the towns around it",
-        "faq_where": "on Broadway near the Town Center",
-    },
+# Hand-written pages that share the generated nav, footer, and schema.
+STATIC_PAGES = {
+    "index.html": "/",
+    "quote.html": "/quote",
+    "privacy.html": "/privacy",
+    "sms-terms.html": "/sms-terms",
 }
+# Pages whose links and domain get fixed but whose layout is their own.
+LINK_FIX_ONLY = ["review.html", "lead-offer.html"]
 
-# There is no /locations/easton page, so /easton has no service-area page to
-# pair with; its service cards open the general service pages instead.
-EASTON_OFFICE = {
-    "path": "/easton",
-    "area_slug": None,
-    "place": "Easton",
-    "county": "Franklin County",
-    "name": "North Columbus Cleaning - Easton",
-    "title": "North Columbus Cleaning - Easton",
-    "street": "4200 Regent St",
-    "suite": "Suite 200",
-    "city": "Columbus",
-    "region": "OH",
-    "zip": "43219",
-    "phone": {
-        "e164": "+13802273766",
-        "display": "(380) 227-3766",
-        "schema": "+1-380-227-3766",
-        "attr": " data-location-phone",
-    },
-    "open_days": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
-    "opens": "07:00",
-    "closes": "19:00",
-    "hours_rows": [
-        ("Monday &ndash; Saturday", "7am &ndash; 7pm"),
-        ("Sunday", "Closed"),
-    ],
-    # Google Maps embed. Swap in the profile's own "Embed a map" URL once it is
-    # verified; until then the map searches the street address.
-    "map_embed": None,
-    # (name, /locations slug or None, zip or None, line of local copy)
-    "nearby": [
-        ("Easton", None, "43219",
-         "Easton Town Center and the offices, apartments, and homes around Morse and Stelzer roads."),
-        ("Gahanna", "gahanna", "43230",
-         "The Creekside District, Olde Gahanna, and the neighborhoods just east of Easton."),
-        ("New Albany", "new-albany", "43054",
-         "Georgian homes, white fences, and newer neighborhoods off State Route 161, a short drive northeast."),
-        ("Blacklick", None, "43004",
-         "The Blacklick area east of Gahanna, along Reynoldsburg-New Albany Road."),
-        ("Northeast Columbus", None, None,
-         "Neighborhoods on the city&rsquo;s northeast side, around Morse Road and inside and just outside I-270."),
-    ],
-    "nearby_catchall": ("Northeast Columbus", "northeast Columbus"),
-    "schema_areas": {
-        "Easton": ("Place", "Easton, Columbus, OH"),
-        "Blacklick": ("Place", "Blacklick, OH"),
-        "Northeast Columbus": ("City", "Columbus, OH"),
-    },
-    "copy": {
-        "desc": "House and office cleaning from our Easton office at {address}. "
-                "Mon-Sat 7am-7pm. Call {display} or request a free quote.",
-        "lead": "Residential and commercial cleaning from our office at Office Evolution Easton, on Regent Street near Easton Town Center. Homes and businesses on the northeast side of Columbus can reach the team at {call_link}.",
-        "hero_more": "The Easton office covers Easton and the communities around it &mdash; Gahanna next door, New Albany and Blacklick to the east, and the northeast side of Columbus. Same six services, same free quotes, and a local team close by.",
-        "hero_local_link": 'Nearby towns have their own pages: <a href="/locations/gahanna">Gahanna</a> and <a href="/locations/new-albany">New Albany</a>. Or see <a href="/services">all cleaning services</a>.',
-        "services_sub": "Every service is available to homes and businesses in Easton and the nearby areas below. Each card opens that service&rsquo;s details.",
-        "areas_from": "From Regent Street",
-        "why_h2": "A local office for the northeast side",
-        "benefits": [
-            ("Near Easton Town Center", "The office is at Office Evolution on Regent Street, a few minutes from Easton Town Center and I-270."),
-            ("One call, a local team", "{call_link} reaches our team for the Easton area, Monday through Saturday, 7am to 7pm."),
-        ],
-        "scheduling_area": "Easton and the areas around it",
-        "faq_where": "inside Office Evolution Easton, near Easton Town Center",
-    },
-}
+# Location groupings for the service-area hub.
+REGIONS = [
+    ("North: Delaware County and the I-71 corridor",
+     ["westerville", "lewis-center", "polaris", "powell", "delaware", "sunbury", "galena", "worthington"]),
+    ("Northwest and west", ["dublin", "upper-arlington", "grandview-heights", "hilliard", "plain-city"]),
+    ("East and northeast", ["new-albany", "gahanna", "easton", "blacklick", "reynoldsburg", "pataskala", "bexley", "pickerington"]),
+    ("Central Columbus neighborhoods", ["clintonville", "german-village", "brewery-district", "merion-village", "schumacher-place"]),
+    ("South and southeast", ["grove-city", "urbancrest", "harrisburg", "obetz", "groveport", "lockbourne",
+                             "canal-winchester", "lithopolis", "commercial-point", "ashville"]),
+]
+FOOTER_AREAS = ["westerville", "dublin", "powell", "new-albany", "upper-arlington", "worthington",
+                "sunbury", "lewis-center", "hilliard", "gahanna", "bexley", "grove-city"]
+HOME_AREAS = [n["slug"] for n in LOCATIONS if n["tier"] == 1]
 
-OFFICES = [GROVE_CITY_OFFICE, EASTON_OFFICE]
+MAIN_PHONE = {"e164": PHONE_E164, "display": PHONE_DISPLAY}
 
 
-def office_address_line(o):
-    """Street line with the suite, once there is one."""
-    return f"{o['street']}, {o['suite']}" if o["suite"] else o["street"]
+# ============ SMALL HELPERS ============
+
+def url(path):
+    return BASE + path
 
 
-def office_full_address(o):
-    return f"{office_address_line(o)}, {o['city']}, {o['region']} {o['zip']}"
+def esc(s):
+    """Attribute-safe text that may already contain HTML entities."""
+    return html.escape(html.unescape(s), quote=True)
 
 
-# ============ SHARED HTML PIECES ============
+def plain(s):
+    """HTML fragment -> plain text for structured data."""
+    s = re.sub(r"<[^>]+>", "", s)
+    return re.sub(r"\s+", " ", html.unescape(s)).strip()
 
-def count_phrase(n):
-    """Spelled-out area counts used in hub copy. Falls back to digits."""
-    words = {
-        12: "Twelve",
-        22: "Twenty-two",
-        26: "Twenty-six",
+
+def fit(text, limit):
+    """Trim plain text to a word boundary within limit characters."""
+    text = plain(text)
+    if len(text) <= limit:
+        return text
+    cut = text[: limit - 1].rsplit(" ", 1)[0].rstrip(",;:&mdash;-")
+    return cut + "…"
+
+
+def title_with_brand(base):
+    t = f"{base} | {BRAND}"
+    return t if len(t) <= 60 else base
+
+
+IMG_SIZES = {}
+
+
+def img_size(src):
+    if src not in IMG_SIZES:
+        try:
+            from PIL import Image
+            with Image.open(ROOT / src.lstrip("/")) as im:
+                IMG_SIZES[src] = im.size
+        except Exception:
+            IMG_SIZES[src] = None
+    return IMG_SIZES[src]
+
+
+def img(src, alt, lazy=True, cls="", priority=False):
+    size = img_size(src)
+    dims = f' width="{size[0]}" height="{size[1]}"' if size else ""
+    load = ' loading="lazy" decoding="async"' if lazy else ""
+    pri = ' fetchpriority="high"' if priority else ""
+    c = f' class="{cls}"' if cls else ""
+    return f'<img src="{src}" alt="{esc(alt)}"{dims}{load}{pri}{c} />'
+
+
+def service_href(s, n=None):
+    if n and (s["slug"], n["slug"]) in COMBOS:
+        return f"/services/{s['slug']}/{n['slug']}"
+    return f"/services/{s['slug']}"
+
+
+# ============ STRUCTURED DATA ============
+
+def area_node(n):
+    if n["kind"] in ("city", "village"):
+        return {"@type": "City", "name": f"{n['name']}, OH"}
+    return {"@type": "Place", "name": plain(place_name(n))}
+
+
+def business_node():
+    return {
+        "@type": "HouseholdCleaningService",
+        "@id": BIZ_ID,
+        "name": BUSINESS["name"],
+        "alternateName": BUSINESS["legal_name"],
+        "url": url("/"),
+        "telephone": PHONE_SCHEMA,
+        "email": EMAIL,
+        "logo": {"@type": "ImageObject", "url": f"{BASE}/images/logo.svg"},
+        "image": f"{BASE}/images/hero.jpg",
+        "description": (
+            "House and commercial cleaning service for Columbus, Ohio and nearby suburbs: "
+            "standard and recurring house cleaning, deep cleaning, move-in/move-out cleaning, "
+            "office cleaning, and Airbnb turnovers."
+        ),
+        "address": {
+            "@type": "PostalAddress",
+            "streetAddress": BUSINESS["street"],
+            "addressLocality": BUSINESS["city"],
+            "addressRegion": BUSINESS["region"],
+            "postalCode": BUSINESS["zip"],
+            "addressCountry": "US",
+        },
+        "geo": {"@type": "GeoCoordinates", "latitude": BUSINESS["lat"], "longitude": BUSINESS["lng"]},
+        "hasMap": BUSINESS["maps_url"],
+        "sameAs": [BUSINESS["maps_url"]],
+        "openingHoursSpecification": [{
+            "@type": "OpeningHoursSpecification",
+            "dayOfWeek": BUSINESS["open_days"],
+            "opens": BUSINESS["opens"],
+            "closes": BUSINESS["closes"],
+        }],
+        "foundingDate": BUSINESS["founding_date"],
+        "areaServed": [{"@type": "City", "name": "Columbus, OH"}] + [area_node(n) for n in LOCATIONS],
+        "hasOfferCatalog": {
+            "@type": "OfferCatalog",
+            "name": "Cleaning services",
+            "itemListElement": [
+                {"@type": "Offer", "itemOffered": {"@type": "Service", "@id": f"{BASE}/services/{s['slug']}#service",
+                                                   "name": plain(s["label"])}}
+                for s in SERVICES
+            ],
+        },
     }
-    return words.get(n, str(n))
 
 
-def area_names_sentence():
-    """Oxford-comma-free list matching the original footer: a, b & c."""
-    names = [n["name"] for n in NEIGHBORHOODS]
-    if len(names) == 1:
-        return names[0]
-    return ", ".join(names[:-1]) + " &amp; " + names[-1]
+def website_node():
+    return {"@type": "WebSite", "@id": SITE_ID, "url": url("/"), "name": BRAND,
+            "alternateName": BUSINESS["legal_name"], "publisher": {"@id": BIZ_ID}, "inLanguage": "en-US"}
 
 
-def local_business_jsonld(canonical_path, area_served=None, service_name=None):
-    """LocalBusiness schema. area_served: None (every location), a city name str, or list."""
-    canonical = f"https://northcolumbuscleaning.com{canonical_path}"
-    if area_served is None:
-        area_served_json = "[" + ",".join(
-            f'{{"@type":"City","name":"{x["name"]}, OH"}}' for x in NEIGHBORHOODS
-        ) + "]"
-    elif isinstance(area_served, str):
-        area_served_json = f'{{"@type":"City","name":"{area_served}"}}'
-    else:
-        area_served_json = "[" + ",".join(
-            f'{{"@type":"City","name":"{x}"}}' for x in area_served
-        ) + "]"
-    offer_block = ""
-    if service_name:
-        offer_block = f""","makesOffer":{{"@type":"Offer","itemOffered":{{"@type":"Service","name":"{service_name}"}}}}"""
-    return f"""  <script type="application/ld+json">
-  {{"@context":"https://schema.org","@type":"HouseholdCleaningService","name":"North Columbus Cleaning Company","image":"https://northcolumbuscleaning.com/images/logo.svg","url":"{canonical}","telephone":"{PHONE_SCHEMA}","email":"admin@northcolumbuscleaning.com","priceRange":"$$","address":{{"@type":"PostalAddress","addressLocality":"Columbus","addressRegion":"OH","addressCountry":"US"}},"areaServed":{area_served_json},"openingHours":"Mo-Sa 07:00-19:00"{offer_block}}}
-  </script>"""
+def webpage_node(path, title, desc, kind="WebPage", crumbs=True, extra=None):
+    node = {
+        "@type": kind, "@id": url(path) + "#webpage", "url": url(path), "name": plain(title),
+        "description": plain(desc), "isPartOf": {"@id": SITE_ID}, "about": {"@id": BIZ_ID},
+        "inLanguage": "en-US",
+    }
+    if crumbs:
+        node["breadcrumb"] = {"@id": url(path) + "#breadcrumb"}
+    if extra:
+        node.update(extra)
+    return node
 
 
-def head(title, description, canonical_path, og_image="/images/hero.jpg", body_attrs=""):
-    canonical = f"https://northcolumbuscleaning.com{canonical_path}"
-    og_img_full = f"https://northcolumbuscleaning.com{og_image}"
+def breadcrumb_node(path, crumbs):
+    items = []
+    for i, (href, label) in enumerate(crumbs, start=1):
+        item = {"@type": "ListItem", "position": i, "name": plain(label)}
+        item["item"] = url(href if href else path)
+        items.append(item)
+    return {"@type": "BreadcrumbList", "@id": url(path) + "#breadcrumb", "itemListElement": items}
+
+
+def faq_node(path, faqs):
+    return {
+        "@type": "FAQPage", "@id": url(path) + "#faq",
+        "mainEntity": [
+            {"@type": "Question", "name": plain(q), "acceptedAnswer": {"@type": "Answer", "text": plain(a)}}
+            for q, a in faqs
+        ],
+    }
+
+
+def service_node(path, name, service_type, desc, areas):
+    return {
+        "@type": "Service", "@id": url(path) + "#service", "name": plain(name),
+        "serviceType": plain(service_type), "description": plain(desc), "url": url(path),
+        "provider": {"@id": BIZ_ID}, "areaServed": areas,
+    }
+
+
+def graph(*nodes):
+    data = {"@context": "https://schema.org", "@graph": [website_node(), business_node(), *nodes]}
+    body = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+    return f'  <script type="application/ld+json">{body}</script>'
+
+
+# ============ SHARED HTML ============
+
+def head(title, desc, path, og_image="/images/hero.jpg", schema="", robots="index, follow", og_type="website"):
+    canonical = url(path)
+    t, d = esc(title), esc(desc)
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{title}</title>
-  <meta name="description" content="{description}" />
-  <meta name="robots" content="index, follow" />
+  <title>{t}</title>
+  <meta name="description" content="{d}" />
+  <meta name="robots" content="{robots}" />
   <link rel="canonical" href="{canonical}" />
   <meta name="theme-color" content="#1a4d2e" />
   <link rel="icon" href="/images/favicon.ico" sizes="any" />
@@ -749,76 +246,79 @@ def head(title, description, canonical_path, og_image="/images/hero.jpg", body_a
   <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png" />
   <link rel="manifest" href="/site.webmanifest" />
-  <meta property="og:type" content="website" />
+  <meta property="og:type" content="{og_type}" />
   <meta property="og:url" content="{canonical}" />
-  <meta property="og:title" content="{title}" />
-  <meta property="og:description" content="{description}" />
-  <meta property="og:image" content="{og_img_full}" />
-  <meta property="og:site_name" content="North Columbus Cleaning | House Cleaning Services" />
+  <meta property="og:title" content="{t}" />
+  <meta property="og:description" content="{d}" />
+  <meta property="og:image" content="{BASE}{og_image}" />
+  <meta property="og:site_name" content="{BRAND}" />
+  <meta property="og:locale" content="en_US" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="{title}" />
-  <meta name="twitter:description" content="{description}" />
-  <meta name="twitter:image" content="{og_img_full}" />
+  <meta name="twitter:title" content="{t}" />
+  <meta name="twitter:description" content="{d}" />
+  <meta name="twitter:image" content="{BASE}{og_image}" />
+{schema}
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles.css" />
 </head>
-<body class="site-public"{body_attrs}>"""
+<body class="site-public">"""
 
 
-def topbar(phone=MAIN_PHONE):
+def topbar():
     return f"""  <div class="topbar">
     <div class="container topbar-inner">
-      <span class="topbar-item">Serving Columbus, OH and surrounding neighborhoods</span>
-      <span class="topbar-item"><a href="tel:{phone['e164']}"{phone['attr']}>{phone['display']}</a></span>
+      <span class="topbar-item">House cleaning across Columbus, OH and nearby suburbs</span>
+      <span class="topbar-item"><a href="tel:{PHONE_E164}">{PHONE_DISPLAY}</a></span>
     </div>
   </div>"""
 
 
-PHONE_ICON_SVG = """<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true">
+PHONE_SVG_22 = """<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
             <path d="M6.6 10.8c1.4 2.8 3.7 5.1 6.5 6.5l2.2-2.2c.3-.3.7-.4 1.1-.3 1.2.4 2.5.6 3.8.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1-9.4 0-17-7.6-17-17 0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.6.6 3.8.1.4 0 .8-.3 1.1l-2.4 2.4z"/>
           </svg>"""
+PHONE_SVG_26 = PHONE_SVG_22.replace('width="22" height="22"', 'width="26" height="26"')
 
 
-# Click-to-call sits in the header on mobile, where most of this traffic
-# lands, so the number is one tap away before the visitor scrolls at all.
-def header(phone=MAIN_PHONE):
+def nav():
+    return f"""<nav class="nav" id="nav" aria-label="Primary">
+        <a href="/services">Services</a>
+        <a href="/locations">Areas</a>
+        <a href="/quote">Contact</a>
+        <a href="/blog">Blog</a>
+        <a href="/about">About</a>
+        <a href="/#faq">FAQ</a>
+        <a href="tel:{PHONE_E164}" class="nav-call">{PHONE_DISPLAY}</a>
+        <a href="#quote" class="btn btn-primary nav-cta">Get a free quote</a>
+      </nav>"""
+
+
+def header():
     return f"""  <header class="site-header">
     <div class="container header-inner">
-      <a href="/" class="logo-link" aria-label="North Columbus Cleaning Company home">
-        <img src="/images/logo-horizontal.svg" alt="North Columbus Cleaning Company" />
+      <a href="/" class="logo-link" aria-label="North Columbus Cleaning home">
+        <img src="/images/logo-horizontal.svg" alt="North Columbus Cleaning" width="180" height="52" />
       </a>
 
       <div class="header-mobile-actions">
-        <a href="tel:{phone['e164']}" class="header-call-btn" aria-label="Call {phone['display']}"{phone['attr']}>
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
-            <path d="M6.6 10.8c1.4 2.8 3.7 5.1 6.5 6.5l2.2-2.2c.3-.3.7-.4 1.1-.3 1.2.4 2.5.6 3.8.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1-9.4 0-17-7.6-17-17 0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.6.6 3.8.1.4 0 .8-.3 1.1l-2.4 2.4z"/>
-          </svg>
+        <a href="tel:{PHONE_E164}" class="header-call-btn" aria-label="Call {PHONE_DISPLAY}">
+          {PHONE_SVG_22}
         </a>
         <button class="nav-toggle" id="nav-toggle" aria-label="Open menu" aria-expanded="false">
           <span></span><span></span><span></span>
         </button>
       </div>
 
-      <nav class="nav" id="nav" aria-label="Primary">
-        <a href="/services">Services</a>
-        <a href="/locations">Areas</a>
-        <a href="/quote">Contact</a>
-        <a href="/#owner">About</a>
-        <a href="/#faq">FAQ</a>
-        <a href="tel:{phone['e164']}" class="nav-call"{phone['attr']}>{phone['display']}</a>
-        <a href="#quote" class="btn btn-primary nav-cta">Get a free quote</a>
-      </nav>
+      {nav()}
     </div>
   </header>"""
 
 
 def breadcrumb(crumbs):
-    """crumbs: list of (href|None, label). Last item is the current page."""
     parts = []
     for i, (href, label) in enumerate(crumbs):
-        sep = " <span class=\"bc-sep\" aria-hidden=\"true\">&rsaquo;</span> " if i < len(crumbs) - 1 else ""
+        sep = ' <span class="bc-sep" aria-hidden="true">&rsaquo;</span> ' if i < len(crumbs) - 1 else ""
         if href:
             parts.append(f'<a href="{href}">{label}</a>{sep}')
         else:
@@ -830,43 +330,36 @@ def breadcrumb(crumbs):
   </nav>"""
 
 
-def related_link_list(links):
-    """Compact internal-link chips. links: list of (href, label)."""
-    items = "\n".join(f'        <a href="{href}">{label}</a>' for href, label in links)
+def link_chips(links):
+    items = "\n".join(f'        <a href="{h}">{label}</a>' for h, label in links)
     return f'      <div class="related-links">\n{items}\n      </div>'
 
 
-def footer(sticky_phone=MAIN_PHONE):
-    service_links = "\n".join(
-        f'          <li><a href="/services/{s["slug"]}">{s["name"]}</a></li>'
-        for s in SERVICES
-    )
-    area_list = "\n".join(
-        f'          <li><a href="/locations/{n["slug"]}">{n["name"]}</a></li>'
-        for n in NEIGHBORHOODS
-    )
-    return f"""  <footer class="site-footer">
-    <section class="footer-location">
+def footer_element():
+    b = BUSINESS
+    services = "\n".join(
+        f'          <li><a href="/services/{s["slug"]}">{s["label"]}</a></li>' for s in SERVICES)
+    areas = "\n".join(
+        f'          <li><a href="/locations/{slug}">{LOCATION_BY_SLUG[slug]["name"]}</a></li>'
+        for slug in FOOTER_AREAS)
+    return f"""<footer class="site-footer">
+    <section class="footer-location" aria-label="Business location">
       <div class="container footer-location-inner">
-        <div class="footer-location-info" itemscope itemtype="https://schema.org/LocalBusiness">
-          <span class="eyebrow light">Visit us</span>
-          <p class="footer-location-name" itemprop="name">North Columbus Cleaning | House Cleaning Services</p>
-          <address itemprop="address" itemscope itemtype="https://schema.org/PostalAddress">
-            <span itemprop="streetAddress">832 Callaway Lane</span>,
-            <span itemprop="addressLocality">Sunbury</span>,
-            <span itemprop="addressRegion">OH</span>
-            <span itemprop="postalCode">43074</span>
+        <div class="footer-location-info">
+          <span class="eyebrow light">Our business</span>
+          <p class="footer-location-name">{BRAND}</p>
+          <address>
+            <a href="{b['maps_url']}" rel="noopener">{b['street']}<br />{b['city']}, {b['region']} {b['zip']}</a>
           </address>
-          <p><strong>Phone</strong> <a href="tel:{PHONE_E164}" itemprop="telephone">{PHONE_DISPLAY}</a></p>
-          <p><strong>Web</strong> <a href="https://www.northcolumbuscleaning.com/" itemprop="url">northcolumbuscleaning.com</a></p>
-          <p class="footer-location-description" itemprop="description">Residential and commercial cleaning services in {area_names_sentence()}, OH.</p>
-          <meta itemprop="foundingDate" content="2026-04-23" />
-          <meta itemprop="priceRange" content="$$" />
+          <p><strong>Phone</strong> <a href="tel:{PHONE_E164}">{PHONE_DISPLAY}</a></p>
+          <p><strong>Hours</strong> {b['hours_text']}</p>
+          <p><strong>Email</strong> <a href="mailto:{EMAIL}">{EMAIL}</a></p>
+          <p class="footer-location-description">House and commercial cleaning for Columbus, Ohio and nearby suburbs. Crews travel to you; this is our business address, not a storefront. <a href="{b['maps_url']}" rel="noopener">View on Google Maps</a></p>
         </div>
         <div class="footer-location-map">
           <iframe
-            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3045.3662451718956!2d-82.8825419!3d40.2453912!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x26dc59d42367e577%3A0x8a98bb9156f9b65a!2sNorth%20Columbus%20Cleaning%20%7C%20House%20Cleaning%20Services!5e0!3m2!1sen!2sus!4v1776984116067!5m2!1sen!2sus"
-            title="North Columbus Cleaning location on Google Maps"
+            src="{b['map_embed']}"
+            title="{BRAND} on Google Maps"
             loading="lazy"
             referrerpolicy="no-referrer-when-downgrade"
             allowfullscreen
@@ -876,30 +369,28 @@ def footer(sticky_phone=MAIN_PHONE):
     </section>
     <div class="container footer-inner">
       <div class="footer-col">
-        <a href="/"><img src="/images/logo-horizontal.svg" alt="North Columbus Cleaning Company" /></a>
+        <a href="/"><img src="/images/logo-horizontal.svg" alt="North Columbus Cleaning" width="180" height="52" loading="lazy" /></a>
         <p class="footer-tag">Residential and commercial cleaning serving Columbus, Ohio and nearby communities.</p>
       </div>
       <div class="footer-col">
-        <h5>Services</h5>
+        <h2 class="footer-heading">Services</h2>
         <ul>
-{service_links}
+{services}
         </ul>
       </div>
       <div class="footer-col footer-areas">
-        <h5>Areas we serve</h5>
+        <h2 class="footer-heading">Popular areas</h2>
         <ul>
-{area_list}
-          <li><a href="/locations">All areas &rarr;</a></li>
+{areas}
+          <li><a href="/locations">All service areas &rarr;</a></li>
         </ul>
       </div>
       <div class="footer-col">
-        <h5>Contact &amp; legal</h5>
+        <h2 class="footer-heading">Company</h2>
         <ul>
+          <li><a href="/about">About us</a></li>
+          <li><a href="/blog">Cleaning guides</a></li>
           <li><a href="/quote">Get a free quote</a></li>
-          <li><a href="tel:{PHONE_E164}">{PHONE_DISPLAY}</a></li>
-          <li><a href="mailto:admin@northcolumbuscleaning.com">admin@northcolumbuscleaning.com</a></li>
-          <li>Mon&ndash;Sat, 7am&ndash;7pm</li>
-          <li><a href="/">Home</a></li>
           <li><a href="/#faq">FAQ</a></li>
           <li><a href="/privacy">Privacy policy</a></li>
           <li><a href="/sms-terms">SMS terms</a></li>
@@ -908,54 +399,30 @@ def footer(sticky_phone=MAIN_PHONE):
     </div>
     <div class="footer-bottom">
       <div class="container">
-        <p>&copy; <span id="year"></span> North Columbus Cleaning Company &middot; <a href="/privacy">Privacy</a> &middot; <a href="/sms-terms">SMS terms</a></p>
+        <p>&copy; <span id="year"></span> {BUSINESS['legal_name']} &middot; {b['street']}, {b['city']}, {b['region']} {b['zip']} &middot; <a href="tel:{PHONE_E164}">{PHONE_DISPLAY}</a></p>
       </div>
     </div>
-  </footer>
+  </footer>"""
+
+
+def footer():
+    return f"""  {footer_element()}
   <script src="/script.js" defer></script>
-  <div class="sticky-cta" id="sticky-cta" aria-label="Quick actions"><a class="sticky-cta-call" href="tel:{sticky_phone['e164']}"{sticky_phone['attr']}>&#128222; Call {sticky_phone['display']}</a><a class="sticky-cta-quote" href="#quote">Get a free quote</a></div>
+  <div class="sticky-cta" id="sticky-cta" aria-label="Quick actions"><a class="sticky-cta-call" href="tel:{PHONE_E164}">&#128222; Call {PHONE_DISPLAY}</a><a class="sticky-cta-quote" href="#quote">Get a free quote</a></div>
 </body>
 </html>
 """
 
 
-# The lead form's service list, and which option each service page presets.
-FORM_OPTION_BY_SLUG = {
-    "residential-cleaning": "Residential cleaning",
-    "commercial-cleaning": "Commercial cleaning",
-    "deep-cleaning": "Deep cleaning",
-    "recurring-service": "Recurring service",
-    "move-in-move-out-cleaning": "Move-in / Move-out",
-    "short-term-rental-cleaning": "Short-term rental",
-}
-
-
 def service_options(selected=None):
-    """<option> list for the lead form, pre-picking the page's own service."""
-    opts = [
-        "Residential cleaning",
-        "Commercial cleaning",
-        "Deep cleaning",
-        "Recurring service",
-        "Move-in / Move-out",
-        "Short-term rental",
-        "Not sure yet",
-    ]
     out = ['            <option value="">Select a service</option>']
-    for o in opts:
+    for o in FORM_OPTIONS:
         mark = " selected" if selected and o.lower() == selected.lower() else ""
         out.append(f"            <option{mark}>{o}</option>")
     return "\n".join(out)
 
 
-def cta_block(where="", service=None, source="Page", phone=MAIN_PHONE):
-    """The one conversion block every generated page ends on.
-
-    Previously this pointed at the homepage form, which meant a visitor who
-    had read a Dublin deep-clean page had to load another page before they
-    could tell us anything. The form lives here instead, and the phone number
-    sits above it because a call is the fastest lead of all.
-    """
+def cta_block(where="", service=None, source="Page"):
     place = f" in {where}" if where else ""
     return f"""  <section id="quote" class="section section-cta">
     <div class="container quote-inner">
@@ -963,17 +430,22 @@ def cta_block(where="", service=None, source="Page", phone=MAIN_PHONE):
         <span class="eyebrow light">Fastest way to get started</span>
         <h2>Call now or get a free quote</h2>
         <p class="lead">One short call is all it takes &mdash; tell us about the space{place} and we&rsquo;ll talk through what it needs and when we can be there. Free, and no obligation.</p>
-        <a class="call-cta" href="tel:{phone['e164']}"{phone['attr']}>
-          {PHONE_ICON_SVG}
+        <a class="call-cta" href="tel:{PHONE_E164}">
+          {PHONE_SVG_26}
           <span>
             <span class="call-cta-label">Call now</span>
-            <span class="call-cta-number">{phone['display']}</span>
+            <span class="call-cta-number">{PHONE_DISPLAY}</span>
           </span>
         </a>
         <p class="call-meta">A real local person answers, Mon&ndash;Sat 7am&ndash;7pm.</p>
+        <ul class="next-steps">
+          <li><strong>1.</strong> Call or send the form</li>
+          <li><strong>2.</strong> Get a quote for your space &mdash; nothing is booked until you agree</li>
+          <li><strong>3.</strong> Pick a one-time visit or a weekly, biweekly, or monthly schedule</li>
+        </ul>
       </div>
 
-      <form class="quote-form lead-form" data-source="{source}" novalidate>
+      <form class="quote-form lead-form" data-source="{esc(source)}" novalidate>
         <p class="form-lede">Can&rsquo;t talk right now? Leave your details and we&rsquo;ll call you back.</p>
         <div class="form-row">
           <label for="lf-name">Name</label>
@@ -1005,772 +477,531 @@ def cta_block(where="", service=None, source="Page", phone=MAIN_PHONE):
   </section>"""
 
 
-
-TRUST_LIST = """      <ul class="hero-trust">
-        <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 8 6.5 11.5 13 5"/></svg> Fully insured and bonded</li>
-        <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 8 6.5 11.5 13 5"/></svg> Background-checked crews</li>
-        <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 8 6.5 11.5 13 5"/></svg> Satisfaction guarantee</li>
+TRUST_LIST = f"""      <ul class="hero-trust">
+        <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 8 6.5 11.5 13 5"/></svg> {TRUST['insurance']}</li>
+        <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 8 6.5 11.5 13 5"/></svg> {TRUST['crews']}</li>
+        <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 8 6.5 11.5 13 5"/></svg> 24-hour satisfaction guarantee</li>
       </ul>"""
 
 
-# ============ COMBO PAGE (service × location) ============
-
-def combo_page(s, n):
-    # Smart title: include brand only if total stays <= 60 chars
-    base = f"{s['name']} in {n['name']}, OH"
-    brand = " | North Columbus Cleaning"
-    title = base + brand if len(base + brand) <= 60 else base
-    desc = (
-        f"{s['name']} in {n['name']}, OH by a local, insured, bonded crew. Free quotes, "
-        f"satisfaction guarantee. Call {PHONE_DISPLAY} or request a call back."
-    )
-    canonical = f"/services/{s['slug']}/{n['slug']}"
-
-    # Custom intro paragraph: service's local_hook + location's blurb
-    lead = f"{s['local_hook'](n)}"
-    sub = n['blurb']
-    zips_line = ", ".join(n['zips'])
-
-    included_items = "\n".join(f"        <li>{item}</li>" for item in s['included'])
-
-    # Other services offered in this SAME location (compact chips — image
-    # cards after the CTA made combo pages feel like a second homepage)
-    others_here = [x for x in SERVICES if x['slug'] != s['slug']]
-    others_here_links = related_link_list(
-        [(f"/services/{x['slug']}/{n['slug']}", f"{x['name']} in {n['name']}") for x in others_here]
-    )
-
-    # Same service in OTHER locations (sibling combos)
-    others_elsewhere = [x for x in NEIGHBORHOODS if x['slug'] != n['slug']]
-    other_area_links = "\n".join(
-        f'        <li><a href="/services/{s["slug"]}/{x["slug"]}">{s["name"]} in {x["name"]}</a></li>'
-        for x in others_elsewhere
-    )
-
-    # JSON-LD: LocalBusiness with service area (boosts local SEO)
-    jsonld = f"""  <script type="application/ld+json">
-  {{
-    "@context": "https://schema.org",
-    "@type": "HouseholdCleaningService",
-    "name": "North Columbus Cleaning Company",
-    "image": "https://northcolumbuscleaning.com/images/logo.svg",
-    "url": "https://northcolumbuscleaning.com{canonical}",
-    "telephone": "{PHONE_SCHEMA}",
-    "areaServed": {{
-      "@type": "City",
-      "name": "{n['name']}, OH"
-    }},
-    "address": {{
-      "@type": "PostalAddress",
-      "addressLocality": "Columbus",
-      "addressRegion": "OH",
-      "addressCountry": "US"
-    }},
-    "makesOffer": {{
-      "@type": "Offer",
-      "itemOffered": {{
-        "@type": "Service",
-        "name": "{s['name']} in {n['name']}, OH",
-        "areaServed": "{n['name']}, OH"
-      }}
-    }}
-  }}
-  </script>"""
-
-    cta = cta_block(
-        where=n["name"],
-        service=FORM_OPTION_BY_SLUG.get(s["slug"]),
-        source=f"{s['name']} in {n['name']} page",
-    )
-
-    return f"""{head(title, desc, canonical, og_image=s['hero_img'])}
-{jsonld}
-{topbar()}
-{header()}
-
-{breadcrumb([
-    ("/", "Home"),
-    ("/services", "Services"),
-    (f"/services/{s['slug']}", s["name"]),
-    (None, n["name"]),
-])}
-
-  <section class="hero hero-compact">
-    <div class="container hero-inner">
-      <div class="hero-text">
-        <span class="eyebrow">{n['county']} &middot; {zips_line}</span>
-        <h1>{s['name']} in {n['name']}, OH</h1>
-        <p class="lead">{lead}</p>
-        <p>{sub}</p>
-        <p class="hero-local-link">Part of our <a href="/locations/{n['slug']}">{s['coverage_label']} in {n['name']}</a> coverage. See the full <a href="/services/{s['slug']}">{s['coverage_label']}</a> service or <a href="/quote">request a quote</a>.</p>
-        <div class="hero-cta">
+def hero_cta():
+    return f"""        <div class="hero-cta">
           <a href="tel:{PHONE_E164}" class="btn btn-primary">Call {PHONE_DISPLAY}</a>
           <a href="#quote" class="btn btn-outline">Get a free quote</a>
-        </div>
-{TRUST_LIST}
-      </div>
-      <div class="hero-visual">
-        <img src="{s['hero_img']}" alt="{s['name']} by North Columbus Cleaning Company in {n['name']}, OH" />
-      </div>
-    </div>
-  </section>
+        </div>"""
 
-  <section class="section section-alt">
+
+def faq_html(faqs, heading, sub=""):
+    items = "\n".join(
+        f"""        <details>
+          <summary>{q}</summary>
+          <p>{a}</p>
+        </details>""" for q, a in faqs)
+    sub_html = f'\n        <p class="section-sub">{sub}</p>' if sub else ""
+    return f"""  <section class="section section-alt" id="faq">
     <div class="container">
       <div class="section-head">
-        <span class="eyebrow">What&rsquo;s included</span>
-        <h2>What&rsquo;s included in our {s['name'].lower()} in {n['name']}, OH</h2>
-        <p class="section-sub">{s['intro']}</p>
+        <span class="eyebrow">Questions</span>
+        <h2>{heading}</h2>{sub_html}
       </div>
-      <ul class="included-list">
-{included_items}
-      </ul>
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="container">
-      <div class="section-head">
-        <span class="eyebrow">Why {n['name']} picks us</span>
-        <h2>Why {n['name']}, OH homes and businesses choose us for {s['name'].lower()}</h2>
-      </div>
-      <div class="grid benefits-grid">
-        <div class="benefit"><h4>We clean here weekly</h4><p>Our crews are in {n['name']} regularly &mdash; we know the area, the home styles, and the traffic patterns.</p></div>
-        <div class="benefit"><h4>Insured and bonded</h4><p>Every cleaner in your {n['name']} home or business is background-checked, bonded, and fully insured.</p></div>
-        <div class="benefit"><h4>Free, no-obligation quotes</h4><p>One short call and {n['name']} customers know exactly what the job involves &mdash; before anything is booked.</p></div>
-        <div class="benefit"><h4>Same crew each time</h4><p>Recurring {s['name'].lower()} clients in {n['name']} get the same team every visit.</p></div>
-        <div class="benefit"><h4>Flexible scheduling</h4><p>Evenings, weekends, and short-notice availability across {n['name']} and nearby zips ({zips_line}).</p></div>
-        <div class="benefit"><h4>Satisfaction guarantee</h4><p>If something in your {n['name']} clean isn't right, we come back and fix it &mdash; at no charge.</p></div>
+      <div class="faq">
+{items}
       </div>
     </div>
-  </section>
-
-{cta}
-
-  <section class="section section-alt section-tight">
-    <div class="container">
-      <div class="section-head">
-        <span class="eyebrow">Other services in {n['name']}</span>
-        <h2>Other cleaning services in {n['name']}, OH</h2>
-        <p class="section-sub">Same local crew. <a href="/locations/{n['slug']}">See every service we offer in {n['name']}</a>.</p>
-      </div>
-{others_here_links}
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="container">
-      <div class="section-head">
-        <span class="eyebrow">{s['name']} elsewhere</span>
-        <h2>{s['name']} in nearby neighborhoods</h2>
-      </div>
-      <ul class="areas-list areas-list-wide">
-{other_area_links}
-      </ul>
-    </div>
-  </section>
-
-{footer()}"""
+  </section>"""
 
 
-# ============ LOCATION PAGE ============
+def source_link(key):
+    pub, title, href = PRICE_SOURCES[key]
+    return f'<a href="{href}" rel="noopener">{pub}</a>'
 
-def location_page(n):
-    base = f"House Cleaning in {n['name']}, OH"
-    brand = " | North Columbus Cleaning"
-    title = base + brand if len(base + brand) <= 60 else base
-    desc = (
-        f"Residential and commercial cleaning in {n['name']}, OH by a local, insured, bonded crew. "
-        f"Free quotes, satisfaction guarantee. Call {PHONE_DISPLAY} or request a call back."
-    )
-    zips_line = ", ".join(n['zips'])
 
-    service_cards = "\n".join(f"""        <a class="service-card service-card-link" href="/services/{s['slug']}/{n['slug']}">
-          <div class="service-img"><img src="{s['hero_img']}" alt="{s['name']} in {n['name']}" loading="lazy" /></div>
-          <div class="service-body">
-            <h3>{s['name']} in {n['name']}</h3>
-            <p>{s['short']}</p>
-            <span class="area-link">See details &rarr;</span>
-          </div>
-        </a>""" for s in SERVICES)
-
-    other_areas = [x for x in NEIGHBORHOODS if x['slug'] != n['slug']]
-    other_links = "\n".join(
-        f'        <li><a href="/locations/{x["slug"]}">{x["name"]}</a></li>'
-        for x in other_areas
-    )
-
-    cta = cta_block(where=n["name"], source=f"{n['name']} location page")
-
-    office_panel = ""
-    for o in OFFICES:
-        if n["slug"] == o["area_slug"]:
-            office_panel += f"""
-      <div class="fit-panel">
-        <h3>Our {o['place']} office</h3>
-        <p>{o['name']} is at {office_full_address(o)}. <a href="{o['path']}">See the office&rsquo;s hours, map, and contact details</a>.</p>
+def pricing_table(rows):
+    body = "\n".join(
+        f"          <tr><th scope=\"row\">{label}</th><td>{rng}</td><td>{source_link(key)}</td></tr>"
+        for label, rng, key in rows)
+    return f"""      <div class="table-wrap">
+        <table class="data-table">
+          <caption>Published market estimates (checked December 2026). Not North Columbus Cleaning prices.</caption>
+          <thead><tr><th scope="col">Estimate</th><th scope="col">Range</th><th scope="col">Source</th></tr></thead>
+          <tbody>
+{body}
+          </tbody>
+        </table>
       </div>"""
 
-    return f"""{head(title, desc, f"/locations/{n['slug']}")}
-{local_business_jsonld(f"/locations/{n['slug']}", area_served=f"{n['name']}, OH")}
-{topbar()}
-{header()}
 
-{breadcrumb([
-    ("/", "Home"),
-    ("/locations", "Areas"),
-    (None, n["name"]),
-])}
+# ============ BLOG CONTENT ============
 
-  <section class="hero hero-compact">
-    <div class="container hero-inner">
-      <div class="hero-text">
-        <span class="eyebrow">{n['county']} &middot; {zips_line}</span>
-        <h1>House and office cleaning in {n['name']}, OH</h1>
-        <p class="lead">{n['blurb']}</p>
-        <p class="hero-local-link">Popular here: <a href="/services/residential-cleaning/{n['slug']}">residential cleaning in {n['name']}</a>, <a href="/services/deep-cleaning/{n['slug']}">deep cleaning</a>, and <a href="/services/recurring-service/{n['slug']}">recurring service</a>. Or see <a href="/services">all cleaning services</a>.</p>
-        <div class="hero-cta">
-          <a href="tel:{PHONE_E164}" class="btn btn-primary">Call {PHONE_DISPLAY}</a>
-          <a href="#quote" class="btn btn-outline">Get a free quote</a>
-        </div>
-{TRUST_LIST}
-      </div>
-      <div class="hero-visual">
-        <img src="/images/hero.jpg" alt="A spotless kitchen cleaned in {n['name']}, OH" />
-      </div>
-    </div>
-  </section>
+def load_posts():
+    posts = []
+    for f in sorted((ROOT / "content" / "blog").glob("*.html")):
+        raw = f.read_text()
+        m = re.match(r"\s*<!--meta\s*(\{.*?\})\s*-->\s*(.*)", raw, re.S)
+        if not m:
+            raise SystemExit(f"{f}: missing <!--meta --> block")
+        meta = json.loads(m.group(1))
+        meta["slug"] = f.stem
+        meta["body"] = m.group(2).strip()
+        meta.setdefault("date_modified", meta["date_published"])
+        meta.setdefault("faq", [])
+        meta.setdefault("legacy", False)
+        posts.append(meta)
+    # Newest first; within a day, guides before legacy home-care posts.
+    posts.sort(key=lambda p: (p["date_published"], not p["legacy"], p["title"]), reverse=True)
+    return posts
 
-  <section class="section section-alt">
-    <div class="container">
-      <div class="section-head">
-        <span class="eyebrow">What we clean in {n['name']}</span>
-        <h2>Cleaning services in {n['name']}, OH</h2>
-        <p class="section-sub">Every service below is available to homes and businesses in {n['name']} and the surrounding area. Want the same service in another town? Start from our <a href="/services">services</a> pages.</p>
-      </div>
-      <div class="grid services-grid">
-{service_cards}
-      </div>
-      <p class="section-more"><a href="/quote">Get a free {n['name']} quote &rarr;</a></p>{office_panel}
-    </div>
-  </section>
 
+SERVICE_FOR_FORM = {s["form"]: s for s in SERVICES}
+
+
+# ============ PAGES ============
+
+def service_page(s, posts_by_slug):
+    path = f"/services/{s['slug']}"
+    crumbs = [("/", "Home"), ("/services", "Services"), (None, s["label"])]
+    title = s["title"] if len(s["title"]) <= 60 else s["title"][:60]
+    areas = [area_node(n) for n in LOCATIONS]
+
+    checklist = "\n".join(f"""        <div class="checklist-card">
+          <h3>{group}</h3>
+          <ul class="included-list">
+{chr(10).join(f'            <li>{item}</li>' for item in items)}
+          </ul>
+        </div>""" for group, items in s["checklist"])
+
+    best = "\n".join(f"          <li>{x}</li>" for x in s["best_for"])
+    factors = "\n".join(f"        <li>{x}</li>" for x in s["pricing_factors"])
+
+    freq = ""
+    if s.get("frequency_table"):
+        rows = "\n".join(f'          <tr><th scope="row">{a}</th><td>{b}</td></tr>' for a, b in s["frequency_table"])
+        freq = f"""
   <section class="section">
-    <div class="container">
+    <div class="container narrow">
       <div class="section-head">
-        <span class="eyebrow">Local crews</span>
-        <h2>Why {n['name']}, OH homes and businesses choose us</h2>
+        <span class="eyebrow">Weekly, biweekly, or monthly</span>
+        <h2>Choosing a cleaning frequency</h2>
       </div>
-      <div class="grid benefits-grid">
-        <div class="benefit"><h4>We know the area</h4><p>From older homes with original woodwork to newer builds with modern finishes, our crews clean across {n['name']} every week.</p></div>
-        <div class="benefit"><h4>Same crew every time</h4><p>Recurring customers get the same team each visit. They learn your space, your preferences, and your pets.</p></div>
-        <div class="benefit"><h4>Fully insured</h4><p>Every cleaner is background-checked, bonded, and insured. Nothing in your {n['name']} home is unprotected.</p></div>
-        <div class="benefit"><h4>Flexible scheduling</h4><p>Evenings, weekends, and short-notice openings. We work around your calendar, not ours.</p></div>
-        <div class="benefit"><h4>Free, no-obligation quotes</h4><p>One short call and you know exactly what the job involves. Nothing is booked until you say so.</p></div>
-        <div class="benefit"><h4>100% satisfaction</h4><p>If anything in your {n['name']} home isn't right, we come back and fix it &mdash; no charge.</p></div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th scope="col">Schedule</th><th scope="col">Best for</th></tr></thead>
+          <tbody>
+{rows}
+          </tbody>
+        </table>
       </div>
+      <p>Not sure? Read <a href="/blog/weekly-vs-biweekly-house-cleaning">weekly vs. biweekly house cleaning</a> or ask on your quote call.</p>
     </div>
-  </section>
+  </section>"""
 
-{cta}
+    combos_here = [LOCATION_BY_SLUG[loc] for (svc, loc) in COMBOS if svc == s["slug"]]
+    combo_links = ""
+    if combos_here:
+        combo_links = f"""
+      <h3 class="subhead">{s['label']} by town</h3>
+{link_chips([(f'/services/{s["slug"]}/{n["slug"]}', f'{s["label"]} in {n["name"]}') for n in combos_here])}"""
+    all_areas = "\n".join(
+        f'        <li><a href="/locations/{n["slug"]}">{n["name"]}</a></li>' for n in LOCATIONS)
 
-  <section class="section section-alt">
-    <div class="container">
-      <div class="section-head">
-        <span class="eyebrow">Other areas we serve</span>
-        <h2>Cleaning services in nearby neighborhoods</h2>
-      </div>
-      <ul class="areas-list">
-{other_links}
-      </ul>
-    </div>
-  </section>
-
-{footer()}"""
-
-
-# ============ SERVICE PAGE ============
-
-def service_page(s):
-    base = f"{s['name']} in Columbus, OH"
-    brand = " | North Columbus Cleaning"
-    title = base + brand if len(base + brand) <= 60 else base
-    desc = (
-        f"{s['name']} services in Columbus, OH by a local, insured, bonded crew. {s['short']} "
-        f"Free quotes. Call {PHONE_DISPLAY} or request a call back."
-    )
-
-    included_items = "\n".join(f"        <li>{item}</li>" for item in s['included'])
-    area_links = "\n".join(
-        f'        <li><a href="/services/{s["slug"]}/{n["slug"]}">{n["name"]}</a></li>'
-        for n in NEIGHBORHOODS
-    )
-    other_services = [x for x in SERVICES if x['slug'] != s['slug']]
-    other_service_cards = "\n".join(f"""        <a class="service-card service-card-link" href="/services/{x['slug']}">
-          <div class="service-img"><img src="{x['hero_img']}" alt="{x['name']}" loading="lazy" /></div>
+    related_cards = "\n".join(f"""        <a class="service-card service-card-link" href="/services/{x['slug']}">
+          <div class="service-img">{img(x['hero_img'], x['label'])}</div>
           <div class="service-body">
-            <h3>{x['name']}</h3>
+            <h3>{x['label']}</h3>
             <p>{x['short']}</p>
             <span class="area-link">See details &rarr;</span>
           </div>
-        </a>""" for x in other_services)
+        </a>""" for x in (SERVICE_BY_SLUG[r] for r in s["related"]))
 
-    cta = cta_block(
-        service=FORM_OPTION_BY_SLUG.get(s["slug"]),
-        source=f"{s['name']} page",
+    guides = [posts_by_slug[p] for p in s["posts"] if p in posts_by_slug]
+    guide_links = link_chips([(f"/blog/{p['slug']}", p["title"]) for p in guides]) if guides else ""
+
+    cost_post = next((p for p in guides if p.get("category") == "Pricing"), None)
+    cost_line = (f' For a deeper look at prices, read <a href="/blog/{cost_post["slug"]}">{cost_post["title"]}</a>'
+                 if cost_post else "")
+
+    schema = graph(
+        webpage_node(path, title, s["desc"]),
+        breadcrumb_node(path, crumbs),
+        service_node(path, s["label"], s["label"], s["intro"], areas),
+        faq_node(path, s["faqs"]),
     )
 
-    return f"""{head(title, desc, f"/services/{s['slug']}", og_image=s['hero_img'])}
-{local_business_jsonld(f"/services/{s['slug']}", service_name=s['name'])}
+    return f"""{head(title, s['desc'], path, og_image=s['hero_img'], schema=schema)}
 {topbar()}
 {header()}
-
-{breadcrumb([
-    ("/", "Home"),
-    ("/services", "Services"),
-    (None, s["name"]),
-])}
-
-  <section class="hero hero-compact">
-    <div class="container hero-inner">
-      <div class="hero-text">
-        <span class="eyebrow">Our services</span>
-        <h1>{s['name']} in Columbus, OH</h1>
-        <p class="lead">{s['intro']}</p>
-        <p class="hero-local-link">Available across the Columbus area &mdash; pick a neighborhood below, or <a href="/locations">browse all service areas</a>. Ready to talk? <a href="/quote">Get a free quote</a>.</p>
-        <div class="hero-cta">
-          <a href="tel:{PHONE_E164}" class="btn btn-primary">Call {PHONE_DISPLAY}</a>
-          <a href="#quote" class="btn btn-outline">Get a free quote</a>
-        </div>
-{TRUST_LIST}
-      </div>
-      <div class="hero-visual">
-        <img src="{s['hero_img']}" alt="{s['name']} by North Columbus Cleaning Company" />
-      </div>
-    </div>
-  </section>
-
-  <section class="section section-alt">
-    <div class="container">
-      <div class="section-head">
-        <span class="eyebrow">What's included</span>
-        <h2>What&rsquo;s included in our {s['name'].lower()}</h2>
-      </div>
-      <ul class="included-list">
-{included_items}
-      </ul>
-      <div class="fit-panel">
-        <h3>Who {s['name'].lower()} is right for</h3>
-        <p>{s['good_fit']}</p>
-      </div>
-    </div>
-  </section>
-
-{cta}
-
-  <section class="section section-alt">
-    <div class="container">
-      <div class="section-head">
-        <span class="eyebrow">Service area</span>
-        <h2>{s['name']} service areas around Columbus, OH</h2>
-        <p class="section-sub">Across Franklin, Delaware, Fairfield, and Pickaway counties. Each link is {s['name'].lower()} in that neighborhood. For a full local overview, start from our <a href="/locations">service areas</a>.</p>
-      </div>
-      <ul class="areas-list">
-{area_links}
-      </ul>
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="container">
-      <div class="section-head">
-        <span class="eyebrow">Other services</span>
-        <h2>Other cleaning services we offer</h2>
-        <p class="section-sub">Same insured crew, same satisfaction guarantee. <a href="/services">See every service</a>.</p>
-      </div>
-      <div class="grid services-grid">
-{other_service_cards}
-      </div>
-    </div>
-  </section>
-
-{footer()}"""
-
-
-# ============ BRANCH OFFICE PAGES ============
-
-def office_jsonld(o):
-    """HouseholdCleaningService for the office itself: its own NAP and hours,
-    and a branchOf pointer back to the main business."""
-    url = f"https://northcolumbuscleaning.com{o['path']}"
-    area_served = []
-    for name, _slug, _zip, _line in o["nearby"]:
-        kind, label = o["schema_areas"].get(name, ("City", f"{name}, OH"))
-        area_served.append({"@type": kind, "name": label})
-    data = {
-        "@context": "https://schema.org",
-        "@type": "HouseholdCleaningService",
-        "@id": f"{url}#business",
-        "name": o["name"],
-        "image": "https://northcolumbuscleaning.com/images/logo.svg",
-        "url": url,
-        "telephone": o["phone"]["schema"],
-        "address": {
-            "@type": "PostalAddress",
-            "streetAddress": office_address_line(o),
-            "addressLocality": o["city"],
-            "addressRegion": o["region"],
-            "postalCode": o["zip"],
-            "addressCountry": "US",
-        },
-        "hasMap": office_directions_url(o),
-        "openingHoursSpecification": [{
-            "@type": "OpeningHoursSpecification",
-            "dayOfWeek": o["open_days"],
-            "opens": o["opens"],
-            "closes": o["closes"],
-        }],
-        "areaServed": area_served,
-        "hasOfferCatalog": {
-            "@type": "OfferCatalog",
-            "name": "Cleaning services",
-            "itemListElement": [
-                {"@type": "Offer", "itemOffered": {"@type": "Service", "name": s["name"]}}
-                for s in SERVICES
-            ],
-        },
-        "branchOf": {
-            "@type": "HouseholdCleaningService",
-            "name": "North Columbus Cleaning Company",
-            "url": "https://northcolumbuscleaning.com/",
-        },
-    }
-    body = json.dumps(data, indent=2, ensure_ascii=False).replace("\n", "\n  ")
-    return f"""  <script type="application/ld+json">
-  {body}
-  </script>"""
-
-
-def office_directions_url(o):
-    return "https://www.google.com/maps/search/?api=1&query=" + quote_plus(office_full_address(o))
-
-
-def office_map_embed(o):
-    return o["map_embed"] or (
-        "https://www.google.com/maps?q=" + quote_plus(office_full_address(o)) + "&output=embed"
-    )
-
-
-def office_page(o):
-    p = o["phone"]
-    place = o["place"]
-    area = next((n for n in NEIGHBORHOODS if n["slug"] == o["area_slug"]), None)
-    fmt = {
-        "address": office_full_address(o),
-        "display": p["display"],
-        "call_link": f'<a href="tel:{p["e164"]}"{p["attr"]}>{p["display"]}</a>',
-    }
-    c = {k: (v.format(**fmt) if isinstance(v, str) else v) for k, v in o["copy"].items()}
-    benefits = [(h, t.format(**fmt)) for h, t in c["benefits"]] + [
-        ("All six services", "House cleaning, commercial, deep, recurring, move-in/move-out, and short-term rental cleaning."),
-        ("Free, no-obligation quotes", "One short call and you know what the job involves. Nothing is booked until you say so."),
-        ("Same crew every time", "Recurring customers get the same team each visit, so they learn your space and your preferences."),
-        ("Flexible scheduling", f"Evenings, weekends, and short-notice openings across {c['scheduling_area']}."),
-    ]
-    benefit_cards = "\n".join(
-        f"        <div class=\"benefit\"><h4>{h}</h4><p>{t}</p></div>" for h, t in benefits
-    )
-
-    hours_rows = "\n".join(
-        f"              <tr><th scope=\"row\">{day}</th><td>{time}</td></tr>"
-        for day, time in o["hours_rows"]
-    )
-
-    # With a service-area page, each card opens that service in the town;
-    # without one, the general service page.
-    def service_href(s):
-        return f"/services/{s['slug']}/{area['slug']}" if area else f"/services/{s['slug']}"
-
-    service_cards = "\n".join(f"""        <a class="service-card service-card-link" href="{service_href(s)}">
-          <div class="service-img"><img src="{s['hero_img']}" alt="{s['name']} in {place}" loading="lazy" /></div>
-          <div class="service-body">
-            <h3>{s['name']}</h3>
-            <p>{s['short']}</p>
-            <span class="area-link">See details &rarr;</span>
-          </div>
-        </a>""" for s in SERVICES)
-
-    area_cards = []
-    for name, slug, zip_code, line in o["nearby"]:
-        meta = f'\n          <p class="area-meta">{zip_code}</p>' if zip_code else ""
-        if slug:
-            area_cards.append(f"""        <a class="area-card" href="/locations/{slug}">
-          <h3>{name}</h3>{meta}
-          <p>{line}</p>
-          <span class="area-link">See {name} &rarr;</span>
-        </a>""")
-        else:
-            area_cards.append(f"""        <div class="area-card">
-          <h3>{name}</h3>{meta}
-          <p>{line}</p>
-        </div>""")
-    area_cards = "\n".join(area_cards)
-    catchall_name, catchall_phrase = o["nearby_catchall"]
-    nearby_names = [name for name, _s, _z, _l in o["nearby"] if name != catchall_name]
-    nearby_sentence = ", ".join(nearby_names) + ", and " + catchall_phrase
-
-    cta = cta_block(where=place, source=f"{o['name']} page", phone=p)
-    # Only an office with its own number marks <body>; otherwise script.js
-    # treats the page like any other and applies the tracking number.
-    body_attrs = ""
-    if p["attr"]:
-        body_attrs = f' data-location-phone="tel:{p["e164"]}" data-location-phone-display="{p["display"]}"'
-
-    phone_todo = f"        <!-- {o['phone_todo']} -->\n" if o.get("phone_todo") else ""
-
-    crumbs = [("/", "Home"), ("/locations", "Areas")]
-    if area:
-        crumbs.append((f"/locations/{area['slug']}", area["name"]))
-    crumbs.append((None, f"{place} office"))
-
-    return f"""{head(o['title'], c['desc'], o['path'], body_attrs=body_attrs)}
-{office_jsonld(o)}
-{topbar(p)}
-{header(p)}
 
 {breadcrumb(crumbs)}
 
   <section class="hero hero-compact">
     <div class="container hero-inner">
       <div class="hero-text">
-        <span class="eyebrow">{place} office &middot; {o['county']} &middot; {o['zip']}</span>
-        <h1>{o['name']}</h1>
-        <p class="lead">{c['lead']}</p>
-        <p>{c['hero_more']}</p>
-        <p class="hero-local-link">{c['hero_local_link']}</p>
-        <div class="hero-cta">
-          <a href="tel:{p['e164']}" class="btn btn-primary"{p['attr']}>Call {p['display']}</a>
-          <a href="#quote" class="btn btn-outline">Get a free quote</a>
-        </div>
+        <span class="eyebrow">{s['eyebrow']}</span>
+        <h1>{s['h1']}</h1>
+        <p class="lead">{s['intro']}</p>
+        <p class="hero-local-link">Available across Columbus and nearby suburbs. <a href="#areas">See where we clean</a> or <a href="#pricing">how pricing works</a>.</p>
+{hero_cta()}
 {TRUST_LIST}
       </div>
       <div class="hero-visual">
-        <img src="/images/hero.jpg" alt="A spotless kitchen cleaned by {o['name']}" />
+        {img(s['hero_img'], s['label'] + ' in Columbus, OH', lazy=False, priority=True)}
       </div>
     </div>
   </section>
 
-  <section class="section section-alt" id="office">
-    <div class="container office-inner">
-      <div class="office-nap">
-        <span class="eyebrow">Office details</span>
-        <h2>{o['name']}</h2>
-        <address>
-          {office_address_line(o)}<br />
-          {o['city']}, {o['region']} {o['zip']}
-        </address>
-{phone_todo}        <p class="office-phone"><strong>Phone</strong> <a href="tel:{p['e164']}"{p['attr']}>{p['display']}</a></p>
-        <table class="office-hours">
-          <caption>Office hours</caption>
-          <tbody>
-{hours_rows}
-          </tbody>
-        </table>
-        <div class="office-actions">
-          <a href="tel:{p['e164']}" class="btn btn-primary"{p['attr']}>Call the {place} office</a>
-          <a href="{office_directions_url(o)}" class="btn btn-outline" target="_blank" rel="noopener">Get directions</a>
-        </div>
+  <section class="section section-alt">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Checklist</span>
+        <h2>What&rsquo;s included in {s['label'].lower()}</h2>
+        <p class="section-sub">{s['overview']}</p>
       </div>
-      <div class="office-map">
-        <iframe
-          src="{office_map_embed(o)}"
-          title="{o['name']} on Google Maps"
-          loading="lazy"
-          referrerpolicy="no-referrer-when-downgrade"
-          allowfullscreen
-        ></iframe>
+      <div class="grid checklist-grid">
+{checklist}
       </div>
+      <p class="note">{s['not_included']}</p>
     </div>
   </section>
 
   <section class="section">
+    <div class="container narrow">
+      <div class="section-head">
+        <span class="eyebrow">Good fit</span>
+        <h2>Who {s['label'].lower()} is best for</h2>
+      </div>
+      <div class="fit-panel">
+        <ul class="checklist">
+{best}
+        </ul>
+      </div>
+    </div>
+  </section>
+{freq}
+  <section class="section section-alt" id="pricing">
+    <div class="container narrow">
+      <div class="section-head">
+        <span class="eyebrow">Pricing</span>
+        <h2>How {s['label'].lower()} is priced</h2>
+        <p class="section-sub">We don&rsquo;t publish a price list, because size, condition, and add-ons change the work too much for one number to be honest. Every job gets its own free quote after a short call. These are the things that move the price:</p>
+      </div>
+      <ul class="checklist">
+{factors}
+      </ul>
+      <p>For a sense of the market, here is what independent cost guides publish.{cost_line}.</p>
+{pricing_table(s['pricing_rows'])}
+    </div>
+  </section>
+
+{cta_block(service=s['form'], source=f"{s['label']} page")}
+
+  <section class="section" id="areas">
     <div class="container">
       <div class="section-head">
-        <span class="eyebrow">What we clean</span>
-        <h2>Cleaning services from our {place}, OH office</h2>
-        <p class="section-sub">{c['services_sub']}</p>
+        <span class="eyebrow">Service area</span>
+        <h2>{s['label']} across the Columbus, OH area</h2>
+        <p class="section-sub">Available in Columbus and the suburbs below, across Franklin, Delaware, Fairfield, Licking, Madison, Union, and Pickaway counties. Not listed? <a href="tel:{PHONE_E164}">Call to check your address</a>.</p>
+      </div>{combo_links}
+      <h3 class="subhead">All service areas</h3>
+      <ul class="areas-list">
+{all_areas}
+      </ul>
+    </div>
+  </section>
+
+{faq_html(s['faqs'], s['label'] + ' FAQs')}
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Related</span>
+        <h2>Related cleaning services</h2>
       </div>
       <div class="grid services-grid">
-{service_cards}
+{related_cards}
       </div>
+      <h3 class="subhead">Helpful guides</h3>
+{guide_links}
     </div>
   </section>
 
-  <section class="section section-alt">
-    <div class="container">
-      <div class="section-head">
-        <span class="eyebrow">Areas served</span>
-        <h2>Towns and neighborhoods near the {place}, OH office</h2>
-        <p class="section-sub">{c['areas_from']} it&rsquo;s a short drive to {nearby_sentence}. Somewhere else? See <a href="/locations">every area we serve</a>.</p>
-      </div>
-      <div class="grid areas-grid">
-{area_cards}
-      </div>
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="container">
-      <div class="section-head">
-        <span class="eyebrow">Why call {place}</span>
-        <h2>{c['why_h2']}</h2>
-      </div>
-      <div class="grid benefits-grid">
-{benefit_cards}
-      </div>
-    </div>
-  </section>
-
-  <section class="section section-alt">
-    <div class="container">
-      <div class="section-head">
-        <span class="eyebrow">Questions</span>
-        <h2>{place}, OH office questions</h2>
-      </div>
-      <div class="faq">
-        <details>
-          <summary>Where is the {place} office?</summary>
-          <p>{office_full_address(o)}, {c['faq_where']}. <a href="{office_directions_url(o)}" target="_blank" rel="noopener">Get directions on Google Maps</a>.</p>
-        </details>
-        <details>
-          <summary>What are the office hours?</summary>
-          <p>Monday through Saturday, 7am to 7pm. The office is closed on Sunday.</p>
-        </details>
-        <details>
-          <summary>Which areas does the {place} office serve?</summary>
-          <p>{nearby_sentence}.</p>
-        </details>
-        <details>
-          <summary>How do I get a quote?</summary>
-          <p><a href="tel:{p['e164']}"{p['attr']}>Call {p['display']}</a> or <a href="#quote">send the short form</a>. We talk through the space and what it needs, then quote it properly for your home or business &mdash; free, and with no obligation.</p>
-        </details>
-        <details>
-          <summary>Is this the same company as North Columbus Cleaning?</summary>
-          <p>Yes. {o['name']} is the {place} office of North Columbus Cleaning, with the same services. For other towns, see <a href="/locations">all service areas</a>.</p>
-        </details>
-      </div>
-    </div>
-  </section>
-
-{cta}
-
-{footer(sticky_phone=p)}"""
+{footer()}"""
 
 
-# ============ HUB PAGES ============
+def nearby_links(n):
+    return [(f"/locations/{x}", f"House cleaning in {LOCATION_BY_SLUG[x]['name']}") for x in n["nearby"]]
 
-def locations_hub():
-    n_count = len(NEIGHBORHOODS)
-    title = "Cleaning Service Areas Around Columbus, OH"
-    desc = (
-        f"Cleaning services across {n_count} Columbus, OH neighborhoods and suburbs "
-        f"&mdash; Worthington, OH, Dublin, OH, Grove City, OH, Canal Winchester, OH, and more. "
-        f"Call {PHONE_DISPLAY}."
-    )
-    cards = "\n".join(f"""        <a class="area-card" href="/locations/{n['slug']}">
-          <h3>{n['name']}</h3>
-          <p class="area-meta">{n['county']}</p>
-          <p>{n['blurb'][:120]}&hellip;</p>
-          <span class="area-link">See details &rarr;</span>
-        </a>""" for n in NEIGHBORHOODS)
 
-    service_links = related_link_list(
-        [(f"/services/{s['slug']}", s["name"]) for s in SERVICES]
+def location_page(n, posts_by_slug):
+    path = f"/locations/{n['slug']}"
+    pname = place_name(n)
+    h1 = f"House Cleaning Services in {pname}"
+    title = title_with_brand(f"House Cleaning in {pname}")
+    desc = fit(
+        f"House cleaning services in {pname}: {n['needs'][0].lower()}, {n['needs'][1].lower()}, "
+        f"and more. Insured crews, free quotes. Call {PHONE_DISPLAY}.", 158)
+    crumbs = [("/", "Home"), ("/locations", "Service areas"), (None, n["name"])]
+    zips = ", ".join(n["zips"])
+
+    needs = "\n".join(f"          <li>{x}</li>" for x in n["needs"])
+
+    def card(s):
+        href = service_href(s, n)
+        local = href != f"/services/{s['slug']}"
+        label = f"{s['label']} in {n['name']}" if local else s["label"]
+        note = "" if local else f'<p class="area-meta">Available in {n["name"]}</p>'
+        return f"""        <a class="service-card service-card-link" href="{href}">
+          <div class="service-img">{img(s['hero_img'], s['label'] + ' in ' + n['name'])}</div>
+          <div class="service-body">
+            <h3>{label}</h3>
+            {note}<p>{s['short']}</p>
+            <span class="area-link">See details &rarr;</span>
+          </div>
+        </a>"""
+    cards = "\n".join(card(s) for s in SERVICES)
+
+    faqs = list(n["faqs"])
+    asked = " ".join(q.lower() for q, _ in faqs)
+    if "office" not in asked and n["slug"] != "sunbury":
+        faqs.append((f"Do you have an office in {n['name']}?",
+                     f"No. {BRAND}&rsquo;s business address is in Sunbury, OH. We don&rsquo;t have a storefront in {n['name']}; crews travel to homes and businesses here."))
+    faqs.append((f"How do I get a cleaning quote in {n['name']}?",
+                 f"Call {PHONE_DISPLAY} or send the short form on this page. We&rsquo;ll ask about the size of your home, its condition, and how often you want cleaning, then give you a quote. Nothing is booked until you agree."))
+    faqs.append(("Do you bring your own supplies?",
+                 "Yes. Crews bring their own products and equipment, and eco-friendly products are available on request."))
+
+    guides = [posts_by_slug[p] for p in ("house-cleaning-cost-columbus-ohio", "how-to-choose-a-house-cleaner-columbus",
+                                          "weekly-vs-biweekly-house-cleaning") if p in posts_by_slug]
+
+    areas = [area_node(n)]
+    schema = graph(
+        webpage_node(path, title, desc),
+        breadcrumb_node(path, crumbs),
+        service_node(path, f"House cleaning in {plain(pname)}", "House cleaning", n["blurb"], areas),
+        faq_node(path, faqs),
     )
 
-    cta = cta_block(source="Locations hub")
-
-    return f"""{head(title, desc, "/locations")}
-{local_business_jsonld("/locations")}
+    return f"""{head(title, desc, path, schema=schema)}
 {topbar()}
 {header()}
 
-{breadcrumb([
-    ("/", "Home"),
-    (None, "Service areas"),
-])}
+{breadcrumb(crumbs)}
 
-  <section class="hub-hero">
-    <div class="container">
+  <section class="hero hero-compact">
+    <div class="container hero-inner">
+      <div class="hero-text">
+        <span class="eyebrow">{n['county']} &middot; {zips}</span>
+        <h1>{h1}</h1>
+        <p class="lead">{n['blurb']}</p>
+        <p class="hero-local-link">Standard and <a href="{service_href(SERVICE_BY_SLUG['recurring-house-cleaning'], n)}">recurring house cleaning</a>, <a href="{service_href(SERVICE_BY_SLUG['deep-cleaning'], n)}">deep cleaning</a>, and <a href="{service_href(SERVICE_BY_SLUG['move-in-move-out-cleaning'], n)}">move-out cleaning</a> in {n['name']}.</p>
+{hero_cta()}
+{TRUST_LIST}
+      </div>
+      <div class="hero-visual">
+        {img('/images/hero.jpg', 'A freshly cleaned kitchen', lazy=False, priority=True)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container narrow">
       <div class="section-head">
-        <span class="eyebrow">Where we work</span>
-        <h1>Cleaning service areas around Columbus, OH</h1>
-        <p class="section-sub">{count_phrase(n_count)} neighborhoods and suburbs across Franklin, Delaware, Fairfield, and Pickaway counties. Don&rsquo;t see yours? <a href="tel:{PHONE_E164}">Give us a call</a> or <a href="/quote">request a quote</a> &mdash; we&rsquo;re expanding every month.</p>
+        <span class="eyebrow">Local homes</span>
+        <h2>Homes and cleaning needs in {n['name']}</h2>
+      </div>
+      <p>{n['homes']}</p>
+      <div class="fit-panel">
+        <h3>Common cleaning needs in {n['name']}</h3>
+        <ul class="checklist">
+{needs}
+        </ul>
       </div>
     </div>
   </section>
 
   <section class="section section-alt">
     <div class="container">
-      <div class="grid areas-grid">
+      <div class="section-head">
+        <span class="eyebrow">Services</span>
+        <h2>Cleaning services available in {n['name']}</h2>
+        <p class="section-sub">Every service below is available to homes and businesses in {n['name']}. Each one is quoted for your space before anything is booked.</p>
+      </div>
+      <div class="grid services-grid">
 {cards}
       </div>
     </div>
   </section>
 
-  <section class="section section-tight">
-    <div class="container">
+  <section class="section">
+    <div class="container narrow">
       <div class="section-head">
-        <span class="eyebrow">What we clean</span>
-        <h2>Cleaning services across every neighborhood</h2>
-        <p class="section-sub">The same crew covers all {n_count} areas. Pick a service, then a town.</p>
+        <span class="eyebrow">Pricing</span>
+        <h2>What house cleaning costs in {n['name']}</h2>
       </div>
-{service_links}
+      <p>Every home is quoted individually, based on size, condition, and how often you want cleaning. For a market reference, {source_link('P1')}&rsquo;s Columbus cost page puts a one-time cleaning at an average of $164, typically $116&ndash;$225. That is a published market estimate, not our price. Our <a href="/blog/house-cleaning-cost-columbus-ohio">Columbus house cleaning cost guide</a> explains what drives the number.</p>
     </div>
   </section>
 
-{cta}
+{cta_block(where=n['name'], source=f"{n['name']} location page")}
+
+{faq_html(faqs, f"House cleaning in {n['name']}: common questions")}
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Nearby</span>
+        <h2>Cleaning services near {n['name']}</h2>
+        <p class="section-sub">We also clean in these nearby communities. See <a href="/locations">every service area</a>.</p>
+      </div>
+{link_chips(nearby_links(n))}
+      <h3 class="subhead">Helpful guides</h3>
+{link_chips([(f"/blog/{p['slug']}", p['title']) for p in guides])}
+    </div>
+  </section>
 
 {footer()}"""
 
 
-def services_hub():
-    title = "Cleaning Services in Columbus, OH | North Columbus Cleaning"
-    desc = (
-        "Residential, commercial, deep, recurring, move-in/out, and Airbnb cleaning "
-        f"services in North Columbus, OH. Free quotes. Call {PHONE_DISPLAY}."
+def combo_page(s, n, c, posts_by_slug):
+    path = f"/services/{s['slug']}/{n['slug']}"
+    pname = place_name(n)
+    label = s["label"]
+    h1 = f"{label} in {pname}"
+    title = title_with_brand(f"{s['title_label']} in {pname}")
+    desc = fit(f"{label} in {pname}. {plain(c['local'])}", 156)
+    crumbs = [("/", "Home"), ("/services", "Services"), (f"/services/{s['slug']}", label), (None, n["name"])]
+
+    checklist = "\n".join(f"""        <div class="checklist-card">
+          <h3>{group}</h3>
+          <ul class="included-list">
+{chr(10).join(f'            <li>{item}</li>' for item in items)}
+          </ul>
+        </div>""" for group, items in s["checklist"])
+    factors = "\n".join(f"        <li>{x}</li>" for x in s["pricing_factors"])
+
+    faqs = list(c["faqs"]) + s["faqs"][:2]
+
+    siblings = [(f"/services/{s['slug']}/{x}", f"{label} in {LOCATION_BY_SLUG[x]['name']}")
+                for x in n["nearby"] if (s["slug"], x) in COMBOS]
+    others = [(service_href(x, n), (f"{x['label']} in {n['name']}" if service_href(x, n) != f"/services/{x['slug']}" else x["label"]))
+              for x in SERVICES if x["slug"] != s["slug"]]
+
+    guides = [posts_by_slug[p] for p in s["posts"] if p in posts_by_slug]
+
+    schema = graph(
+        webpage_node(path, title, desc),
+        breadcrumb_node(path, crumbs),
+        service_node(path, h1, label, c["local"], [area_node(n)]),
+        faq_node(path, faqs),
     )
+
+    return f"""{head(title, desc, path, og_image=s['hero_img'], schema=schema)}
+{topbar()}
+{header()}
+
+{breadcrumb(crumbs)}
+
+  <section class="hero hero-compact">
+    <div class="container hero-inner">
+      <div class="hero-text">
+        <span class="eyebrow">{n['county']} &middot; {", ".join(n['zips'])}</span>
+        <h1>{h1}</h1>
+        <p class="lead">{c['local']}</p>
+        <p>{c['when']}</p>
+        <p class="hero-local-link">Part of our <a href="/services/{s['slug']}">{label.lower()}</a> service. See everything we offer for <a href="/locations/{n['slug']}">house cleaning in {n['name']}</a>.</p>
+{hero_cta()}
+{TRUST_LIST}
+      </div>
+      <div class="hero-visual">
+        {img(s['hero_img'], label + ' in ' + n['name'], lazy=False, priority=True)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Checklist</span>
+        <h2>What&rsquo;s included in {label.lower()} in {n['name']}</h2>
+        <p class="section-sub">{s['intro']}</p>
+      </div>
+      <div class="grid checklist-grid">
+{checklist}
+      </div>
+      <p class="note">{s['not_included']}</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container narrow">
+      <div class="section-head">
+        <span class="eyebrow">Pricing</span>
+        <h2>What affects the price in {n['name']}</h2>
+        <p class="section-sub">Every job is quoted after a short call &mdash; no price list, no surprises. These are the factors that matter most:</p>
+      </div>
+      <ul class="checklist">
+{factors}
+      </ul>
+      <p>See <a href="/services/{s['slug']}#pricing">published market estimates for {label.lower()}</a> on the main service page.</p>
+    </div>
+  </section>
+
+{cta_block(where=n['name'], service=s['form'], source=f"{label} in {n['name']} page")}
+
+{faq_html(faqs, f"{label} in {n['name']}: questions")}
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Keep exploring</span>
+        <h2>More cleaning services in and around {n['name']}</h2>
+      </div>
+      <h3 class="subhead">Other services in {n['name']}</h3>
+{link_chips(others)}
+{f'      <h3 class="subhead">{label} nearby</h3>{chr(10)}{link_chips(siblings)}' if siblings else ''}
+      <h3 class="subhead">Helpful guides</h3>
+{link_chips([(f"/blog/{p['slug']}", p['title']) for p in guides])}
+    </div>
+  </section>
+
+{footer()}"""
+
+
+def services_hub(posts_by_slug):
+    path = "/services"
+    title = "Cleaning Services in Columbus, OH | North Columbus Cleaning"
+    desc = ("House cleaning, recurring, deep, move-out, office, and Airbnb cleaning in Columbus, OH. "
+            f"Compare services and get a free quote: {PHONE_DISPLAY}.")
+    crumbs = [("/", "Home"), (None, "Services")]
     cards = "\n".join(f"""        <a class="service-card service-card-link" href="/services/{s['slug']}">
-          <div class="service-img"><img src="{s['hero_img']}" alt="{s['name']}" loading="lazy" /></div>
+          <div class="service-img">{img(s['hero_img'], s['label'])}</div>
           <div class="service-body">
-            <h3>{s['name']}</h3>
+            <h3>{s['label']}</h3>
             <p>{s['short']}</p>
             <span class="area-link">See details &rarr;</span>
           </div>
         </a>""" for s in SERVICES)
-
-    area_links = related_link_list(
-        [(f"/locations/{n['slug']}", n["name"]) for n in NEIGHBORHOODS]
+    compare = "\n".join(
+        f'          <tr><th scope="row"><a href="/services/{s["slug"]}">{s["label"]}</a></th><td>{s["short"]}</td><td>{s["best_for"][0]}</td></tr>'
+        for s in SERVICES)
+    schema = graph(
+        webpage_node(path, title, desc, kind="CollectionPage"),
+        breadcrumb_node(path, crumbs),
+        {"@type": "ItemList", "@id": url(path) + "#list", "itemListElement": [
+            {"@type": "ListItem", "position": i, "url": url(f"/services/{s['slug']}"), "name": plain(s["label"])}
+            for i, s in enumerate(SERVICES, 1)]},
     )
-
-    cta = cta_block(source="Services hub")
-
-    return f"""{head(title, desc, "/services")}
-{local_business_jsonld("/services")}
+    return f"""{head(title, desc, path, schema=schema)}
 {topbar()}
 {header()}
 
-{breadcrumb([
-    ("/", "Home"),
-    (None, "Services"),
-])}
+{breadcrumb(crumbs)}
 
   <section class="hub-hero">
     <div class="container">
       <div class="section-head">
-        <span class="eyebrow">Our services</span>
-        <h1>Cleaning services in Columbus, OH</h1>
-        <p class="section-sub">Pick the one that fits. Every service is delivered by the same insured, background-checked crew and backed by a satisfaction guarantee. <a href="/quote">Get a free quote</a> or <a href="/locations">see where we work</a>.</p>
+        <span class="eyebrow">Our house cleaning services</span>
+        <h1>Cleaning Services in Columbus, OH</h1>
+        <p class="section-sub">Six services, one standard: background-checked, bonded crews, {TRUST['insurance']}, and a 24-hour satisfaction guarantee. <a href="/quote">Get a free quote</a> or <a href="/locations">see where we clean</a>.</p>
       </div>
     </div>
   </section>
@@ -1783,105 +1014,596 @@ def services_hub():
     </div>
   </section>
 
-  <section class="section section-tight">
-    <div class="container">
+  <section class="section">
+    <div class="container narrow">
       <div class="section-head">
-        <span class="eyebrow">Where we work</span>
-        <h2>Available in every neighborhood and suburb we serve</h2>
-        <p class="section-sub">Each town page lists the same six services, tailored to that area.</p>
+        <span class="eyebrow">Compare</span>
+        <h2>Which cleaning service do you need?</h2>
       </div>
-{area_links}
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th scope="col">Service</th><th scope="col">What it is</th><th scope="col">Best for</th></tr></thead>
+          <tbody>
+{compare}
+          </tbody>
+        </table>
+      </div>
+      <p>Still deciding? <a href="/blog/standard-cleaning-vs-deep-cleaning">Standard vs. deep cleaning</a> and <a href="/blog/how-often-should-you-have-your-house-cleaned">how often to schedule a cleaning</a> walk through the choice.</p>
     </div>
   </section>
 
-{cta}
+{cta_block(source="Services hub")}
 
 {footer()}"""
 
 
-# ============ SITEMAP ============
-
-def sitemap():
-    """Generate sitemap.xml covering every page."""
-    base = "https://northcolumbuscleaning.com"
-    urls = [
-        (base + "/", "1.0", "weekly"),
-        (base + "/quote", "0.9", "weekly"),
-        (base + "/services", "0.9", "weekly"),
-        (base + "/locations", "0.9", "weekly"),
-        *((base + o["path"], "0.9", "monthly") for o in OFFICES),
-        (base + "/privacy", "0.3", "yearly"),
-        (base + "/sms-terms", "0.3", "yearly"),
-    ]
-    for s in SERVICES:
-        urls.append((f"{base}/services/{s['slug']}", "0.8", "monthly"))
-    for n in NEIGHBORHOODS:
-        urls.append((f"{base}/locations/{n['slug']}", "0.8", "monthly"))
-    for s in SERVICES:
-        for n in NEIGHBORHOODS:
-            urls.append((f"{base}/services/{s['slug']}/{n['slug']}", "0.7", "monthly"))
-
-    url_blocks = "\n".join(
-        f"  <url>\n    <loc>{u}</loc>\n    <changefreq>{freq}</changefreq>\n    <priority>{p}</priority>\n  </url>"
-        for u, p, freq in urls
+def locations_hub():
+    path = "/locations"
+    title = "Cleaning Service Areas Around Columbus, OH"
+    desc = (f"House cleaning across {len(LOCATIONS)} Columbus-area communities, from Westerville, Dublin, "
+            "and Powell to Bexley, Grove City, and Pickerington. Call (614) 352-2588.")
+    crumbs = [("/", "Home"), (None, "Service areas")]
+    groups = []
+    for heading, slugs in REGIONS:
+        cards = "\n".join(f"""        <a class="area-card" href="/locations/{s}">
+          <h3>{LOCATION_BY_SLUG[s]['name']}</h3>
+          <p class="area-meta">{LOCATION_BY_SLUG[s]['county']}</p>
+          <p>{fit(LOCATION_BY_SLUG[s]['blurb'], 130)}</p>
+          <span class="area-link">House cleaning in {LOCATION_BY_SLUG[s]['name']} &rarr;</span>
+        </a>""" for s in slugs)
+        groups.append(f"""      <h2 class="region-head">{heading}</h2>
+      <div class="grid areas-grid">
+{cards}
+      </div>""")
+    assert sorted(s for _, sl in REGIONS for s in sl) == sorted(n["slug"] for n in LOCATIONS), "REGIONS out of sync"
+    schema = graph(
+        webpage_node(path, title, desc, kind="CollectionPage"),
+        breadcrumb_node(path, crumbs),
+        {"@type": "ItemList", "@id": url(path) + "#list", "itemListElement": [
+            {"@type": "ListItem", "position": i, "url": url(f"/locations/{n['slug']}"), "name": n["name"]}
+            for i, n in enumerate(LOCATIONS, 1)]},
     )
+    return f"""{head(title, desc, path, schema=schema)}
+{topbar()}
+{header()}
+
+{breadcrumb(crumbs)}
+
+  <section class="hub-hero">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Where we clean</span>
+        <h1>Cleaning Service Areas Around Columbus, OH</h1>
+        <p class="section-sub">House and commercial cleaning across Columbus and {len(LOCATIONS)} nearby communities in Franklin, Delaware, Fairfield, Licking, Madison, Union, and Pickaway counties. Our business address is in Sunbury; crews travel to you. Don&rsquo;t see your town? <a href="tel:{PHONE_E164}">Call to check your address</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt">
+    <div class="container">
+{chr(10).join(groups)}
+    </div>
+  </section>
+
+  <section class="section section-tight">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Services</span>
+        <h2>Cleaning services in every area</h2>
+      </div>
+{link_chips([(f"/services/{s['slug']}", s['label']) for s in SERVICES])}
+    </div>
+  </section>
+
+{cta_block(source="Locations hub")}
+
+{footer()}"""
+
+
+def about_page():
+    path = "/about"
+    title = "About North Columbus Cleaning | Columbus, OH Cleaning"
+    desc = ("North Columbus Cleaning is a Columbus, OH house and commercial cleaning service based in Sunbury. "
+            "How we work, who cleans, our standards, and how to reach us.")
+    crumbs = [("/", "Home"), (None, "About")]
+    b = BUSINESS
+    services = "\n".join(f'          <li><a href="/services/{s["slug"]}">{s["label"]}</a> &mdash; {s["short"]}</li>' for s in SERVICES)
+    faqs = [
+        ("Who actually cleans my home?",
+         "Cleanings are carried out by a vetted local cleaning team that works to our checklists. Crews are background-checked and bonded, and covered by $1M general-liability insurance."),
+        ("Where is North Columbus Cleaning located?",
+         f"Our business address is {b['street']}, {b['city']}, {b['region']} {b['zip']}. It is not a storefront; crews travel to homes and businesses across the Columbus area."),
+        ("Why don&rsquo;t you list prices?",
+         "Size, condition, and add-ons change the work too much for a flat price list to be accurate. Every job gets a free quote after a short call, and nothing is booked until you agree."),
+        ("What if I&rsquo;m not happy with a cleaning?",
+         "Tell us within 24 hours and we&rsquo;ll send a crew back to re-clean the areas you&rsquo;re not happy with, at no charge."),
+    ]
+    schema = graph(
+        webpage_node(path, title, desc, kind="AboutPage", extra={"mainEntity": {"@id": BIZ_ID}}),
+        breadcrumb_node(path, crumbs),
+        faq_node(path, faqs),
+    )
+    return f"""{head(title, desc, path, schema=schema)}
+{topbar()}
+{header()}
+
+{breadcrumb(crumbs)}
+
+  <section class="hub-hero">
+    <div class="container narrow">
+      <div class="section-head">
+        <span class="eyebrow">About us</span>
+        <h1>About North Columbus Cleaning</h1>
+        <p class="section-sub">{BRAND} is a house and commercial cleaning service for Columbus, Ohio and its suburbs. We handle standard and recurring house cleaning, deep cleaning, move-in and move-out cleaning, office cleaning, and Airbnb turnovers, from Sunbury and Westerville to Grove City and Pickerington.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container narrow prose">
+      <h2>How we work</h2>
+      <p>You call or send a short form. We talk through your space, what it needs, and how often you want cleaning, then give you a quote. Nothing is booked until you agree. After that, a crew arrives at the scheduled time with its own supplies and works through the checklist for your service.</p>
+      <p>We&rsquo;re upfront about who does the work: cleanings are carried out by a vetted local cleaning team that works to our checklists and standards. Recurring customers get the same crew whenever possible, so the people in your home get to know it.</p>
+
+      <h2>Our standards</h2>
+      <ul class="checklist">
+        <li>Background-checked, bonded crews</li>
+        <li>{TRUST['insurance']}</li>
+        <li>{TRUST['guarantee']}</li>
+        <li>Written, room-by-room checklists for every service</li>
+        <li>Crews bring their own supplies; eco-friendly products on request</li>
+        <li>Card on file, charged after each clean; reschedule with 24 hours&rsquo; notice at no charge</li>
+      </ul>
+
+      <h2>What we clean</h2>
+      <ul>
+{services}
+      </ul>
+
+      <h2>Where we clean</h2>
+      <p>Columbus and {len(LOCATIONS)} nearby communities across Franklin, Delaware, Fairfield, Licking, Madison, Union, and Pickaway counties. Our business address is in Sunbury; we don&rsquo;t operate storefronts or branch offices, and crews travel to you. See <a href="/locations">all service areas</a>.</p>
+
+      <h2>How we publish information</h2>
+      <p>Our <a href="/blog">cleaning guides</a> are written and published by {BRAND}. We don&rsquo;t publish our own prices. Where a page shows dollar figures, they are published market estimates from named third-party sources such as HomeAdvisor, Angi, HomeGuide, and ISSA, labeled as such and dated, so you can check them yourself.</p>
+
+      <h2>Contact</h2>
+      <p>
+        <strong>{BRAND}</strong><br />
+        <a href="{b['maps_url']}" rel="noopener">{b['street']}, {b['city']}, {b['region']} {b['zip']}</a><br />
+        Phone: <a href="tel:{PHONE_E164}">{PHONE_DISPLAY}</a><br />
+        Email: <a href="mailto:{EMAIL}">{EMAIL}</a><br />
+        Hours: {b['hours_text']}
+      </p>
+    </div>
+  </section>
+
+{faq_html(faqs, 'About us: common questions')}
+
+{cta_block(source="About page")}
+
+{footer()}"""
+
+
+def read_minutes(body):
+    words = len(plain(body).split())
+    return max(1, round(words / 230))
+
+
+def nice_date(d):
+    dt = datetime.date.fromisoformat(d)
+    return dt.strftime("%B ") + str(dt.day) + dt.strftime(", %Y")
+
+
+def blog_post(p, posts):
+    path = f"/blog/{p['slug']}"
+    title = p.get("seo_title") or p["title"]
+    title = title_with_brand(title) if len(title) < 45 else title
+    crumbs = [("/", "Home"), ("/blog", "Blog"), (None, p["title"])]
+    svc = SERVICE_FOR_FORM.get(p.get("service"))
+    faqs = [(f["q"], f["a"]) for f in p["faq"]]
+
+    related = [x for x in posts if x["slug"] != p["slug"] and x.get("category") == p.get("category") and not x["legacy"]][:3]
+    if len(related) < 3:
+        related += [x for x in posts if x["slug"] != p["slug"] and x not in related and not x["legacy"]][: 3 - len(related)]
+
+    updated = p["date_modified"]
+    dates = (f"Published {nice_date(p['date_published'])}"
+             + (f" &middot; Updated {nice_date(updated)}" if updated != p["date_published"] else ""))
+
+    faq_section = faq_html(faqs, "Frequently asked questions") if faqs else ""
+    nodes = [
+        webpage_node(path, title, p["description"]),
+        breadcrumb_node(path, crumbs),
+        {
+            "@type": "BlogPosting", "@id": url(path) + "#article", "headline": plain(p["title"])[:110],
+            "description": plain(p["description"]), "datePublished": p["date_published"],
+            "dateModified": updated, "image": BASE + p.get("image", "/images/hero.jpg"),
+            "author": {"@id": BIZ_ID}, "publisher": {"@id": BIZ_ID},
+            "mainEntityOfPage": {"@id": url(path) + "#webpage"}, "inLanguage": "en-US",
+            "articleSection": p.get("category", "Guides"),
+        },
+    ]
+    if faqs:
+        nodes.append(faq_node(path, faqs))
+
+    svc_line = ""
+    if svc:
+        svc_line = f'<p>Want it handled for you? See our <a href="/services/{svc["slug"]}">{svc["label"].lower()} service</a> or <a href="/locations">find your town</a>.</p>'
+
+    return f"""{head(title, p['description'], path, og_image=p.get('image', '/images/hero.jpg'), schema=graph(*nodes), og_type='article')}
+{topbar()}
+{header()}
+
+{breadcrumb(crumbs)}
+
+  <section class="section">
+    <div class="container">
+      <article class="blog-article">
+        <span class="eyebrow">{p.get('category', 'Guides')}</span>
+        <h1>{p['title']}</h1>
+        <p class="blog-meta">By <a href="/about">{BRAND}</a> &middot; {dates} &middot; {read_minutes(p['body'])} min read</p>
+{p['body']}
+        <aside class="about-guide">
+          <h2>About this guide</h2>
+          <p>Written and published by <a href="/about">{BRAND}</a>, a house and commercial cleaning service serving Columbus, Ohio and nearby suburbs. We don&rsquo;t publish our own prices; any dollar figures above are third-party market estimates, cited where they appear.</p>
+          {svc_line}
+        </aside>
+      </article>
+    </div>
+  </section>
+
+{faq_section}
+
+  <section class="section">
+    <div class="container narrow">
+      <div class="section-head">
+        <span class="eyebrow">Keep reading</span>
+        <h2>Related guides</h2>
+      </div>
+{link_chips([(f"/blog/{x['slug']}", x['title']) for x in related])}
+    </div>
+  </section>
+
+{cta_block(service=p.get('service'), source='Blog: ' + plain(p['title']))}
+
+{footer()}"""
+
+
+def blog_index(posts):
+    path = "/blog"
+    title = "Cleaning Guides & Cost Tips for Columbus, OH Homes"
+    desc = ("Columbus, OH house cleaning guides: what cleaning costs, weekly vs. biweekly schedules, deep "
+            "cleaning checklists, move-out tips, and how to hire a cleaner.")
+    crumbs = [("/", "Home"), (None, "Blog")]
+    order = ["Pricing", "Hiring a cleaner", "Scheduling", "Cleaning guides", "Home care tips"]
+    sections = []
+    for cat in order:
+        items = [p for p in posts if p.get("category") == cat]
+        if not items:
+            continue
+        lis = "\n".join(
+            f'        <li><h3><a href="/blog/{p["slug"]}">{p["title"]}</a></h3><p>{p.get("summary") or p["description"]}</p></li>'
+            for p in items)
+        sections.append(f"""      <h2 class="region-head">{cat}</h2>
+      <ul class="blog-list">
+{lis}
+      </ul>""")
+    schema = graph(
+        webpage_node(path, title, desc, kind="CollectionPage"),
+        breadcrumb_node(path, crumbs),
+        {"@type": "Blog", "@id": url(path) + "#blog", "name": f"{BRAND} cleaning guides", "url": url(path),
+         "publisher": {"@id": BIZ_ID},
+         "blogPost": [{"@id": url(f"/blog/{p['slug']}") + "#article"} for p in posts]},
+    )
+    return f"""{head(title, desc, path, schema=schema)}
+{topbar()}
+{header()}
+
+{breadcrumb(crumbs)}
+
+  <section class="section">
+    <div class="container narrow">
+      <div class="section-head">
+        <span class="eyebrow">Blog</span>
+        <h1>Cleaning Guides for Columbus, OH Homeowners</h1>
+        <p class="section-sub">Straight answers on what cleaning costs, how often to book it, and how to hire well &mdash; written by {BRAND}. Prices quoted in these guides are published market estimates, not our prices.</p>
+      </div>
+{chr(10).join(sections)}
+    </div>
+  </section>
+
+{cta_block(source="Blog index")}
+
+{footer()}"""
+
+
+# ============ LEGACY BLOG MIGRATION ============
+
+def migrate_legacy_posts():
+    """One-time: move hand-written blog posts into content/blog/ so the
+    template renders them. Skips any post already migrated."""
+    out_dir = ROOT / "content" / "blog"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for f in sorted((ROOT / "blog").glob("*.html")):
+        if f.stem == "index" or (out_dir / f.name).exists():
+            continue
+        raw = f.read_text()
+        data = {}
+        for block in re.findall(r'<script type="application/ld\+json">(.*?)</script>', raw, re.S):
+            try:
+                d = json.loads(block)
+            except ValueError:
+                continue
+            if isinstance(d, dict) and d.get("@type") == "Article":
+                data = d
+        h1 = re.search(r"<h1>(.*?)</h1>", raw, re.S).group(1)
+        body = re.search(r"</h1>(.*?)</article>", raw, re.S).group(1).strip()
+        desc = html.unescape(re.search(r'<meta name="description" content="(.*?)"', raw).group(1))
+        sel = re.search(r"<option selected>(.*?)</option>", raw)
+        old = sel.group(1) if sel else "Not sure yet"
+        service = {"Deep cleaning": "Deep cleaning", "Residential cleaning": "House cleaning",
+                   "Recurring service": "Recurring house cleaning"}.get(old, "Not sure yet")
+        meta = {
+            "title": html.unescape(h1),
+            "seo_title": html.unescape(h1),
+            "description": desc,
+            "date_published": data.get("datePublished", "2026-10-21"),
+            "category": "Home care tips",
+            "service": service,
+            "image": data.get("image", BASE + "/images/hero.jpg").replace("https://northcolumbuscleaning.com", "").replace(BASE, ""),
+            "summary": desc,
+            "legacy": True,
+            "faq": [],
+        }
+        (out_dir / f.name).write_text("<!--meta\n" + json.dumps(meta, indent=2, ensure_ascii=False) + "\n-->\n" + body + "\n")
+        print(f"  migrated blog/{f.name} -> content/blog/{f.name}")
+
+
+# ============ REDIRECTS ============
+
+def redirect_map():
+    """old path -> new path for every URL this rebuild retires."""
+    rename = {s["old_slug"]: s["slug"] for s in SERVICES if s.get("old_slug")}
+    m = {}
+    for old_svc in OLD_SERVICE_SLUGS:
+        new_svc = rename.get(old_svc, old_svc)
+        if new_svc != old_svc:
+            m[f"/services/{old_svc}"] = f"/services/{new_svc}"
+        for loc in OLD_LOCATION_SLUGS:
+            old = f"/services/{old_svc}/{loc}"
+            if (new_svc, loc) in COMBOS:
+                new = f"/services/{new_svc}/{loc}"
+            else:
+                new = f"/locations/{loc}"
+            if new != old:
+                m[old] = new
+    # The former "office" pages became service-area pages.
+    m["/grove-city"] = "/locations/grove-city"
+    m["/easton"] = "/locations/easton"
+    return m
+
+
+MANUAL_REDIRECTS = [
+    ("/book-now", "/quote"), ("/apply", "/"), ("/checklist", "/"), ("/onboard", "/"),
+    ("/onboarding-guide", "/"), ("/manage", "/quote"), ("/login", "/quote"),
+]
+
+
+def write_vercel_json(rmap):
+    p = ROOT / "vercel.json"
+    cfg = json.loads(p.read_text())
+    redirects = [
+        # The vercel.app alias serves the same site; send it to the real domain.
+        {"source": "/:path*", "has": [{"type": "host", "value": "northcolumbuscleaning.vercel.app"}],
+         "destination": f"{BASE}/:path*", "statusCode": 301},
+    ]
+    redirects += [{"source": s, "destination": d, "statusCode": 301} for s, d in MANUAL_REDIRECTS]
+    redirects += [{"source": s, "destination": d, "statusCode": 301} for s, d in sorted(rmap.items())]
+    cfg["redirects"] = redirects
+    p.write_text(json.dumps(cfg, indent=2) + "\n")
+    print(f"  wrote vercel.json ({len(redirects)} redirects)")
+
+
+def rewrite_links(text, rmap):
+    def sub(m):
+        href = m.group(2)
+        path, frag = (href.split("#", 1) + [""])[:2]
+        if path in rmap:
+            return f'{m.group(1)}"{rmap[path]}{"#" + frag if frag else ""}"'
+        return m.group(0)
+    return re.sub(r'(href=)"(/[^"]*)"', sub, text)
+
+
+# ============ STATIC PAGES ============
+
+def homepage_faqs(text):
+    sec = re.search(r'<section id="faq".*?</section>', text, re.S)
+    if not sec:
+        return []
+    return [(q.strip(), a.strip()) for q, a in
+            re.findall(r"<summary>(.*?)</summary>\s*<p>(.*?)</p>", sec.group(0), re.S)]
+
+
+def update_static_page(fname, path, rmap):
+    f = ROOT / fname
+    t = f.read_text()
+    t = re.sub(r"https://northcolumbuscleaning\.com", BASE, t)
+    t = rewrite_links(t, rmap)
+    t = re.sub(r'<nav class="nav" id="nav" aria-label="Primary">.*?</nav>', nav(), t, flags=re.S)
+    t = re.sub(r'<footer class="site-footer">.*?</footer>', footer_element(), t, flags=re.S)
+    # Replace every JSON-LD block with the shared graph for this page.
+    t = re.sub(r'\s*<script type="application/ld\+json">.*?</script>', "", t, flags=re.S)
+    title = plain(re.search(r"<title>(.*?)</title>", t, re.S).group(1))
+    desc = plain(re.search(r'<meta name="description" content="(.*?)"', t).group(1))
+    nodes = []
+    if path == "/":
+        nodes.append(webpage_node("/", title, desc, crumbs=False))
+        faqs = homepage_faqs(t)
+        if faqs:
+            nodes.append(faq_node("/", faqs))
+    else:
+        label = {"/quote": "Get a free quote", "/privacy": "Privacy policy", "/sms-terms": "SMS terms"}.get(path, title)
+        crumbs = [("/", "Home"), (None, label)]
+        nodes.append(webpage_node(path, title, desc, kind="ContactPage" if path == "/quote" else "WebPage"))
+        nodes.append(breadcrumb_node(path, crumbs))
+    t = t.replace("</head>", graph(*nodes) + "\n</head>", 1)
+    # Lead-form service options follow the current service names.
+    t = re.sub(r'(<select id="[^"]*service[^"]*" name="service"[^>]*>)(.*?)(</select>)',
+               lambda m: m.group(1) + "\n" + service_options(
+                   (re.search(r"<option selected>(.*?)</option>", m.group(2)) or [None, None])[1]) + "\n          " + m.group(3),
+               t, flags=re.S)
+    f.write_text(t)
+    print(f"  updated {fname}")
+
+
+def fix_links_only(fname, rmap):
+    f = ROOT / fname
+    if not f.exists():
+        return
+    t = f.read_text()
+    t2 = rewrite_links(re.sub(r"https://northcolumbuscleaning\.com", BASE, t), rmap)
+    if t2 != t:
+        f.write_text(t2)
+        print(f"  fixed links in {fname}")
+
+
+# ============ SITEMAPS + ROBOTS ============
+
+def lastmod(rel):
+    """Git date of the file's last commit, or today if it has uncommitted changes."""
+    try:
+        dirty = subprocess.run(["git", "status", "--porcelain", "--", rel], cwd=ROOT,
+                               capture_output=True, text=True).stdout.strip()
+        if dirty:
+            return TODAY
+        d = subprocess.run(["git", "log", "-1", "--format=%cs", "--", rel], cwd=ROOT,
+                           capture_output=True, text=True).stdout.strip()
+        return d or TODAY
+    except Exception:
+        return TODAY
+
+
+def urlset(entries):
+    rows = "\n".join(f"  <url>\n    <loc>{url(p)}</loc>\n    <lastmod>{lastmod(f)}</lastmod>\n  </url>"
+                     for p, f in entries)
     return f"""<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-{url_blocks}
+{rows}
 </urlset>
 """
 
 
+def write_sitemaps(posts):
+    maps = {
+        "sitemap-pages.xml": [("/", "index.html"), ("/about", "about.html"), ("/quote", "quote.html"),
+                              ("/privacy", "privacy.html"), ("/sms-terms", "sms-terms.html")],
+        "sitemap-services.xml": [("/services", "services/index.html")] +
+                                [(f"/services/{s['slug']}", f"services/{s['slug']}.html") for s in SERVICES],
+        "sitemap-locations.xml": [("/locations", "locations/index.html")] +
+                                 [(f"/locations/{n['slug']}", f"locations/{n['slug']}.html") for n in LOCATIONS],
+        "sitemap-service-locations.xml": [(f"/services/{s}/{n}", f"services/{s}/{n}.html") for s, n in COMBOS],
+        "sitemap-blog.xml": [("/blog", "blog/index.html")] +
+                            [(f"/blog/{p['slug']}", f"blog/{p['slug']}.html") for p in posts],
+    }
+    for name, entries in maps.items():
+        write(name, urlset(entries))
+    index_rows = "\n".join(
+        f"  <sitemap>\n    <loc>{BASE}/{name}</loc>\n    <lastmod>{max(lastmod(f) for _, f in entries)}</lastmod>\n  </sitemap>"
+        for name, entries in maps.items())
+    write("sitemap.xml", f"""<?xml version="1.0" encoding="UTF-8"?>
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+{index_rows}
+</sitemapindex>
+""")
+    return maps
+
+
 def robots():
-    return """User-agent: *
+    return f"""# North Columbus Cleaning
+# Public pages are open to all search and AI crawlers (Googlebot, Bingbot,
+# OAI-SearchBot, GPTBot, PerplexityBot, ClaudeBot, and others).
+User-agent: *
 Allow: /
 
-# The buyer's dashboard and its API are private — the signed link is the
-# credential, and none of it should ever appear in a search result.
+# Private: the buyer's dashboard and the serverless API.
 Disallow: /dashboard
-Disallow: /api/buyer/
+Disallow: /api/
 
-Sitemap: https://northcolumbuscleaning.com/sitemap.xml
+Sitemap: {BASE}/sitemap.xml
 """
 
 
 # ============ WRITE OUT ============
 
-def write(path, content):
-    full = ROOT / path
+def write(rel, content):
+    full = ROOT / rel
     full.parent.mkdir(parents=True, exist_ok=True)
     full.write_text(content)
-    print(f"  wrote {path}")
+
+
+def prune(keep):
+    """Delete generated pages that no longer exist (they are redirected)."""
+    removed = 0
+    for base in ("services", "locations", "blog"):
+        for f in (ROOT / base).rglob("*.html"):
+            rel = f.relative_to(ROOT).as_posix()
+            if rel not in keep:
+                f.unlink()
+                removed += 1
+        for d in sorted((ROOT / base).glob("*/"), reverse=True):
+            if d.is_dir() and not any(d.iterdir()):
+                d.rmdir()
+    for rel in ("grove-city.html", "easton.html"):
+        if (ROOT / rel).exists():
+            (ROOT / rel).unlink()
+            removed += 1
+    print(f"  removed {removed} retired pages")
 
 
 def main():
-    # Location pages
-    for n in NEIGHBORHOODS:
-        write(f"locations/{n['slug']}.html", location_page(n))
-    write("locations/index.html", locations_hub())
+    migrate_legacy_posts()
+    posts = load_posts()
+    posts_by_slug = {p["slug"]: p for p in posts}
+    rmap = redirect_map()
 
-    # Service pages
+    for p in posts:
+        p["body"] = rewrite_links(p["body"], rmap)
+        # Tables scroll inside their own box on phones instead of widening the page.
+        p["body"] = re.sub(r'(<table class="data-table">.*?</table>)', r'<div class="table-wrap">\1</div>', p["body"], flags=re.S)
+
+    keep = set()
+
+    def out(rel, content):
+        write(rel, content)
+        keep.add(rel)
+
     for s in SERVICES:
-        write(f"services/{s['slug']}.html", service_page(s))
-    write("services/index.html", services_hub())
+        out(f"services/{s['slug']}.html", service_page(s, posts_by_slug))
+    out("services/index.html", services_hub(posts_by_slug))
+    for n in LOCATIONS:
+        out(f"locations/{n['slug']}.html", location_page(n, posts_by_slug))
+    out("locations/index.html", locations_hub())
+    for (svc, loc), c in COMBOS.items():
+        out(f"services/{svc}/{loc}.html", combo_page(SERVICE_BY_SLUG[svc], LOCATION_BY_SLUG[loc], c, posts_by_slug))
+    out("about.html", about_page())
+    for p in posts:
+        out(f"blog/{p['slug']}.html", blog_post(p, posts))
+    out("blog/index.html", blog_index(posts))
 
-    # Branch offices (each with its own Google Business Profile)
-    for o in OFFICES:
-        write(o["path"].lstrip("/") + ".html", office_page(o))
+    prune(keep)
 
-    # Combo pages (service × location)
-    combo_count = 0
-    for s in SERVICES:
-        for n in NEIGHBORHOODS:
-            write(f"services/{s['slug']}/{n['slug']}.html", combo_page(s, n))
-            combo_count += 1
+    for fname, path in STATIC_PAGES.items():
+        update_static_page(fname, path, rmap)
+    for fname in LINK_FIX_ONLY:
+        fix_links_only(fname, rmap)
 
-    # Sitemap + robots.txt
-    write("sitemap.xml", sitemap())
+    write_vercel_json(rmap)
     write("robots.txt", robots())
+    maps = write_sitemaps(posts)
 
-    print(f"\nGenerated {len(NEIGHBORHOODS)} location pages, {len(SERVICES)} service pages, "
-          f"2 hubs, {combo_count} combo pages, sitemap.xml, robots.txt.")
+    print(f"\nGenerated {len(SERVICES)} service pages, {len(LOCATIONS)} location pages, "
+          f"{len(COMBOS)} service-location pages, {len(posts)} blog posts, about, 3 hubs; "
+          f"{sum(len(v) for v in maps.values())} URLs across {len(maps)} sitemaps; {len(rmap)} redirects.")
 
 
 if __name__ == "__main__":
