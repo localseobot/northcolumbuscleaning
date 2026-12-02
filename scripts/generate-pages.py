@@ -1334,7 +1334,7 @@ def service_page(s):
   <section class="hero hero-compact">
     <div class="container hero-inner">
       <div class="hero-text">
-        <span class="eyebrow">Our services</span>
+        <span class="eyebrow">Our {s['name'].lower().replace(' service', ' cleaning')} services</span>
         <h1>{s['name']} in Columbus, OH</h1>
         <p class="lead">{s['intro']}</p>
         <p class="hero-local-link">Available across the Columbus area &mdash; pick a neighborhood below, or <a href="/locations">browse all service areas</a>. Ready to talk? <a href="/quote">Get a free quote</a>.</p>
@@ -1768,7 +1768,7 @@ def services_hub():
   <section class="hub-hero">
     <div class="container">
       <div class="section-head">
-        <span class="eyebrow">Our services</span>
+        <span class="eyebrow">Our house cleaning services</span>
         <h1>Cleaning services in Columbus, OH</h1>
         <p class="section-sub">Pick the one that fits. Every service is delivered by the same insured, background-checked crew and backed by a satisfaction guarantee. <a href="/quote">Get a free quote</a> or <a href="/locations">see where we work</a>.</p>
       </div>
