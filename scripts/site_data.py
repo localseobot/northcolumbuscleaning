@@ -53,6 +53,10 @@ TRUST = {
     "guarantee": "24-hour satisfaction guarantee: tell us within 24 hours and we re-clean it free",
 }
 
+# Google Analytics 4 measurement ID. Replace with the property's real ID
+# (Admin > Data streams). Leave empty to turn the tag off entirely.
+GA4_ID = "G-XXXXXXXXXX"
+
 # ============ PRICE SOURCES ============
 # Published market estimates, checked December 2026. Only P1 is
 # Columbus-specific. Pages must attribute every figure and say it is not a
@@ -1891,3 +1895,44 @@ OLD_SERVICE_SLUGS = [
     "residential-cleaning", "commercial-cleaning", "deep-cleaning", "recurring-service",
     "move-in-move-out-cleaning", "short-term-rental-cleaning",
 ]
+
+
+# ============ DECEMBER 2026 CONSOLIDATION ============
+# Small or overlapping areas merged into the nearest main town page (owner
+# approved 2026-12-03). Their /locations/ URLs 301 to the target; they stay
+# in the business's areaServed because they are still served.
+MERGED_INTO = {
+    "galena": "sunbury",
+    "plain-city": "dublin",
+    "blacklick": "gahanna",
+    "easton": "gahanna",
+    "polaris": "lewis-center",
+    "pataskala": "reynoldsburg",
+    "brewery-district": "german-village",
+    "merion-village": "german-village",
+    "schumacher-place": "german-village",
+    "urbancrest": "grove-city",
+    "harrisburg": "grove-city",
+    "commercial-point": "grove-city",
+    "groveport": "canal-winchester",
+    "obetz": "canal-winchester",
+    "lockbourne": "canal-winchester",
+    "lithopolis": "canal-winchester",
+    "ashville": "canal-winchester",
+}
+
+# Service-in-town pages are kept only for the six largest priority towns;
+# every other combination 301s to the main service page.
+COMBO_TOWNS = ["dublin", "delaware", "westerville", "hilliard", "upper-arlington", "gahanna"]
+COMBOS = {k: v for k, v in COMBOS.items() if k[1] in COMBO_TOWNS}
+
+# Off-topic posts unpublished and redirected to /blog.
+BLOG_UNPUBLISHED = [
+    "clean-paver-patio-before-guests",
+    "seasonal-deck-cleaning-wood-vs-composite",
+    "how-to-clean-vinyl-siding-columbus",
+    "pool-season-house-cleaning-guide",
+]
+# Domains no blog post may link to (the owner's other sites).
+BLOCKED_LINK_DOMAINS = ["columbuspaverpatio.com", "columbuswaterfiltration.com", "asphalt-columbus.com",
+                        "basementremodelcolumbusohio.com", "kitchendesigncolumbusohio.com"]

@@ -24,7 +24,9 @@ from site_data import (
     BASE, BUSINESS, COMBOS, EMAIL, FORM_OPTIONS, LOCATION_BY_SLUG, LOCATIONS,
     OLD_LOCATION_SLUGS, OLD_SERVICE_SLUGS, PHONE_DISPLAY, PHONE_E164, PHONE_SCHEMA,
     PRICE_SOURCES, SERVICE_BY_SLUG, SERVICES, TRUST, place_name,
+    GA4_ID, MERGED_INTO, COMBO_TOWNS, BLOG_UNPUBLISHED, BLOCKED_LINK_DOMAINS,
 )
+import hashlib
 
 ROOT = Path(__file__).parent.parent
 TODAY = datetime.date.today().isoformat()
@@ -52,9 +54,14 @@ REGIONS = [
     ("South and southeast", ["grove-city", "urbancrest", "harrisburg", "obetz", "groveport", "lockbourne",
                              "canal-winchester", "lithopolis", "commercial-point", "ashville"]),
 ]
+# Town pages that exist (merged areas redirect to their target).
+KEPT = [n for n in LOCATIONS if n["slug"] not in MERGED_INTO]
+KEPT_BY_SLUG = {n["slug"]: n for n in KEPT}
+REGIONS = [(h, [s for s in slugs if s in KEPT_BY_SLUG]) for h, slugs in REGIONS]
+
 FOOTER_AREAS = ["westerville", "dublin", "powell", "new-albany", "upper-arlington", "worthington",
                 "sunbury", "lewis-center", "hilliard", "gahanna", "bexley", "grove-city"]
-HOME_AREAS = [n["slug"] for n in LOCATIONS if n["tier"] == 1]
+HOME_AREAS = [n["slug"] for n in KEPT if n["tier"] == 1]
 
 MAIN_PHONE = {"e164": PHONE_E164, "display": PHONE_DISPLAY}
 
@@ -104,13 +111,31 @@ def img_size(src):
     return IMG_SIZES[src]
 
 
+def webp_for(src):
+    """Path of the WebP twin of a JPG, creating it on first use."""
+    if not src.lower().endswith((".jpg", ".jpeg")):
+        return None
+    webp = re.sub(r"\.jpe?g$", ".webp", src, flags=re.I)
+    out = ROOT / webp.lstrip("/")
+    if not out.exists():
+        try:
+            from PIL import Image
+            with Image.open(ROOT / src.lstrip("/")) as im:
+                im.convert("RGB").save(out, "WEBP", quality=80, method=6)
+        except Exception:
+            return None
+    return webp
+
+
 def img(src, alt, lazy=True, cls="", priority=False):
     size = img_size(src)
     dims = f' width="{size[0]}" height="{size[1]}"' if size else ""
     load = ' loading="lazy" decoding="async"' if lazy else ""
     pri = ' fetchpriority="high"' if priority else ""
     c = f' class="{cls}"' if cls else ""
-    return f'<img src="{src}" alt="{esc(alt)}"{dims}{load}{pri}{c} />'
+    tag = f'<img src="{src}" alt="{esc(alt)}"{dims}{load}{pri}{c} />'
+    webp = webp_for(src)
+    return f'<picture><source srcset="{webp}" type="image/webp" />{tag}</picture>' if webp else tag
 
 
 def service_href(s, n=None):
@@ -227,6 +252,17 @@ def graph(*nodes):
 
 # ============ SHARED HTML ============
 
+def ga_snippet():
+    """GA4, loaded async so it never blocks rendering. Events are sent from
+    script.js (phone_click, quote_click, generate_lead)."""
+    if not GA4_ID:
+        return ""
+    return f"""  <!-- GA4 -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id={GA4_ID}"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','{GA4_ID}');</script>
+  <!-- /GA4 -->"""
+
+
 def head(title, desc, path, og_image="/images/hero.jpg", schema="", robots="index, follow", og_type="website"):
     canonical = url(path)
     t, d = esc(title), esc(desc)
@@ -235,6 +271,7 @@ def head(title, desc, path, og_image="/images/hero.jpg", schema="", robots="inde
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+{ga_snippet()}
   <title>{t}</title>
   <meta name="description" content="{d}" />
   <meta name="robots" content="{robots}" />
@@ -536,13 +573,19 @@ def pricing_table(rows):
 def load_posts():
     posts = []
     for f in sorted((ROOT / "content" / "blog").glob("*.html")):
+        if f.stem in BLOG_UNPUBLISHED:
+            continue
         raw = f.read_text()
         m = re.match(r"\s*<!--meta\s*(\{.*?\})\s*-->\s*(.*)", raw, re.S)
         if not m:
             raise SystemExit(f"{f}: missing <!--meta --> block")
         meta = json.loads(m.group(1))
         meta["slug"] = f.stem
-        meta["body"] = m.group(2).strip()
+        body = m.group(2).strip()
+        for dom in BLOCKED_LINK_DOMAINS:
+            # Keep the words, drop the link.
+            body = re.sub(r'<a [^>]*href="https?://(?:www\.)?' + re.escape(dom) + r'[^"]*"[^>]*>(.*?)</a>', r"\1", body, flags=re.S)
+        meta["body"] = body
         meta.setdefault("date_modified", meta["date_published"])
         meta.setdefault("faq", [])
         meta.setdefault("legacy", False)
@@ -602,7 +645,7 @@ def service_page(s, posts_by_slug):
       <h3 class="subhead">{s['label']} by town</h3>
 {link_chips([(f'/services/{s["slug"]}/{n["slug"]}', f'{s["label"]} in {n["name"]}') for n in combos_here])}"""
     all_areas = "\n".join(
-        f'        <li><a href="/locations/{n["slug"]}">{n["name"]}</a></li>' for n in LOCATIONS)
+        f'        <li><a href="/locations/{n["slug"]}">{n["name"]}</a></li>' for n in KEPT)
 
     related_cards = "\n".join(f"""        <a class="service-card service-card-link" href="/services/{x['slug']}">
           <div class="service-img">{img(x['hero_img'], x['label'])}</div>
@@ -649,7 +692,7 @@ def service_page(s, posts_by_slug):
     </div>
   </section>
 
-  <section class="section section-alt">
+  <section class="section section-alt" id="checklist">
     <div class="container">
       <div class="section-head">
         <span class="eyebrow">Checklist</span>
@@ -727,56 +770,127 @@ def service_page(s, posts_by_slug):
 {footer()}"""
 
 
-def nearby_links(n):
-    return [(f"/locations/{x}", f"House cleaning in {LOCATION_BY_SLUG[x]['name']}") for x in n["nearby"]]
+def load_json(rel):
+    f = ROOT / rel
+    return json.loads(f.read_text()) if f.exists() else None
+
+
+def town_content(n):
+    """Town-specific copy from content/towns/<slug>.json (falls back to the
+    short copy in site_data.py so a build never breaks mid-edit)."""
+    t = load_json(f"content/towns/{n['slug']}.json")
+    if t:
+        return t
+    return {
+        "intro": n["blurb"], "neighborhoods_intro": "", "neighborhoods": [],
+        "homes": [n["homes"]], "issues": [], "services_note": "", "pricing_note": "",
+        "nearby_note": "", "nearby": [x for x in n["nearby"] if x in KEPT_BY_SLUG],
+        "faqs": [{"q": q, "a": a} for q, a in n["faqs"]], "sources": [],
+    }
+
+
+def merged_names(n):
+    return [LOCATION_BY_SLUG[s]["name"] for s, target in MERGED_INTO.items() if target == n["slug"]]
+
+
+def esc_text(s):
+    """Plain-text content field -> safe HTML text."""
+    return html.escape(html.unescape(s), quote=False)
+
+
+def sources_html(sources):
+    if not sources:
+        return ""
+    items = "\n".join(f'          <li><a href="{esc(s["url"])}" rel="noopener">{esc_text(s["label"])}</a></li>' for s in sources)
+    return f"""      <div class="town-sources">
+        <h3 class="subhead">Sources</h3>
+        <ul class="sources">
+{items}
+        </ul>
+      </div>"""
 
 
 def location_page(n, posts_by_slug):
     path = f"/locations/{n['slug']}"
+    tc = town_content(n)
     pname = place_name(n)
     h1 = f"House Cleaning Services in {pname}"
     title = title_with_brand(f"House Cleaning in {pname}")
-    desc = fit(
-        f"House cleaning services in {pname}: {n['needs'][0].lower()}, {n['needs'][1].lower()}, "
-        f"and more. Insured crews, free quotes. Call {PHONE_DISPLAY}.", 158)
+    desc = fit(f"House cleaning services in {pname}. {tc['intro']}", 158)
     crumbs = [("/", "Home"), ("/locations", "Service areas"), (None, n["name"])]
     zips = ", ".join(n["zips"])
-
-    needs = "\n".join(f"          <li>{x}</li>" for x in n["needs"])
+    merged = merged_names(n)
 
     def card(s):
         href = service_href(s, n)
         local = href != f"/services/{s['slug']}"
         label = f"{s['label']} in {n['name']}" if local else s["label"]
-        note = "" if local else f'<p class="area-meta">Available in {n["name"]}</p>'
         return f"""        <a class="service-card service-card-link" href="{href}">
           <div class="service-img">{img(s['hero_img'], s['label'] + ' in ' + n['name'])}</div>
           <div class="service-body">
             <h3>{label}</h3>
-            {note}<p>{s['short']}</p>
+            <p>{s['short']}</p>
             <span class="area-link">See details &rarr;</span>
           </div>
         </a>"""
     cards = "\n".join(card(s) for s in SERVICES)
 
-    faqs = list(n["faqs"])
-    asked = " ".join(q.lower() for q, _ in faqs)
-    if "office" not in asked and n["slug"] != "sunbury":
-        faqs.append((f"Do you have an office in {n['name']}?",
-                     f"No. {BRAND}&rsquo;s business address is in Sunbury, OH. We don&rsquo;t have a storefront in {n['name']}; crews travel to homes and businesses here."))
-    faqs.append((f"How do I get a cleaning quote in {n['name']}?",
-                 f"Call {PHONE_DISPLAY} or send the short form on this page. We&rsquo;ll ask about the size of your home, its condition, and how often you want cleaning, then give you a quote. Nothing is booked until you agree."))
-    faqs.append(("Do you bring your own supplies?",
-                 "Yes. Crews bring their own products and equipment, and eco-friendly products are available on request."))
+    hoods = ""
+    if tc.get("neighborhoods"):
+        lis = "\n".join(f"          <li>{esc_text(x)}</li>" for x in tc["neighborhoods"])
+        hoods = f"""
+  <section class="section">
+    <div class="container narrow">
+      <div class="section-head">
+        <span class="eyebrow">Neighborhoods</span>
+        <h2>{n['name']} neighborhoods we clean</h2>
+      </div>
+      <p>{esc_text(tc['neighborhoods_intro'])}</p>
+      <ul class="checklist cols-2">
+{lis}
+      </ul>
+    </div>
+  </section>"""
 
-    guides = [posts_by_slug[p] for p in ("house-cleaning-cost-columbus-ohio", "how-to-choose-a-house-cleaner-columbus",
-                                          "weekly-vs-biweekly-house-cleaning") if p in posts_by_slug]
+    also = ""
+    if tc.get("also_serving_note") and merged:
+        also = f"""
+      <div class="fit-panel">
+        <h3>Also serving {", ".join(merged[:-1]) + " and " + merged[-1] if len(merged) > 1 else merged[0]}</h3>
+        <p>{esc_text(tc['also_serving_note'])}</p>
+      </div>"""
 
-    areas = [area_node(n)]
+    homes = "\n".join(f"      <p>{esc_text(x)}</p>" for x in tc["homes"])
+    issues = ""
+    if tc.get("issues"):
+        cards_i = "\n".join(f'        <div class="benefit"><h3>{esc_text(i["title"])}</h3><p>{esc_text(i["text"])}</p></div>'
+                            for i in tc["issues"])
+        issues = f"""
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Local cleaning issues</span>
+        <h2>What makes cleaning in {n['name']} different</h2>
+      </div>
+      <div class="grid benefits-grid">
+{cards_i}
+      </div>
+    </div>
+  </section>"""
+
+    services_note = f'<p class="section-sub">{esc_text(tc["services_note"])}</p>' if tc.get("services_note") else ""
+    pricing_note = f"<p>{esc_text(tc['pricing_note'])}</p>" if tc.get("pricing_note") else ""
+    nearby = [x for x in tc.get("nearby", []) if x in KEPT_BY_SLUG and x != n["slug"]]
+    nearby_note = f"<p class=\"section-sub\">{esc_text(tc['nearby_note'])}</p>" if tc.get("nearby_note") else ""
+    faqs = [(esc_text(f["q"]), esc_text(f["a"])) for f in tc["faqs"]]
+    guides = [posts_by_slug[p] for p in ("house-cleaning-cost-columbus-ohio", "how-to-choose-a-house-cleaner-columbus")
+              if p in posts_by_slug]
+
     schema = graph(
         webpage_node(path, title, desc),
         breadcrumb_node(path, crumbs),
-        service_node(path, f"House cleaning in {plain(pname)}", "House cleaning", n["blurb"], areas),
+        service_node(path, f"House cleaning in {plain(pname)}", "House cleaning", tc["intro"],
+                     [area_node(n)] + [area_node(LOCATION_BY_SLUG[s]) for s, tg in MERGED_INTO.items() if tg == n["slug"]]),
         faq_node(path, faqs),
     )
 
@@ -791,7 +905,7 @@ def location_page(n, posts_by_slug):
       <div class="hero-text">
         <span class="eyebrow">{n['county']} &middot; {zips}</span>
         <h1>{h1}</h1>
-        <p class="lead">{n['blurb']}</p>
+        <p class="lead">{esc_text(tc['intro'])}</p>
         <p class="hero-local-link">Standard and <a href="{service_href(SERVICE_BY_SLUG['recurring-house-cleaning'], n)}">recurring house cleaning</a>, <a href="{service_href(SERVICE_BY_SLUG['deep-cleaning'], n)}">deep cleaning</a>, and <a href="{service_href(SERVICE_BY_SLUG['move-in-move-out-cleaning'], n)}">move-out cleaning</a> in {n['name']}.</p>
 {hero_cta()}
 {TRUST_LIST}
@@ -801,29 +915,23 @@ def location_page(n, posts_by_slug):
       </div>
     </div>
   </section>
-
-  <section class="section">
+{hoods}
+  <section class="section section-alt">
     <div class="container narrow">
       <div class="section-head">
         <span class="eyebrow">Local homes</span>
-        <h2>Homes and cleaning needs in {n['name']}</h2>
+        <h2>Homes in {n['name']} and what they need</h2>
       </div>
-      <p>{n['homes']}</p>
-      <div class="fit-panel">
-        <h3>Common cleaning needs in {n['name']}</h3>
-        <ul class="checklist">
-{needs}
-        </ul>
-      </div>
+{homes}{also}
     </div>
   </section>
-
+{issues}
   <section class="section section-alt">
     <div class="container">
       <div class="section-head">
         <span class="eyebrow">Services</span>
         <h2>Cleaning services available in {n['name']}</h2>
-        <p class="section-sub">Every service below is available to homes and businesses in {n['name']}. Each one is quoted for your space before anything is booked.</p>
+        {services_note}
       </div>
       <div class="grid services-grid">
 {cards}
@@ -835,9 +943,10 @@ def location_page(n, posts_by_slug):
     <div class="container narrow">
       <div class="section-head">
         <span class="eyebrow">Pricing</span>
-        <h2>What house cleaning costs in {n['name']}</h2>
+        <h2>What affects cleaning prices in {n['name']}</h2>
       </div>
-      <p>Every home is quoted individually, based on size, condition, and how often you want cleaning. For a market reference, {source_link('P1')}&rsquo;s Columbus cost page puts a one-time cleaning at an average of $164, typically $116&ndash;$225. That is a published market estimate, not our price. Our <a href="/blog/house-cleaning-cost-columbus-ohio">Columbus house cleaning cost guide</a> explains what drives the number.</p>
+      {pricing_note}
+      <p>Every home gets its own free quote. For a market reference, {source_link('P1')}&rsquo;s Columbus cost page puts a one-time cleaning at an average of $164, typically $116&ndash;$225 &mdash; a published estimate, not our price. See our <a href="/blog/house-cleaning-cost-columbus-ohio">Columbus house cleaning cost guide</a>.</p>
     </div>
   </section>
 
@@ -849,43 +958,77 @@ def location_page(n, posts_by_slug):
     <div class="container">
       <div class="section-head">
         <span class="eyebrow">Nearby</span>
-        <h2>Cleaning services near {n['name']}</h2>
-        <p class="section-sub">We also clean in these nearby communities. See <a href="/locations">every service area</a>.</p>
+        <h2>Nearby towns we also serve</h2>
+        {nearby_note}
       </div>
-{link_chips(nearby_links(n))}
+{link_chips([(f"/locations/{x}", f"House cleaning in {LOCATION_BY_SLUG[x]['name']}") for x in nearby])}
       <h3 class="subhead">Helpful guides</h3>
 {link_chips([(f"/blog/{p['slug']}", p['title']) for p in guides])}
+{sources_html(tc.get('sources'))}
     </div>
   </section>
 
 {footer()}"""
 
 
-def combo_page(s, n, c, posts_by_slug):
+def combo_content(s, n, legacy):
+    c = load_json(f"content/combos/{s['slug']}__{n['slug']}.json")
+    if c:
+        return c
+    return {"local": legacy["local"], "when": legacy["when"], "homes_fit": "", "focus": [], "planning": "",
+            "faqs": [{"q": q, "a": a} for q, a in legacy["faqs"]]}
+
+
+def combo_page(s, n, legacy, posts_by_slug):
     path = f"/services/{s['slug']}/{n['slug']}"
+    c = combo_content(s, n, legacy)
     pname = place_name(n)
     label = s["label"]
     h1 = f"{label} in {pname}"
     title = title_with_brand(f"{s['title_label']} in {pname}")
-    desc = fit(f"{label} in {pname}. {plain(c['local'])}", 156)
+    desc = fit(f"{label} in {pname}. {c['local']}", 156)
     crumbs = [("/", "Home"), ("/services", "Services"), (f"/services/{s['slug']}", label), (None, n["name"])]
 
-    checklist = "\n".join(f"""        <div class="checklist-card">
-          <h3>{group}</h3>
-          <ul class="included-list">
-{chr(10).join(f'            <li>{item}</li>' for item in items)}
-          </ul>
-        </div>""" for group, items in s["checklist"])
-    factors = "\n".join(f"        <li>{x}</li>" for x in s["pricing_factors"])
+    focus = "\n".join(f"          <li>{esc_text(x)}</li>" for x in c.get("focus", []))
+    fit_section = ""
+    if c.get("homes_fit"):
+        fit_section = f"""
+  <section class="section">
+    <div class="container narrow">
+      <div class="section-head">
+        <span class="eyebrow">Local focus</span>
+        <h2>{label} for {n['name']} {'businesses' if s['slug'] == 'commercial-cleaning' else 'homes'}</h2>
+      </div>
+      <p>{esc_text(c['homes_fit'])}</p>
+      <div class="fit-panel">
+        <h3>Where {n['name']} cleans usually need the most time</h3>
+        <ul class="checklist">
+{focus}
+        </ul>
+      </div>
+    </div>
+  </section>"""
+    planning = ""
+    if c.get("planning"):
+        planning = f"""
+  <section class="section">
+    <div class="container narrow">
+      <div class="section-head">
+        <span class="eyebrow">Planning</span>
+        <h2>Scheduling {label.lower()} in {n['name']}</h2>
+      </div>
+      <p>{esc_text(c['planning'])}</p>
+      <p>Every job is quoted for your space after a short call. See <a href="/services/{s['slug']}#pricing">how {label.lower()} is priced</a>.</p>
+    </div>
+  </section>"""
 
-    faqs = list(c["faqs"]) + s["faqs"][:2]
-
+    faqs = [(esc_text(f["q"]), esc_text(f["a"])) for f in c["faqs"]]
     siblings = [(f"/services/{s['slug']}/{x}", f"{label} in {LOCATION_BY_SLUG[x]['name']}")
-                for x in n["nearby"] if (s["slug"], x) in COMBOS]
+                for x in COMBO_TOWNS if x != n["slug"] and (s["slug"], x) in COMBOS]
     others = [(service_href(x, n), (f"{x['label']} in {n['name']}" if service_href(x, n) != f"/services/{x['slug']}" else x["label"]))
               for x in SERVICES if x["slug"] != s["slug"]]
-
     guides = [posts_by_slug[p] for p in s["posts"] if p in posts_by_slug]
+    groups = ", ".join(g.lower() for g, _ in s["checklist"])
 
     schema = graph(
         webpage_node(path, title, desc),
@@ -905,8 +1048,8 @@ def combo_page(s, n, c, posts_by_slug):
       <div class="hero-text">
         <span class="eyebrow">{n['county']} &middot; {", ".join(n['zips'])}</span>
         <h1>{h1}</h1>
-        <p class="lead">{c['local']}</p>
-        <p>{c['when']}</p>
+        <p class="lead">{esc_text(c['local'])}</p>
+        <p>{esc_text(c['when'])}</p>
         <p class="hero-local-link">Part of our <a href="/services/{s['slug']}">{label.lower()}</a> service. See everything we offer for <a href="/locations/{n['slug']}">house cleaning in {n['name']}</a>.</p>
 {hero_cta()}
 {TRUST_LIST}
@@ -916,35 +1059,17 @@ def combo_page(s, n, c, posts_by_slug):
       </div>
     </div>
   </section>
-
+{fit_section}
   <section class="section section-alt">
-    <div class="container">
-      <div class="section-head">
-        <span class="eyebrow">Checklist</span>
-        <h2>What&rsquo;s included in {label.lower()} in {n['name']}</h2>
-        <p class="section-sub">{s['intro']}</p>
-      </div>
-      <div class="grid checklist-grid">
-{checklist}
-      </div>
-      <p class="note">{s['not_included']}</p>
-    </div>
-  </section>
-
-  <section class="section">
     <div class="container narrow">
       <div class="section-head">
-        <span class="eyebrow">Pricing</span>
-        <h2>What affects the price in {n['name']}</h2>
-        <p class="section-sub">Every job is quoted after a short call &mdash; no price list, no surprises. These are the factors that matter most:</p>
+        <span class="eyebrow">Checklist</span>
+        <h2>What&rsquo;s included</h2>
       </div>
-      <ul class="checklist">
-{factors}
-      </ul>
-      <p>See <a href="/services/{s['slug']}#pricing">published market estimates for {label.lower()}</a> on the main service page.</p>
+      <p>Every {label.lower()} visit in {n['name']} follows the same written checklist ({groups}). <a href="/services/{s['slug']}#checklist">See the full room-by-room checklist</a>.</p>
     </div>
   </section>
-
+{planning}
 {cta_block(where=n['name'], service=s['form'], source=f"{label} in {n['name']} page")}
 
 {faq_html(faqs, f"{label} in {n['name']}: questions")}
@@ -957,7 +1082,7 @@ def combo_page(s, n, c, posts_by_slug):
       </div>
       <h3 class="subhead">Other services in {n['name']}</h3>
 {link_chips(others)}
-{f'      <h3 class="subhead">{label} nearby</h3>{chr(10)}{link_chips(siblings)}' if siblings else ''}
+{f'      <h3 class="subhead">{label} in other towns</h3>{chr(10)}{link_chips(siblings)}' if siblings else ''}
       <h3 class="subhead">Helpful guides</h3>
 {link_chips([(f"/blog/{p['slug']}", p['title']) for p in guides])}
     </div>
@@ -1037,6 +1162,11 @@ def services_hub(posts_by_slug):
 {footer()}"""
 
 
+def also_line(n):
+    m = merged_names(n)
+    return f'\n          <p class="area-meta">Also covers {", ".join(m)}</p>' if m else ""
+
+
 def locations_hub():
     path = "/locations"
     title = "Cleaning Service Areas Around Columbus, OH"
@@ -1048,20 +1178,20 @@ def locations_hub():
         cards = "\n".join(f"""        <a class="area-card" href="/locations/{s}">
           <h3>{LOCATION_BY_SLUG[s]['name']}</h3>
           <p class="area-meta">{LOCATION_BY_SLUG[s]['county']}</p>
-          <p>{fit(LOCATION_BY_SLUG[s]['blurb'], 130)}</p>
+          <p>{fit(LOCATION_BY_SLUG[s]['blurb'], 130)}</p>{also_line(LOCATION_BY_SLUG[s])}
           <span class="area-link">House cleaning in {LOCATION_BY_SLUG[s]['name']} &rarr;</span>
         </a>""" for s in slugs)
         groups.append(f"""      <h2 class="region-head">{heading}</h2>
       <div class="grid areas-grid">
 {cards}
       </div>""")
-    assert sorted(s for _, sl in REGIONS for s in sl) == sorted(n["slug"] for n in LOCATIONS), "REGIONS out of sync"
+    assert sorted(s for _, sl in REGIONS for s in sl) == sorted(n["slug"] for n in KEPT), "REGIONS out of sync"
     schema = graph(
         webpage_node(path, title, desc, kind="CollectionPage"),
         breadcrumb_node(path, crumbs),
         {"@type": "ItemList", "@id": url(path) + "#list", "itemListElement": [
             {"@type": "ListItem", "position": i, "url": url(f"/locations/{n['slug']}"), "name": n["name"]}
-            for i, n in enumerate(LOCATIONS, 1)]},
+            for i, n in enumerate(KEPT, 1)]},
     )
     return f"""{head(title, desc, path, schema=schema)}
 {topbar()}
@@ -1362,25 +1492,63 @@ def migrate_legacy_posts():
 # ============ REDIRECTS ============
 
 def redirect_map():
-    """old path -> new path for every URL this rebuild retires."""
+    """old path -> final path for every URL a rebuild has retired. Targets are
+    always live pages, so there are no chains."""
     rename = {s["old_slug"]: s["slug"] for s in SERVICES if s.get("old_slug")}
+
+    def town(slug):
+        return f"/locations/{MERGED_INTO.get(slug, slug)}"
+
     m = {}
-    for old_svc in OLD_SERVICE_SLUGS:
+    # 1. Service slugs renamed in the first rebuild.
+    for old, new in rename.items():
+        m[f"/services/{old}"] = f"/services/{new}"
+    # 2. Every service-in-town URL that ever existed. Kept ones stay; pages
+    #    retired in December 2026 go to the main service page (owner's rule);
+    #    pages retired earlier keep pointing at the town page.
+    current_slugs = [s["slug"] for s in SERVICES]
+    for old_svc in sorted(set(OLD_SERVICE_SLUGS) | set(current_slugs)):
         new_svc = rename.get(old_svc, old_svc)
-        if new_svc != old_svc:
-            m[f"/services/{old_svc}"] = f"/services/{new_svc}"
-        for loc in OLD_LOCATION_SLUGS:
+        for loc in sorted(set(OLD_LOCATION_SLUGS) | {n["slug"] for n in LOCATIONS}):
             old = f"/services/{old_svc}/{loc}"
             if (new_svc, loc) in COMBOS:
                 new = f"/services/{new_svc}/{loc}"
+            elif (new_svc, loc) in LIVE_COMBOS_2026_12_02:
+                new = f"/services/{new_svc}"
+            elif old_svc in rename or (old_svc, loc) not in LIVE_COMBOS_2026_12_02:
+                if (old_svc, loc) in OLD_COMBO_PAIRS:
+                    new = town(loc)
+                else:
+                    continue  # never existed
             else:
-                new = f"/locations/{loc}"
+                continue
             if new != old:
                 m[old] = new
-    # The former "office" pages became service-area pages.
-    m["/grove-city"] = "/locations/grove-city"
-    m["/easton"] = "/locations/easton"
+    # 3. Town pages merged into a neighbour, and the former office pages.
+    for slug, target in MERGED_INTO.items():
+        m[f"/locations/{slug}"] = f"/locations/{target}"
+    m["/grove-city"] = town("grove-city")
+    m["/easton"] = town("easton")
+    # 4. Unpublished off-topic posts.
+    for slug in BLOG_UNPUBLISHED:
+        m[f"/blog/{slug}"] = "/blog"
     return m
+
+
+# Service-in-town pages that were live before the December 3 consolidation.
+LIVE_COMBOS_2026_12_02 = {
+    ("deep-cleaning", x) for x in ["westerville", "dublin", "powell", "upper-arlington", "worthington", "new-albany", "hilliard", "clintonville", "grove-city", "bexley"]
+} | {
+    ("recurring-house-cleaning", x) for x in ["westerville", "dublin", "powell", "new-albany", "upper-arlington", "worthington", "lewis-center", "sunbury", "delaware", "gahanna"]
+} | {
+    ("move-in-move-out-cleaning", x) for x in ["dublin", "westerville", "hilliard", "grove-city", "clintonville", "gahanna", "polaris"]
+} | {
+    ("commercial-cleaning", x) for x in ["dublin", "polaris", "easton", "new-albany", "westerville", "worthington", "grove-city", "hilliard"]
+} | {
+    ("short-term-rental-cleaning", x) for x in ["german-village", "brewery-district", "clintonville"]
+}
+# Every (old service slug, town) page that existed before the first rebuild.
+OLD_COMBO_PAIRS = {(s, loc) for s in OLD_SERVICE_SLUGS for loc in OLD_LOCATION_SLUGS}
 
 
 MANUAL_REDIRECTS = [
@@ -1416,6 +1584,37 @@ def rewrite_links(text, rmap):
 
 # ============ STATIC PAGES ============
 
+def wrap_main(page):
+    """Put the page's own content in <main id="main">: after the breadcrumb
+    (or header) and before the footer. Idempotent."""
+    if '<main id="main">' in page:
+        return page
+    bc = page.find('<nav class="breadcrumb"')
+    anchor = page.find("</nav>", bc) + len("</nav>") if bc != -1 else page.find("</header>") + len("</header>")
+    end = page.find("<footer")
+    if anchor < len("</nav>") or end == -1:
+        return page
+    end = page.rfind("\n", 0, end) + 1
+    return page[:anchor] + '\n\n  <main id="main">' + page[anchor:end] + "  </main>\n\n  " + page[end:].lstrip()
+
+
+def picture_static(page):
+    """<img src="...jpg"> -> <picture> with a WebP source, keeping the JPG
+    as fallback. Adds width/height when missing. Idempotent."""
+    def sub(m):
+        tag, src = m.group(0), m.group(1)
+        norm = "/" + src.lstrip("/")
+        webp = webp_for(norm)
+        if not webp:
+            return tag
+        if "width=" not in tag:
+            size = img_size(norm)
+            if size:
+                tag = tag.replace(f'src="{src}"', f'src="{src}" width="{size[0]}" height="{size[1]}"', 1)
+        return f'<picture><source srcset="{webp}" type="image/webp" />{tag}</picture>'
+    return re.sub(r'<img src="([^"]+\.jpe?g)"[^>]*>', sub, page)
+
+
 def homepage_faqs(text):
     sec = re.search(r'<section id="faq".*?</section>', text, re.S)
     if not sec:
@@ -1447,6 +1646,20 @@ def update_static_page(fname, path, rmap):
         nodes.append(webpage_node(path, title, desc, kind="ContactPage" if path == "/quote" else "WebPage"))
         nodes.append(breadcrumb_node(path, crumbs))
     t = t.replace("</head>", graph(*nodes) + "\n</head>", 1)
+    # GA4 (replaced wholesale so an ID change propagates).
+    t = re.sub(r"\s*<!-- GA4 -->.*?<!-- /GA4 -->", "", t, flags=re.S)
+    if GA4_ID:
+        t = t.replace('<meta name="viewport" content="width=device-width, initial-scale=1.0" />',
+                      '<meta name="viewport" content="width=device-width, initial-scale=1.0" />\n' + ga_snippet(), 1)
+    if "<picture>" not in t:
+        t = picture_static(t)
+    t = wrap_main(t)
+    if path == "/":
+        # Popular areas list follows the kept town pages.
+        areas = "\n".join(f'        <li><a href="/locations/{s}">{KEPT_BY_SLUG[s]["name"]}</a></li>' for s in HOME_AREAS)
+        t = re.sub(r'(<section id="areas".*?<ul class="areas-list">\n).*?(      </ul>)',
+                   lambda m: m.group(1) + areas + "\n" + m.group(2), t, count=1, flags=re.S)
+        t = re.sub(r'see all \d+ service areas', f'see all {len(KEPT)} service-area pages', t)
     # Lead-form service options follow the current service names.
     t = re.sub(r'(<select id="[^"]*service[^"]*" name="service"[^>]*>)(.*?)(</select>)',
                lambda m: m.group(1) + "\n" + service_options(
@@ -1469,18 +1682,69 @@ def fix_links_only(fname, rmap):
 
 # ============ SITEMAPS + ROBOTS ============
 
+MANIFEST = ROOT / "content" / "lastmod.json"
+
+
+def content_text(page):
+    """The words a visitor reads in the page's own content: no head, header,
+    nav, footer, shared quote block, scripts, or markup. Template and footer
+    changes therefore never move lastmod."""
+    m = re.search(r'<main id="main">(.*?)</main>', page, re.S)
+    if m:
+        body = m.group(1)
+    else:
+        bc = page.find('<nav class="breadcrumb"')
+        start = page.find("</nav>", bc) if bc != -1 else page.find("</header>")
+        body = page[start:page.find("<footer")]
+    body = re.sub(r'<section id="quote".*?</section>', " ", body, flags=re.S)
+    body = re.sub(r"<(script|style)\b.*?</\1>", " ", body, flags=re.S)
+    body = re.sub(r"<[^>]+>", " ", body)
+    return re.sub(r"\s+", " ", html.unescape(body)).strip()
+
+
+def content_hash(page):
+    return hashlib.sha1(content_text(page).encode()).hexdigest()
+
+
+def first_seen_date(rel, h):
+    """Commit date when this exact content first appeared (walking back while
+    the committed content still matches), or None if it was never committed."""
+    log = subprocess.run(["git", "log", "--format=%H %cs", "--", rel], cwd=ROOT,
+                         capture_output=True, text=True).stdout.split("\n")
+    date = None
+    for line in filter(None, log):
+        sha, d = line.split()
+        old = subprocess.run(["git", "show", f"{sha}:{rel}"], cwd=ROOT, capture_output=True, text=True)
+        if old.returncode or content_hash(old.stdout) != h:
+            break
+        date = d
+    return date
+
+
+_manifest = None
+
+
 def lastmod(rel):
-    """Git date of the file's last commit, or today if it has uncommitted changes."""
-    try:
-        dirty = subprocess.run(["git", "status", "--porcelain", "--", rel], cwd=ROOT,
-                               capture_output=True, text=True).stdout.strip()
-        if dirty:
-            return TODAY
-        d = subprocess.run(["git", "log", "-1", "--format=%cs", "--", rel], cwd=ROOT,
-                           capture_output=True, text=True).stdout.strip()
-        return d or TODAY
-    except Exception:
-        return TODAY
+    """Date this page's content last actually changed (see content_text)."""
+    global _manifest
+    if _manifest is None:
+        _manifest = json.loads(MANIFEST.read_text()) if MANIFEST.exists() else {}
+    page = (ROOT / rel).read_text()
+    h = content_hash(page)
+    entry = _manifest.get(rel)
+    if entry and entry["hash"] == h:
+        return entry["lastmod"]
+    if not entry:
+        d = first_seen_date(rel, h) or TODAY
+    else:
+        d = TODAY
+    _manifest[rel] = {"hash": h, "lastmod": d}
+    return d
+
+
+def save_manifest():
+    if _manifest is not None:
+        MANIFEST.write_text(json.dumps(dict(sorted(_manifest.items())), indent=1) + "\n")
 
 
 def urlset(entries):
@@ -1500,7 +1764,7 @@ def write_sitemaps(posts):
         "sitemap-services.xml": [("/services", "services/index.html")] +
                                 [(f"/services/{s['slug']}", f"services/{s['slug']}.html") for s in SERVICES],
         "sitemap-locations.xml": [("/locations", "locations/index.html")] +
-                                 [(f"/locations/{n['slug']}", f"locations/{n['slug']}.html") for n in LOCATIONS],
+                                 [(f"/locations/{n['slug']}", f"locations/{n['slug']}.html") for n in KEPT],
         "sitemap-service-locations.xml": [(f"/services/{s}/{n}", f"services/{s}/{n}.html") for s, n in COMBOS],
         "sitemap-blog.xml": [("/blog", "blog/index.html")] +
                             [(f"/blog/{p['slug']}", f"blog/{p['slug']}.html") for p in posts],
@@ -1574,13 +1838,13 @@ def main():
     keep = set()
 
     def out(rel, content):
-        write(rel, content)
+        write(rel, wrap_main(content))
         keep.add(rel)
 
     for s in SERVICES:
         out(f"services/{s['slug']}.html", service_page(s, posts_by_slug))
     out("services/index.html", services_hub(posts_by_slug))
-    for n in LOCATIONS:
+    for n in KEPT:
         out(f"locations/{n['slug']}.html", location_page(n, posts_by_slug))
     out("locations/index.html", locations_hub())
     for (svc, loc), c in COMBOS.items():
@@ -1600,8 +1864,9 @@ def main():
     write_vercel_json(rmap)
     write("robots.txt", robots())
     maps = write_sitemaps(posts)
+    save_manifest()
 
-    print(f"\nGenerated {len(SERVICES)} service pages, {len(LOCATIONS)} location pages, "
+    print(f"\nGenerated {len(SERVICES)} service pages, {len(KEPT)} location pages, "
           f"{len(COMBOS)} service-location pages, {len(posts)} blog posts, about, 3 hubs; "
           f"{sum(len(v) for v in maps.values())} URLs across {len(maps)} sitemaps; {len(rmap)} redirects.")
 

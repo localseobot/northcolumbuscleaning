@@ -157,6 +157,12 @@ for p, d in pages.items():
             err(f"{d['file']}: unresolved @id {r}")
     if "HouseholdCleaningService" not in str(types):
         err(f"{d['file']}: no LocalBusiness (HouseholdCleaningService) schema")
+    h2s = [re.sub(r"<[^>]+>", "", x).strip().lower() for x in re.findall(r"<h2[^>]*>(.*?)</h2>", t, re.S)]
+    dup = {x for x in h2s if h2s.count(x) > 1}
+    if dup:
+        err(f"{d['file']}: duplicate H2 {sorted(dup)}")
+    if "googletagmanager.com/gtag/js" not in t:
+        warn(f"{d['file']}: no GA4 tag")
     if "google.com/maps/embed" not in t:
         err(f"{d['file']}: footer map embed missing")
     if "832 Callaway Ln" not in t:
@@ -169,7 +175,32 @@ for desc, files in descs.items():
     if len(files) > 1:
         err(f"duplicate description: {files}")
 
-# Sitemaps
+# Sitemaps: well-formed XML in the sitemaps.org schema, W3C dates, < 50k URLs.
+import xml.etree.ElementTree as ET
+NS = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
+try:
+    root = ET.parse(ROOT / "sitemap.xml").getroot()
+    if root.tag != NS + "sitemapindex":
+        err("sitemap.xml is not a <sitemapindex> in the sitemaps.org namespace")
+    for sm in root.findall(NS + "sitemap"):
+        loc = sm.findtext(NS + "loc")
+        child = ET.parse(ROOT / loc.replace(BASE + "/", "")).getroot()
+        if child.tag != NS + "urlset":
+            err(f"{loc}: not a <urlset>")
+        urls = child.findall(NS + "url")
+        if len(urls) > 50000:
+            err(f"{loc}: over 50,000 URLs")
+        for u in urls:
+            for tag in u:
+                if tag.tag not in (NS + "loc", NS + "lastmod"):
+                    err(f"{loc}: unexpected <{tag.tag.replace(NS, '')}>")
+            if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", u.findtext(NS + "lastmod") or ""):
+                err(f"{loc}: bad lastmod for {u.findtext(NS + 'loc')}")
+            if not (u.findtext(NS + "loc") or "").startswith(BASE + "/"):
+                err(f"{loc}: loc not on {BASE}")
+except ET.ParseError as e:
+    err(f"sitemap XML parse error: {e}")
+
 idx = (ROOT / "sitemap.xml").read_text()
 sitemap_urls = set()
 for sm in re.findall(r"<loc>(.*?)</loc>", idx):

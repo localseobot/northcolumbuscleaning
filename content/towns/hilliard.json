@@ -1,0 +1,65 @@
+{
+  "slug": "hilliard",
+  "intro": "Hilliard grew up around a railroad station west of Columbus, and its old street grid still sits beside the Franklin County Fairgrounds while subdivisions spread west toward Big Darby Creek. The town's housing runs from small older homes to brand-new two-stories and a lot of apartments, so cleaning here ranges from quick recurring upkeep to full empty-unit turnovers.",
+  "neighborhoods_intro": "Old Hilliard is the historic downtown, with Hilliard's Station Park marking the site of the old depot and the start of the Heritage Rail Trail. East of it, near I-270 and Cemetery Road, Mill Run mixes apartments, offices, and shopping. Britton Farms is an established neighborhood of homes mostly built from the 1970s through the 1990s. Heading west, Heritage Lakes sits off Alton Darby Creek Road, while Hoffman Farms and the newer Hill Farm community, both in the Darby High School area, show how much building has happened on the west side.",
+  "neighborhoods": [
+    "Old Hilliard",
+    "Mill Run",
+    "Britton Farms",
+    "Heritage Lakes",
+    "Hoffman Farms",
+    "Hill Farm"
+  ],
+  "homes": [
+    "Housing in Hilliard comes in layers. The blocks around Main Street and Center Street hold the oldest houses, many modest frame homes on small lots. Suburban growth from the 1970s through the 1990s added split-levels, ranches, and two-stories in neighborhoods like Britton Farms. Since then, builders have kept moving west across the Hilliard school district, adding larger two-stories with open kitchens, and the I-270 side of town has filled with apartment complexes and townhomes.",
+    "That spread shapes the work. Older homes near Old Hilliard often have original trim, small bathrooms, and floors that have been refinished more than once, so gentle products matter. Homes from the 1980s and 1990s tend to show their age in grout, cabinet faces, and builder-grade fixtures. New construction out west brings luxury vinyl plank, white shaker cabinets, and quartz that show every smudge but clean up quickly on a regular schedule."
+  ],
+  "issues": [
+    {
+      "title": "Apartment and townhome turnover",
+      "text": "Hilliard has a large share of rental units, especially along the Cemetery Road and I-270 corridor around Mill Run. When a lease ends, the unit needs inside-the-oven, inside-the-fridge, cabinet, and bathroom detailing before a walkthrough. Renters chasing a deposit and landlords preparing for the next tenant both run on tight dates, so move-out cleans here are often booked for the final day or two of the lease."
+    },
+    {
+      "title": "Mineral spots from Columbus water",
+      "text": "Hilliard buys its drinking water from the City of Columbus, which softens it to about 120 ppm, or roughly 7 grains per gallon. That still leaves a light white film on shower glass, faucets, and the inside of kettles and dishwashers over time. Wiping fixtures dry after cleaning and getting to the shower glass every visit keeps it from turning into crusty buildup."
+    },
+    {
+      "title": "Mud from open land on the west side",
+      "text": "West Hilliard still borders farmland and open ground along Big Darby Creek, and newer subdivisions often have unfinished lots and fresh sod nearby. Wet springs and falls mean mud on garage entries, mudroom floors, and pet paws. Entry tile, baseboards near the garage door, and laundry-room floors usually need extra attention in these homes."
+    },
+    {
+      "title": "Fair week and summer traffic in Old Hilliard",
+      "text": "The Franklin County Fair takes over the fairgrounds next to Old Hilliard each July, and the Fourth of July parade starts there too. Homes on nearby streets deal with more foot traffic, guests, and dust during those weeks. Scheduling a clean just after fair week, rather than during it, tends to work better for households close to downtown."
+    }
+  ],
+  "services_note": "Move-in and move-out cleaning fits Hilliard's many apartments, townhomes, and family relocations. Recurring house cleaning keeps busy family homes on track between school and sports schedules, and a deep cleaning makes sense for 1980s and 1990s homes that need grout and cabinets brought back. Commercial and office cleaning serves offices around Mill Run and the I-270 interchange and storefronts in Old Hilliard.",
+  "pricing_note": "In Hilliard, the biggest quote factors are home size, the number of bathrooms, and whether a finished basement is included. Apartment and townhome move-outs depend on unit size and condition, especially ovens and refrigerators. Older homes may take a little longer for careful detail work, while new construction needs time for dust inside cabinets and on trim.",
+  "nearby_note": "From Hilliard, our crews also cover Dublin to the north, Upper Arlington and Grandview Heights to the east, and Grove City to the south.",
+  "nearby": ["dublin", "upper-arlington", "grandview-heights", "grove-city"],
+  "faqs": [
+    {
+      "q": "Do you cover all three Hilliard high school areas?",
+      "a": "Yes. Homes in the Davidson, Darby, and Bradley attendance areas are all in our service area, including addresses with a Hilliard mailing address outside city limits."
+    },
+    {
+      "q": "Can you clean a Mill Run apartment the same day I move out?",
+      "a": "Often, if the unit is empty and the date is booked early. Leases tend to end on the same days, so call as soon as you know your move-out date."
+    },
+    {
+      "q": "Do you clean the new homes going up on Hilliard's west side?",
+      "a": "Yes. New-construction homes often need a move-in clean to clear drywall dust from cabinets, closets, and window tracks before furniture arrives."
+    },
+    {
+      "q": "Do you have an office in Hilliard?",
+      "a": "No. Our business address is in Sunbury, and crews travel to homes and businesses in Hilliard. There's no storefront to visit; quotes are free over the phone."
+    }
+  ],
+  "sources": [
+    {"label": "City of Hilliard — Comprehensive Plan, Utilities chapter", "url": "https://hilliardohio.gov/wp-content/uploads/2018/05/hcp_ch9_200dpi.pdf"},
+    {"label": "City of Columbus — Water & Sewer Contract Communities", "url": "https://www.columbus.gov/utilities/water-protection/Water---Sewer-Contract-Communities/"},
+    {"label": "City of Columbus — Water Publications", "url": "https://www.columbus.gov/Services/Columbus-Water-Power/Information-for-Customers/Columbus-Water-Power-Forms-Documents/Water-Publications"},
+    {"label": "City of Hilliard — Community Plan: Old Hilliard", "url": "https://hilliardohio.gov/wp-content/uploads/2023/05/HILLIARD-COMMUNITY-PLAN-OLD-HILLIARD-1.pdf"},
+    {"label": "City of Hilliard — Franklin County Fairgrounds", "url": "https://hilliardohio.gov/venue/franklin-county-fairgrounds"},
+    {"label": "Hilliard City Schools — Subdivision Attendance Areas", "url": "https://hilliardschools.org/pdf/welcomecenter/attendance/SubdivisionAttendanceArea.pdf"}
+  ]
+}

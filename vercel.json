@@ -55,8 +55,28 @@
       "statusCode": 301
     },
     {
+      "source": "/blog/clean-paver-patio-before-guests",
+      "destination": "/blog",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/how-to-clean-vinyl-siding-columbus",
+      "destination": "/blog",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/pool-season-house-cleaning-guide",
+      "destination": "/blog",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/seasonal-deck-cleaning-wood-vs-composite",
+      "destination": "/blog",
+      "statusCode": 301
+    },
+    {
       "source": "/easton",
-      "destination": "/locations/easton",
+      "destination": "/locations/gahanna",
       "statusCode": 301
     },
     {
@@ -65,13 +85,98 @@
       "statusCode": 301
     },
     {
+      "source": "/locations/ashville",
+      "destination": "/locations/canal-winchester",
+      "statusCode": 301
+    },
+    {
+      "source": "/locations/blacklick",
+      "destination": "/locations/gahanna",
+      "statusCode": 301
+    },
+    {
+      "source": "/locations/brewery-district",
+      "destination": "/locations/german-village",
+      "statusCode": 301
+    },
+    {
+      "source": "/locations/commercial-point",
+      "destination": "/locations/grove-city",
+      "statusCode": 301
+    },
+    {
+      "source": "/locations/easton",
+      "destination": "/locations/gahanna",
+      "statusCode": 301
+    },
+    {
+      "source": "/locations/galena",
+      "destination": "/locations/sunbury",
+      "statusCode": 301
+    },
+    {
+      "source": "/locations/groveport",
+      "destination": "/locations/canal-winchester",
+      "statusCode": 301
+    },
+    {
+      "source": "/locations/harrisburg",
+      "destination": "/locations/grove-city",
+      "statusCode": 301
+    },
+    {
+      "source": "/locations/lithopolis",
+      "destination": "/locations/canal-winchester",
+      "statusCode": 301
+    },
+    {
+      "source": "/locations/lockbourne",
+      "destination": "/locations/canal-winchester",
+      "statusCode": 301
+    },
+    {
+      "source": "/locations/merion-village",
+      "destination": "/locations/german-village",
+      "statusCode": 301
+    },
+    {
+      "source": "/locations/obetz",
+      "destination": "/locations/canal-winchester",
+      "statusCode": 301
+    },
+    {
+      "source": "/locations/pataskala",
+      "destination": "/locations/reynoldsburg",
+      "statusCode": 301
+    },
+    {
+      "source": "/locations/plain-city",
+      "destination": "/locations/dublin",
+      "statusCode": 301
+    },
+    {
+      "source": "/locations/polaris",
+      "destination": "/locations/lewis-center",
+      "statusCode": 301
+    },
+    {
+      "source": "/locations/schumacher-place",
+      "destination": "/locations/german-village",
+      "statusCode": 301
+    },
+    {
+      "source": "/locations/urbancrest",
+      "destination": "/locations/grove-city",
+      "statusCode": 301
+    },
+    {
       "source": "/services/commercial-cleaning/ashville",
-      "destination": "/locations/ashville",
+      "destination": "/locations/canal-winchester",
       "statusCode": 301
     },
     {
       "source": "/services/commercial-cleaning/brewery-district",
-      "destination": "/locations/brewery-district",
+      "destination": "/locations/german-village",
       "statusCode": 301
     },
     {
@@ -86,12 +191,17 @@
     },
     {
       "source": "/services/commercial-cleaning/commercial-point",
-      "destination": "/locations/commercial-point",
+      "destination": "/locations/grove-city",
       "statusCode": 301
     },
     {
       "source": "/services/commercial-cleaning/delaware",
       "destination": "/locations/delaware",
+      "statusCode": 301
+    },
+    {
+      "source": "/services/commercial-cleaning/easton",
+      "destination": "/services/commercial-cleaning",
       "statusCode": 301
     },
     {
@@ -105,13 +215,18 @@
       "statusCode": 301
     },
     {
+      "source": "/services/commercial-cleaning/grove-city",
+      "destination": "/services/commercial-cleaning",
+      "statusCode": 301
+    },
+    {
       "source": "/services/commercial-cleaning/groveport",
-      "destination": "/locations/groveport",
+      "destination": "/locations/canal-winchester",
       "statusCode": 301
     },
     {
       "source": "/services/commercial-cleaning/harrisburg",
-      "destination": "/locations/harrisburg",
+      "destination": "/locations/grove-city",
       "statusCode": 301
     },
     {
@@ -121,22 +236,32 @@
     },
     {
       "source": "/services/commercial-cleaning/lithopolis",
-      "destination": "/locations/lithopolis",
+      "destination": "/locations/canal-winchester",
       "statusCode": 301
     },
     {
       "source": "/services/commercial-cleaning/lockbourne",
-      "destination": "/locations/lockbourne",
+      "destination": "/locations/canal-winchester",
       "statusCode": 301
     },
     {
       "source": "/services/commercial-cleaning/merion-village",
-      "destination": "/locations/merion-village",
+      "destination": "/locations/german-village",
+      "statusCode": 301
+    },
+    {
+      "source": "/services/commercial-cleaning/new-albany",
+      "destination": "/services/commercial-cleaning",
       "statusCode": 301
     },
     {
       "source": "/services/commercial-cleaning/obetz",
-      "destination": "/locations/obetz",
+      "destination": "/locations/canal-winchester",
+      "statusCode": 301
+    },
+    {
+      "source": "/services/commercial-cleaning/polaris",
+      "destination": "/services/commercial-cleaning",
       "statusCode": 301
     },
     {
@@ -146,7 +271,7 @@
     },
     {
       "source": "/services/commercial-cleaning/schumacher-place",
-      "destination": "/locations/schumacher-place",
+      "destination": "/locations/german-village",
       "statusCode": 301
     },
     {
@@ -156,17 +281,27 @@
     },
     {
       "source": "/services/commercial-cleaning/urbancrest",
-      "destination": "/locations/urbancrest",
+      "destination": "/locations/grove-city",
+      "statusCode": 301
+    },
+    {
+      "source": "/services/commercial-cleaning/worthington",
+      "destination": "/services/commercial-cleaning",
       "statusCode": 301
     },
     {
       "source": "/services/deep-cleaning/ashville",
-      "destination": "/locations/ashville",
+      "destination": "/locations/canal-winchester",
+      "statusCode": 301
+    },
+    {
+      "source": "/services/deep-cleaning/bexley",
+      "destination": "/services/deep-cleaning",
       "statusCode": 301
     },
     {
       "source": "/services/deep-cleaning/brewery-district",
-      "destination": "/locations/brewery-district",
+      "destination": "/locations/german-village",
       "statusCode": 301
     },
     {
@@ -175,8 +310,13 @@
       "statusCode": 301
     },
     {
+      "source": "/services/deep-cleaning/clintonville",
+      "destination": "/services/deep-cleaning",
+      "statusCode": 301
+    },
+    {
       "source": "/services/deep-cleaning/commercial-point",
-      "destination": "/locations/commercial-point",
+      "destination": "/locations/grove-city",
       "statusCode": 301
     },
     {
@@ -195,13 +335,18 @@
       "statusCode": 301
     },
     {
+      "source": "/services/deep-cleaning/grove-city",
+      "destination": "/services/deep-cleaning",
+      "statusCode": 301
+    },
+    {
       "source": "/services/deep-cleaning/groveport",
-      "destination": "/locations/groveport",
+      "destination": "/locations/canal-winchester",
       "statusCode": 301
     },
     {
       "source": "/services/deep-cleaning/harrisburg",
-      "destination": "/locations/harrisburg",
+      "destination": "/locations/grove-city",
       "statusCode": 301
     },
     {
@@ -211,47 +356,62 @@
     },
     {
       "source": "/services/deep-cleaning/lithopolis",
-      "destination": "/locations/lithopolis",
+      "destination": "/locations/canal-winchester",
       "statusCode": 301
     },
     {
       "source": "/services/deep-cleaning/lockbourne",
-      "destination": "/locations/lockbourne",
+      "destination": "/locations/canal-winchester",
       "statusCode": 301
     },
     {
       "source": "/services/deep-cleaning/merion-village",
-      "destination": "/locations/merion-village",
+      "destination": "/locations/german-village",
+      "statusCode": 301
+    },
+    {
+      "source": "/services/deep-cleaning/new-albany",
+      "destination": "/services/deep-cleaning",
       "statusCode": 301
     },
     {
       "source": "/services/deep-cleaning/obetz",
-      "destination": "/locations/obetz",
+      "destination": "/locations/canal-winchester",
       "statusCode": 301
     },
     {
       "source": "/services/deep-cleaning/polaris",
-      "destination": "/locations/polaris",
+      "destination": "/locations/lewis-center",
+      "statusCode": 301
+    },
+    {
+      "source": "/services/deep-cleaning/powell",
+      "destination": "/services/deep-cleaning",
       "statusCode": 301
     },
     {
       "source": "/services/deep-cleaning/schumacher-place",
-      "destination": "/locations/schumacher-place",
+      "destination": "/locations/german-village",
       "statusCode": 301
     },
     {
       "source": "/services/deep-cleaning/urbancrest",
-      "destination": "/locations/urbancrest",
+      "destination": "/locations/grove-city",
+      "statusCode": 301
+    },
+    {
+      "source": "/services/deep-cleaning/worthington",
+      "destination": "/services/deep-cleaning",
       "statusCode": 301
     },
     {
       "source": "/services/move-in-move-out-cleaning/ashville",
-      "destination": "/locations/ashville",
+      "destination": "/locations/canal-winchester",
       "statusCode": 301
     },
     {
       "source": "/services/move-in-move-out-cleaning/brewery-district",
-      "destination": "/locations/brewery-district",
+      "destination": "/locations/german-village",
       "statusCode": 301
     },
     {
@@ -260,8 +420,13 @@
       "statusCode": 301
     },
     {
+      "source": "/services/move-in-move-out-cleaning/clintonville",
+      "destination": "/services/move-in-move-out-cleaning",
+      "statusCode": 301
+    },
+    {
       "source": "/services/move-in-move-out-cleaning/commercial-point",
-      "destination": "/locations/commercial-point",
+      "destination": "/locations/grove-city",
       "statusCode": 301
     },
     {
@@ -275,13 +440,18 @@
       "statusCode": 301
     },
     {
+      "source": "/services/move-in-move-out-cleaning/grove-city",
+      "destination": "/services/move-in-move-out-cleaning",
+      "statusCode": 301
+    },
+    {
       "source": "/services/move-in-move-out-cleaning/groveport",
-      "destination": "/locations/groveport",
+      "destination": "/locations/canal-winchester",
       "statusCode": 301
     },
     {
       "source": "/services/move-in-move-out-cleaning/harrisburg",
-      "destination": "/locations/harrisburg",
+      "destination": "/locations/grove-city",
       "statusCode": 301
     },
     {
@@ -291,17 +461,17 @@
     },
     {
       "source": "/services/move-in-move-out-cleaning/lithopolis",
-      "destination": "/locations/lithopolis",
+      "destination": "/locations/canal-winchester",
       "statusCode": 301
     },
     {
       "source": "/services/move-in-move-out-cleaning/lockbourne",
-      "destination": "/locations/lockbourne",
+      "destination": "/locations/canal-winchester",
       "statusCode": 301
     },
     {
       "source": "/services/move-in-move-out-cleaning/merion-village",
-      "destination": "/locations/merion-village",
+      "destination": "/locations/german-village",
       "statusCode": 301
     },
     {
@@ -311,7 +481,12 @@
     },
     {
       "source": "/services/move-in-move-out-cleaning/obetz",
-      "destination": "/locations/obetz",
+      "destination": "/locations/canal-winchester",
+      "statusCode": 301
+    },
+    {
+      "source": "/services/move-in-move-out-cleaning/polaris",
+      "destination": "/services/move-in-move-out-cleaning",
       "statusCode": 301
     },
     {
@@ -321,7 +496,7 @@
     },
     {
       "source": "/services/move-in-move-out-cleaning/schumacher-place",
-      "destination": "/locations/schumacher-place",
+      "destination": "/locations/german-village",
       "statusCode": 301
     },
     {
@@ -331,12 +506,37 @@
     },
     {
       "source": "/services/move-in-move-out-cleaning/urbancrest",
-      "destination": "/locations/urbancrest",
+      "destination": "/locations/grove-city",
       "statusCode": 301
     },
     {
       "source": "/services/move-in-move-out-cleaning/worthington",
       "destination": "/locations/worthington",
+      "statusCode": 301
+    },
+    {
+      "source": "/services/recurring-house-cleaning/lewis-center",
+      "destination": "/services/recurring-house-cleaning",
+      "statusCode": 301
+    },
+    {
+      "source": "/services/recurring-house-cleaning/new-albany",
+      "destination": "/services/recurring-house-cleaning",
+      "statusCode": 301
+    },
+    {
+      "source": "/services/recurring-house-cleaning/powell",
+      "destination": "/services/recurring-house-cleaning",
+      "statusCode": 301
+    },
+    {
+      "source": "/services/recurring-house-cleaning/sunbury",
+      "destination": "/services/recurring-house-cleaning",
+      "statusCode": 301
+    },
+    {
+      "source": "/services/recurring-house-cleaning/worthington",
+      "destination": "/services/recurring-house-cleaning",
       "statusCode": 301
     },
     {
@@ -346,12 +546,12 @@
     },
     {
       "source": "/services/recurring-service/ashville",
-      "destination": "/locations/ashville",
+      "destination": "/locations/canal-winchester",
       "statusCode": 301
     },
     {
       "source": "/services/recurring-service/brewery-district",
-      "destination": "/locations/brewery-district",
+      "destination": "/locations/german-village",
       "statusCode": 301
     },
     {
@@ -366,7 +566,7 @@
     },
     {
       "source": "/services/recurring-service/commercial-point",
-      "destination": "/locations/commercial-point",
+      "destination": "/locations/grove-city",
       "statusCode": 301
     },
     {
@@ -396,12 +596,12 @@
     },
     {
       "source": "/services/recurring-service/groveport",
-      "destination": "/locations/groveport",
+      "destination": "/locations/canal-winchester",
       "statusCode": 301
     },
     {
       "source": "/services/recurring-service/harrisburg",
-      "destination": "/locations/harrisburg",
+      "destination": "/locations/grove-city",
       "statusCode": 301
     },
     {
@@ -411,47 +611,52 @@
     },
     {
       "source": "/services/recurring-service/lewis-center",
-      "destination": "/services/recurring-house-cleaning/lewis-center",
+      "destination": "/services/recurring-house-cleaning",
       "statusCode": 301
     },
     {
       "source": "/services/recurring-service/lithopolis",
-      "destination": "/locations/lithopolis",
+      "destination": "/locations/canal-winchester",
       "statusCode": 301
     },
     {
       "source": "/services/recurring-service/lockbourne",
-      "destination": "/locations/lockbourne",
+      "destination": "/locations/canal-winchester",
       "statusCode": 301
     },
     {
       "source": "/services/recurring-service/merion-village",
-      "destination": "/locations/merion-village",
+      "destination": "/locations/german-village",
       "statusCode": 301
     },
     {
       "source": "/services/recurring-service/new-albany",
-      "destination": "/services/recurring-house-cleaning/new-albany",
+      "destination": "/services/recurring-house-cleaning",
       "statusCode": 301
     },
     {
       "source": "/services/recurring-service/obetz",
-      "destination": "/locations/obetz",
+      "destination": "/locations/canal-winchester",
       "statusCode": 301
     },
     {
       "source": "/services/recurring-service/polaris",
-      "destination": "/locations/polaris",
+      "destination": "/locations/lewis-center",
       "statusCode": 301
     },
     {
       "source": "/services/recurring-service/powell",
-      "destination": "/services/recurring-house-cleaning/powell",
+      "destination": "/services/recurring-house-cleaning",
       "statusCode": 301
     },
     {
       "source": "/services/recurring-service/schumacher-place",
-      "destination": "/locations/schumacher-place",
+      "destination": "/locations/german-village",
+      "statusCode": 301
+    },
+    {
+      "source": "/services/recurring-service/sunbury",
+      "destination": "/services/recurring-house-cleaning",
       "statusCode": 301
     },
     {
@@ -461,7 +666,7 @@
     },
     {
       "source": "/services/recurring-service/urbancrest",
-      "destination": "/locations/urbancrest",
+      "destination": "/locations/grove-city",
       "statusCode": 301
     },
     {
@@ -471,7 +676,7 @@
     },
     {
       "source": "/services/recurring-service/worthington",
-      "destination": "/services/recurring-house-cleaning/worthington",
+      "destination": "/services/recurring-house-cleaning",
       "statusCode": 301
     },
     {
@@ -481,12 +686,12 @@
     },
     {
       "source": "/services/residential-cleaning/ashville",
-      "destination": "/locations/ashville",
+      "destination": "/locations/canal-winchester",
       "statusCode": 301
     },
     {
       "source": "/services/residential-cleaning/brewery-district",
-      "destination": "/locations/brewery-district",
+      "destination": "/locations/german-village",
       "statusCode": 301
     },
     {
@@ -501,7 +706,7 @@
     },
     {
       "source": "/services/residential-cleaning/commercial-point",
-      "destination": "/locations/commercial-point",
+      "destination": "/locations/grove-city",
       "statusCode": 301
     },
     {
@@ -531,12 +736,12 @@
     },
     {
       "source": "/services/residential-cleaning/groveport",
-      "destination": "/locations/groveport",
+      "destination": "/locations/canal-winchester",
       "statusCode": 301
     },
     {
       "source": "/services/residential-cleaning/harrisburg",
-      "destination": "/locations/harrisburg",
+      "destination": "/locations/grove-city",
       "statusCode": 301
     },
     {
@@ -551,17 +756,17 @@
     },
     {
       "source": "/services/residential-cleaning/lithopolis",
-      "destination": "/locations/lithopolis",
+      "destination": "/locations/canal-winchester",
       "statusCode": 301
     },
     {
       "source": "/services/residential-cleaning/lockbourne",
-      "destination": "/locations/lockbourne",
+      "destination": "/locations/canal-winchester",
       "statusCode": 301
     },
     {
       "source": "/services/residential-cleaning/merion-village",
-      "destination": "/locations/merion-village",
+      "destination": "/locations/german-village",
       "statusCode": 301
     },
     {
@@ -571,12 +776,12 @@
     },
     {
       "source": "/services/residential-cleaning/obetz",
-      "destination": "/locations/obetz",
+      "destination": "/locations/canal-winchester",
       "statusCode": 301
     },
     {
       "source": "/services/residential-cleaning/polaris",
-      "destination": "/locations/polaris",
+      "destination": "/locations/lewis-center",
       "statusCode": 301
     },
     {
@@ -586,7 +791,7 @@
     },
     {
       "source": "/services/residential-cleaning/schumacher-place",
-      "destination": "/locations/schumacher-place",
+      "destination": "/locations/german-village",
       "statusCode": 301
     },
     {
@@ -596,7 +801,7 @@
     },
     {
       "source": "/services/residential-cleaning/urbancrest",
-      "destination": "/locations/urbancrest",
+      "destination": "/locations/grove-city",
       "statusCode": 301
     },
     {
@@ -611,7 +816,12 @@
     },
     {
       "source": "/services/short-term-rental-cleaning/ashville",
-      "destination": "/locations/ashville",
+      "destination": "/locations/canal-winchester",
+      "statusCode": 301
+    },
+    {
+      "source": "/services/short-term-rental-cleaning/brewery-district",
+      "destination": "/services/short-term-rental-cleaning",
       "statusCode": 301
     },
     {
@@ -620,8 +830,13 @@
       "statusCode": 301
     },
     {
+      "source": "/services/short-term-rental-cleaning/clintonville",
+      "destination": "/services/short-term-rental-cleaning",
+      "statusCode": 301
+    },
+    {
       "source": "/services/short-term-rental-cleaning/commercial-point",
-      "destination": "/locations/commercial-point",
+      "destination": "/locations/grove-city",
       "statusCode": 301
     },
     {
@@ -640,18 +855,23 @@
       "statusCode": 301
     },
     {
+      "source": "/services/short-term-rental-cleaning/german-village",
+      "destination": "/services/short-term-rental-cleaning",
+      "statusCode": 301
+    },
+    {
       "source": "/services/short-term-rental-cleaning/grove-city",
       "destination": "/locations/grove-city",
       "statusCode": 301
     },
     {
       "source": "/services/short-term-rental-cleaning/groveport",
-      "destination": "/locations/groveport",
+      "destination": "/locations/canal-winchester",
       "statusCode": 301
     },
     {
       "source": "/services/short-term-rental-cleaning/harrisburg",
-      "destination": "/locations/harrisburg",
+      "destination": "/locations/grove-city",
       "statusCode": 301
     },
     {
@@ -666,17 +886,17 @@
     },
     {
       "source": "/services/short-term-rental-cleaning/lithopolis",
-      "destination": "/locations/lithopolis",
+      "destination": "/locations/canal-winchester",
       "statusCode": 301
     },
     {
       "source": "/services/short-term-rental-cleaning/lockbourne",
-      "destination": "/locations/lockbourne",
+      "destination": "/locations/canal-winchester",
       "statusCode": 301
     },
     {
       "source": "/services/short-term-rental-cleaning/merion-village",
-      "destination": "/locations/merion-village",
+      "destination": "/locations/german-village",
       "statusCode": 301
     },
     {
@@ -686,12 +906,12 @@
     },
     {
       "source": "/services/short-term-rental-cleaning/obetz",
-      "destination": "/locations/obetz",
+      "destination": "/locations/canal-winchester",
       "statusCode": 301
     },
     {
       "source": "/services/short-term-rental-cleaning/polaris",
-      "destination": "/locations/polaris",
+      "destination": "/locations/lewis-center",
       "statusCode": 301
     },
     {
@@ -701,7 +921,7 @@
     },
     {
       "source": "/services/short-term-rental-cleaning/schumacher-place",
-      "destination": "/locations/schumacher-place",
+      "destination": "/locations/german-village",
       "statusCode": 301
     },
     {
@@ -711,7 +931,7 @@
     },
     {
       "source": "/services/short-term-rental-cleaning/urbancrest",
-      "destination": "/locations/urbancrest",
+      "destination": "/locations/grove-city",
       "statusCode": 301
     },
     {

@@ -1,0 +1,67 @@
+{
+  "slug": "upper-arlington",
+  "intro": "Upper Arlington began in 1913, when King and Ben Thompson bought farmland northwest of the Ohio State campus and laid out a planned garden suburb. A century later the city is almost fully built out, so its homes span every decade from the 1910s to this year, and good cleaning here depends on knowing which era of house you are walking into.",
+  "neighborhoods_intro": "Locals divide UA by age as much as by name. South of Lane Avenue, the Upper Arlington Historic District holds the original curving streets around the 1920s Mallway shops and Miller Park. The middle of the city, around Northam Park and the Kingsdale shopping area, filled in after World War II. North Arlington and River Ridge came later, with ranches, split-levels, and roomier houses from the 1950s through the 1970s.",
+  "neighborhoods": [
+    "Upper Arlington Historic District (South of Lane)",
+    "Mallway",
+    "Miller Park",
+    "Lane Avenue",
+    "Northam Park",
+    "Kingsdale",
+    "River Ridge",
+    "North Arlington"
+  ],
+  "homes": [
+    "The historic district, listed on the National Register in 1985, is mostly pre-1940 Colonial Revival, English Revival, and cottage-style houses in brick, stone, and stucco. The central part of the city is post-war ranches, Cape Cods, and split-levels, while North Arlington has larger homes from the 1960s and 1970s. Scattered through all of it are new houses: the city has recorded more than a hundred new-home permits since 2018, typically replacing older houses on existing lots.",
+    "Each era asks for something different. Pre-war homes have plaster walls, oak or maple floors that may be original, divided-light windows with many small panes, and bathrooms with vintage hex or subway tile that acidic cleaners can etch or dull. Mid-century ranches often have paneled rec rooms and basement laundry areas. The rebuilds are the opposite: large kitchens, four or more bathrooms, wide-plank floors, and walls of modern glass."
+  ],
+  "issues": [
+    {
+      "title": "Original finishes in pre-war homes",
+      "text": "South of Lane, plenty of houses still have their original floors, trim, and tile. Old finishes are softer and less forgiving than modern ones: too much water can lift edges on old hardwood, and bleach or vinegar can etch vintage tile and grout. Crews use pH-neutral products, damp rather than wet mops on wood, and soft brushes on old tile, and they ask about any surface you want left alone."
+    },
+    {
+      "title": "Dust after teardowns and additions",
+      "text": "With new houses replacing older ones across UA and many owners adding kitchens or second stories, there's almost always a project on the block. Fine construction dust drifts into neighboring homes through windows and HVAC returns, and homes that were just renovated have it in every drawer and on every ledge. A post-renovation deep clean, followed by regular dusting of vents and sills, clears it out."
+    },
+    {
+      "title": "Columbus water on fixtures",
+      "text": "Upper Arlington's water comes from the City of Columbus, delivered from its Dublin Road and Morse Road treatment plants. Columbus softens it to about 120 ppm, roughly 7 grains per gallon, which still leaves water spots on chrome, glass, and dark stone. In older homes with original pedestal sinks and clawfoot tubs, gentle, regular removal works better than occasional heavy scrubbing."
+    },
+    {
+      "title": "Mature trees and divided-light windows",
+      "text": "UA's big oaks and maples drop pollen in spring and leaves and grit in fall, and much of it ends up on window sills, porch floors, and entry rugs. Many older homes have divided-light windows with dozens of small panes and wooden muntins that trap dust. Sills and tracks need attention every visit; full interior window detailing is best scheduled seasonally."
+    }
+  ],
+  "services_note": "Recurring house cleaning suits Upper Arlington's older homes especially well, since steady, gentle care protects original finishes better than infrequent heavy cleaning. A deep cleaning is the right fit after a renovation or addition, or before a holiday gathering. Move-in and move-out cleaning helps when a home changes hands, and commercial and office cleaning works for offices and shops around Kingsdale, Lane Avenue, and Tremont Road.",
+  "pricing_note": "Two UA houses with the same square footage can take very different amounts of time. A pre-war home with many small rooms, original woodwork, and divided-light windows needs more careful detail work, while a rebuild adds bathrooms and large kitchen surfaces. Number of floors, bathrooms, basements, and recent construction dust are the main things the quote call asks about.",
+  "nearby_note": "Upper Arlington shares a border with Grandview Heights, and our crews also work in Hilliard to the west, Dublin to the north, and Clintonville and Worthington across the Olentangy.",
+  "nearby": ["grandview-heights", "hilliard", "dublin", "clintonville", "worthington"],
+  "faqs": [
+    {
+      "q": "Can you clean a 1920s home south of Lane Avenue without damaging original tile and floors?",
+      "a": "Yes. Tell us about original hardwood, vintage tile, or plaster, and crews will use pH-neutral products and gentle methods. If a surface is fragile or you'd rather it be skipped, just say so."
+    },
+    {
+      "q": "We just finished an addition. Do you do post-construction cleaning in Upper Arlington?",
+      "a": "Yes. Once the contractors are done, a deep clean removes fine dust from cabinets, vents, sills, trim, and floors. Book it after the final trade leaves so dust doesn't come back."
+    },
+    {
+      "q": "Do you serve both the 43220 and 43221 ZIP codes?",
+      "a": "Yes. All of Upper Arlington is in our service area, from the historic district south of Lane Avenue to North Arlington."
+    },
+    {
+      "q": "Do you have a location in Upper Arlington?",
+      "a": "No. We don't have a storefront in UA; our business address is in Sunbury, and our crews come to you."
+    }
+  ],
+  "sources": [
+    {"label": "Upper Arlington Historical Society — History of Upper Arlington", "url": "https://uahistory.org/history-of-upper-arlington"},
+    {"label": "Wikipedia — Upper Arlington, Ohio (historic district listing)", "url": "https://en.wikipedia.org/wiki/Upper_Arlington,_Ohio"},
+    {"label": "Howard Hanna — Upper Arlington community guide", "url": "https://www.howardhanna.com/communities/upper-arlington-oh"},
+    {"label": "City of Upper Arlington — New Home Permits story map", "url": "https://storymaps.arcgis.com/stories/cbd5be234c164187916650ce30ce57e3"},
+    {"label": "City of Upper Arlington — Who do I report water main breaks to?", "url": "https://upperarlingtonoh.gov/ufaqs/who-do-i-report-water-main-breaks-to"},
+    {"label": "City of Columbus — Water Publications", "url": "https://www.columbus.gov/Services/Columbus-Water-Power/Information-for-Customers/Columbus-Water-Power-Forms-Documents/Water-Publications"}
+  ]
+}

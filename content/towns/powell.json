@@ -1,0 +1,60 @@
+{
+  "slug": "powell",
+  "intro": "Powell started as a crossroads settlement called Middlebury, and its small downtown still centers on the Four Corners where Olentangy and Liberty streets meet. Around that core, the city has grown into one of southern Delaware County’s busiest family suburbs, much of it built since the 1990s. Cleaning a Powell home usually means tall rooms, big kitchens, and finished lower levels.",
+  "neighborhoods_intro": "Downtown Powell has the oldest buildings, a handful of historic homes and storefronts close to the Four Corners. Golf Village grew west of town after a 2002 annexation of roughly 1,000 acres along the Sawmill Parkway extension, and it helped nearly double Powell’s population over the following decade. Wedgewood surrounds a private Robert Trent Jones Jr. golf course that opened in 1991, and Scioto Reserve is a country-club community with Powell addresses. Grandshire, Liberty Hills, Ashmoore, and Chambers Glen fill in the rest.",
+  "neighborhoods": [
+    "Downtown Powell",
+    "Golf Village",
+    "Wedgewood",
+    "Scioto Reserve",
+    "Grandshire",
+    "Liberty Hills",
+    "Ashmoore",
+    "Chambers Glen"
+  ],
+  "homes": [
+    "Outside the downtown blocks, Powell is overwhelmingly two-story houses from the 1990s and 2000s, many on curving streets within homeowner associations. Common features include a two-story foyer or great room, a bonus room over the garage, a kitchen open to the family room, and a basement finished as a rec room, home theater, or guest space. Golf-course communities like Wedgewood and Scioto Reserve add larger homes with walls of rear-facing windows.",
+    "That design creates predictable cleaning work. Dust settles on high ledges, ceiling fans, and window tops that are out of reach day to day. Stainless refrigerators and dark granite show fingerprints and streaks in the light from big windows. Hardwood on the main floor meets carpet upstairs and in the basement, so each visit involves several kinds of floor care. Bonus rooms and basements often double as playrooms that need a reset of their own."
+  ],
+  "issues": [
+    {
+      "title": "Two-story foyers and tall windows",
+      "text": "Many Powell homes open into a two-story foyer or great room with a chandelier, a high ledge, and windows well above head height. Those spots gather dust and cobwebs that nobody notices until the light hits them. Crews reach what they safely can with ladders and extension poles; let us know about especially tall spaces on the call so the visit is planned and timed for them."
+    },
+    {
+      "title": "Basements that work as a second house",
+      "text": "A finished Powell basement often includes a full bathroom, a wet bar or kitchenette, a media area, and a playroom or guest bedroom. That is effectively another floor of living space, with its own bathroom and its own traffic. Including it on every visit, or rotating it in every other visit, is a decision worth making up front, because it changes how long each clean takes."
+    },
+    {
+      "title": "Sports seasons and mudroom traffic",
+      "text": "Powell families keep busy calendars, and the mudroom or garage entry takes the brunt of it: cleats, backpacks, wet umbrellas, and whatever comes in from the fields. Tile and laundry-room floors near the garage collect grit that spreads through the house if it isn’t caught. On recurring visits, crews treat that entry zone as a priority, along with the kitchen and main-floor bathrooms."
+    }
+  ],
+  "services_note": "Recurring house cleaning, most often every two weeks, fits Powell’s large family homes because it keeps kitchens, bathrooms, and main-floor hardwood under control between busy weekends. A seasonal deep cleaning is the time to reach high ledges, ceiling fans, and baseboards across all three floors. Move-in and move-out cleaning helps with sales and relocations, and Airbnb and short-term rental cleaning is available for owners who host.",
+  "pricing_note": "Powell quotes mostly track square footage, the number of bathrooms, and how much of the basement is finished and in use. Two-story rooms and lots of large windows add time, as do bonus rooms used as playrooms. Homes with pets or recently renovated spaces may need a longer first visit before they settle into a routine.",
+  "nearby_note": "Dublin lies just to the southwest, and Lewis Center is to the east across the Olentangy. Worthington is a short drive south, and the city of Delaware is to the north.",
+  "nearby": ["dublin", "lewis-center", "worthington", "delaware"],
+  "faqs": [
+    {
+      "q": "Can you reach the high windows and ledges in a two-story Powell foyer?",
+      "a": "Crews clean what they can reach safely with standard ladders and extension tools. Mention any especially tall spaces on the call so the time is built into your quote."
+    },
+    {
+      "q": "Do you clean homes in Scioto Reserve and other areas with a Powell address outside city limits?",
+      "a": "Yes. Golf Village, Wedgewood, Scioto Reserve, and the surrounding Powell-address neighborhoods are all in our service area."
+    },
+    {
+      "q": "Should the finished basement be part of every recurring visit?",
+      "a": "It depends on how often it’s used. Many households include it every visit when it holds a bathroom and a playroom, and every other visit when it’s mostly a guest or storage space."
+    },
+    {
+      "q": "Is there a North Columbus Cleaning office in Powell?",
+      "a": "No. Our business address is in Sunbury and isn’t a storefront; crews come to you anywhere in Powell."
+    }
+  ],
+  "sources": [
+    {"label": "Wikipedia — Powell, Ohio", "url": "https://en.wikipedia.org/wiki/Powell,_Ohio"},
+    {"label": "City of Powell — Historic Powell", "url": "https://www.cityofpowell.us/Visitors/Historic-Powell"},
+    {"label": "Golf Digest — Wedgewood Golf & Country Club", "url": "https://www.golfdigest.com/places-to-play/oh/wedgewood-golf-and-country-club-wedgewood"}
+  ]
+}

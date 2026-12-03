@@ -1,0 +1,65 @@
+{
+  "slug": "grandview-heights",
+  "intro": "Grandview Heights broke off from Marble Cliff and incorporated as a village in 1906, then became a city in 1931 after turning down annexation by Columbus more than once. It is a small, dense place of early 20th-century houses on narrow lots, with a newer apartment district on its edge, so most cleaning here is detail work in compact older rooms or quick turnovers in modern units.",
+  "neighborhoods_intro": "Grandview Avenue is the town's main street, home to the 1927 Bank Block, one of the earliest shopping strips in the country built with its own parking lot. Residential streets fan out on either side, and some of the oldest houses, dating to the 1890s, sit on the bluff above Goodale Boulevard. Northwest Boulevard carries more doubles and small multi-unit buildings, the First & Grandview area has its own district plan, and Grandview Yard to the east is almost entirely new apartments, condos, and townhomes.",
+  "neighborhoods": [
+    "Grandview Avenue",
+    "Bank Block",
+    "Northwest Boulevard",
+    "First & Grandview",
+    "Grandview Yard",
+    "Wyman Woods area"
+  ],
+  "homes": [
+    "Most single-family homes in Grandview Heights were built between about 1900 and the 1940s: American foursquares, bungalows, brick colonials, and Tudors set close together on small lots, many with detached garages. Many have been updated inside, with opened-up kitchens and finished attics, but keep original staircases, built-in bookcases, and wood trim. Duplexes along Northwest Boulevard and the newer buildings at Grandview Yard add renters and condo owners to the mix.",
+    "Older Grandview houses pack a lot of detail into modest square footage. Stair spindles, crown molding, radiator covers, and window muntins hold dust in places a vacuum can't reach, and steep, narrow stairways make carrying equipment between floors slower than in a newer home. Basements are often unfinished with laundry areas. At Grandview Yard, the work is the reverse: open layouts, large windows, stainless appliances, and hard floors that mostly need consistent, streak-free upkeep."
+  ],
+  "issues": [
+    {
+      "title": "Old woodwork and narrow stairs",
+      "text": "Original oak and pine trim, stair rails with dozens of spindles, and built-in china cabinets are common in Grandview's pre-war homes. They need hand dusting and a gentle wood-safe product, not a wet wipe. Narrow, steep staircases slow down moving vacuums and supplies between floors, so cleaning a three-story foursquare takes more time than its square footage suggests."
+    },
+    {
+      "title": "Lease turnover at Grandview Yard and on Northwest Boulevard",
+      "text": "Grandview Yard's apartments and the doubles along Northwest Boulevard turn over regularly. Move-outs there focus on the parts landlords inspect: oven and range hood grease, inside the fridge, bathroom grout, cabinet interiors, and baseboards. Buildings often have elevator reservations and loading-zone rules, so cleaning is easiest to schedule once the moving truck has gone."
+    },
+    {
+      "title": "Columbus water in older bathrooms",
+      "text": "Grandview Heights contracts with the City of Columbus for its water, which Columbus softens to about 120 ppm, roughly 7 grains per gallon. That leaves mineral spots on faucets and shower glass, and in older bathrooms it builds up around original fixtures and in the grout lines of small hex and subway tile. Regular, gentle cleaning keeps it from needing harsh scrubbing that can dull old tile."
+    },
+    {
+      "title": "Walkable streets, gritty entries",
+      "text": "Grandview is a town where people walk to Grandview Avenue, the parks, and school. In winter that means salt and slush tracked straight onto hardwood entries, which can leave a white haze and dull the finish if it sits. Entry rugs, front-hall floors, and the first few stair treads need regular attention from December through March."
+    }
+  ],
+  "services_note": "Recurring house cleaning fits Grandview's older homes, where steady dusting keeps trim, spindles, and built-ins from building up grime. A deep cleaning is useful after a kitchen or attic renovation, which many of these houses have had. Move-in and move-out cleaning suits Grandview Yard apartments and Northwest Boulevard doubles, and commercial and office cleaning can cover small offices and studios near Grandview Avenue.",
+  "pricing_note": "Square footage matters less in Grandview than the number of floors and the amount of woodwork. A three-level foursquare with original trim takes longer than its size suggests, while a Grandview Yard apartment is often quicker. Bathrooms, recent renovation dust, and whether the attic or basement is included all affect the quote.",
+  "nearby_note": "Grandview Heights borders Upper Arlington, and our crews also clean in Clintonville across the Olentangy, German Village south of downtown, and Hilliard to the west.",
+  "nearby": ["upper-arlington", "clintonville", "german-village", "hilliard"],
+  "faqs": [
+    {
+      "q": "Do you clean three-story foursquares and homes with finished attics in Grandview?",
+      "a": "Yes. Let us know how many floors and bathrooms the house has on the quote call, since narrow stairs and extra levels add time even when the square footage is modest."
+    },
+    {
+      "q": "Can you do a move-out clean for a Grandview Yard apartment?",
+      "a": "Yes. Tell us about any building rules for parking or elevator use, and the clean can be booked for after your movers finish."
+    },
+    {
+      "q": "Do you clean on both sides of Grandview Avenue and in the 43212 ZIP code?",
+      "a": "Yes. All of Grandview Heights is in our service area, including Grandview Yard addresses that carry a Columbus mailing address."
+    },
+    {
+      "q": "Is there a North Columbus Cleaning office in Grandview?",
+      "a": "No. We don't have a storefront in Grandview Heights; our business address is in Sunbury, and crews come to your home."
+    }
+  ],
+  "sources": [
+    {"label": "Grandview Heights/Marble Cliff Historical Society — Historical Overview", "url": "https://ghmchs.org/grandview-heightsmarble-cliff-historical-overview"},
+    {"label": "Grandview Heights/Marble Cliff Historical Society — Bank Block", "url": "https://www.ghmchs.org/bank-block"},
+    {"label": "Grandview Heights/Marble Cliff Historical Society — First & Grandview District Plan", "url": "https://www.ghmchs.org/first-grandview-district-survey"},
+    {"label": "City of Grandview Heights — Codified Ordinances (water service contract)", "url": "https://codelibrary.amlegal.com/codes/grandviewhts/latest/grandviewhts_oh/0-0-0-10956"},
+    {"label": "City of Columbus — Water & Sewer Contract Communities", "url": "https://www.columbus.gov/utilities/water-protection/Water---Sewer-Contract-Communities/"},
+    {"label": "City of Columbus — Water Publications", "url": "https://www.columbus.gov/Services/Columbus-Water-Power/Information-for-Customers/Columbus-Water-Power-Forms-Documents/Water-Publications"}
+  ]
+}

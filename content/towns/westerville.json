@@ -1,0 +1,63 @@
+{
+  "slug": "westerville",
+  "intro": "Westerville grew up around Otterbein University, which opened in 1847, and the historic storefronts of Uptown along State Street. Today the city stretches from those older blocks out to Africa Road and the Westar business district on Polaris Parkway. Keeping a home clean here usually means one of two jobs: caring for decades-old trim and tile, or keeping up with the big kitchens and hard floors of houses built since the 1990s.",
+  "neighborhoods_intro": "Uptown and the streets around Otterbein hold the city’s oldest houses, some dating to the 1800s, on short blocks within walking distance of the shops. Annehurst and Westerville Estates are mostly mid-century ranches and split-levels on quiet, tree-lined lots. Brookstone is among the newest planned communities. Several areas with Westerville mailing addresses sit just outside the city limits, including Huber Ridge in Blendon Township, the Little Turtle golf community, and Highland Lakes to the north.",
+  "neighborhoods": [
+    "Uptown Westerville",
+    "Annehurst",
+    "Westerville Estates",
+    "Brookstone",
+    "Highland Lakes",
+    "Huber Ridge",
+    "Little Turtle"
+  ],
+  "homes": [
+    "Westerville housing comes in layers. The oldest layer is near Uptown: frame and brick houses with porches, narrow staircases, and original woodwork. The middle layer, built roughly from the 1950s through the 1980s, fills neighborhoods like Annehurst and Westerville Estates with ranches, split-levels, and modest two-stories. The newest layer runs north and east toward Africa Road and the Delaware County side, where 1990s-and-later two-stories bring open kitchens, finished basements, and three or more bathrooms.",
+    "Each layer cleans differently. Older homes have painted trim, window sills, and built-ins with grooves that hold dust, and their original tile and hardwood call for gentle products rather than strong degreasers. Split-levels mean several short flights of stairs and a mix of carpet, vinyl, and hardwood within a few rooms. Newer houses are mostly about square footage: long runs of laminate or engineered wood, big stainless appliances that show every smudge, and bathrooms on every floor."
+  ],
+  "issues": [
+    {
+      "title": "Spots from softened city water",
+      "text": "Westerville runs its own lime-softening water plant on West Main Street, and the city reports treated water averaging about 128 mg/L of hardness, or roughly 7.5 grains per gallon. That is softened but still moderately hard, so glass shower doors, chrome faucets, and dishwasher-dried glasses pick up a white film over time. Regular wiping keeps it from building up; heavier scale on glass usually needs a dedicated descaling pass during a deep clean."
+    },
+    {
+      "title": "Original finishes near Uptown",
+      "text": "Houses around Uptown and the Otterbein campus often still have old hardwood, painted-over trim, vintage bathroom tile, and windows with deep sills. These surfaces scratch or dull under abrasive pads and harsh chemicals. Crews work with pH-neutral cleaners on old floors and tile, hand-detail trim and sills, and take care around plaster walls and older light fixtures. Tell us about anything delicate when you call so the visit is planned around it."
+    },
+    {
+      "title": "The academic-year rental cycle",
+      "text": "Otterbein’s calendar shapes the rental market close to campus. Leases in the older houses and apartments nearby tend to turn over at the end of the spring term and again before fall classes. Landlords and departing tenants often need empty-unit cleans on tight timelines between move-out and the next lease, so booking a few weeks ahead around those dates is the best way to get the day you want."
+    },
+    {
+      "title": "Winter salt in split-level entries",
+      "text": "Many Westerville split-levels open onto a small landing with stairs going up and down, so whatever comes in on winter boots spreads to two floors at once. Road salt leaves a white residue on tile and hardwood and works into the carpet on the first few steps. During the colder months, crews give entry landings, stair treads, and the floor inside the garage door extra attention on each visit."
+    }
+  ],
+  "services_note": "For established homes near Uptown and in mid-century neighborhoods, recurring house cleaning every week or two keeps older finishes in good shape without heavy scrubbing. A deep cleaning is a good first step for any house that hasn’t had professional cleaning in a while. Move-in and move-out cleaning fits the rental turnover near Otterbein, and commercial and office cleaning covers Uptown storefronts and the offices around Westar.",
+  "pricing_note": "Quotes in Westerville depend mostly on square footage, the number of bathrooms, and whether there is a finished basement. Older homes with lots of trim, built-ins, and original tile can take longer than their size suggests. Split-levels with several stair runs add time too. Heavy shower-glass buildup from hard-water film is usually handled on a first deep clean rather than a routine visit.",
+  "nearby_note": "Just north, Lewis Center shares Westerville’s Olentangy-area growth, while Gahanna and New Albany sit to the south and east. We also serve Worthington to the west and Sunbury farther up State Route 3.",
+  "nearby": ["lewis-center", "gahanna", "new-albany", "worthington", "sunbury"],
+  "faqs": [
+    {
+      "q": "Westerville softens its water. Why do my shower doors still get cloudy?",
+      "a": "The city softens its water to about 7.5 grains per gallon, which is still moderately hard. Minerals left behind as water dries build up on glass and chrome, so regular wiping and an occasional descaling pass keep them clear."
+    },
+    {
+      "q": "Do you clean homes with a Westerville address outside the city limits, like Huber Ridge or Highland Lakes?",
+      "a": "Yes. We go by where the home is, not which jurisdiction it falls in, so Huber Ridge, Little Turtle, Highland Lakes, and other Westerville-address neighborhoods are all covered."
+    },
+    {
+      "q": "Can you schedule move-out cleans around Otterbein’s lease dates?",
+      "a": "Yes. Book as early as you can for the end of the spring term and late summer, when the most rentals near campus turn over."
+    },
+    {
+      "q": "Do you have an office in Westerville?",
+      "a": "No. Our business address is 832 Callaway Ln in Sunbury, and it isn’t a storefront. Crews drive to homes and businesses throughout Westerville."
+    }
+  ],
+  "sources": [
+    {"label": "City of Westerville — Water FAQs", "url": "https://www.westerville.org/services/water/faqs"},
+    {"label": "Otterbein University — How Otterbein Came to Be", "url": "https://www.otterbein.edu/about/history-of-otterbein/"},
+    {"label": "City of Westerville — Westar business district", "url": "https://business.westerville.org/strategic-locations/westar"}
+  ]
+}

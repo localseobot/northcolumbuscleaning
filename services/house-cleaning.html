@@ -3,6 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- GA4 -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-XXXXXXXXXX');</script>
+  <!-- /GA4 -->
   <title>Standard House Cleaning in Columbus, OH | Maid Service</title>
   <meta name="description" content="Standard house cleaning in Columbus, OH: kitchens, bathrooms, dusting, floors and a room-by-room checklist. Insured crews, free quotes. (614) 352-2588." />
   <meta name="robots" content="index, follow" />
@@ -74,6 +78,8 @@
     </div>
   </nav>
 
+  <main id="main">
+
   <section class="hero hero-compact">
     <div class="container hero-inner">
       <div class="hero-text">
@@ -92,12 +98,12 @@
       </ul>
       </div>
       <div class="hero-visual">
-        <img src="/images/residential.jpg" alt="Standard house cleaning in Columbus, OH" width="1200" height="900" fetchpriority="high" />
+        <picture><source srcset="/images/residential.webp" type="image/webp" /><img src="/images/residential.jpg" alt="Standard house cleaning in Columbus, OH" width="1200" height="900" fetchpriority="high" /></picture>
       </div>
     </div>
   </section>
 
-  <section class="section section-alt">
+  <section class="section section-alt" id="checklist">
     <div class="container">
       <div class="section-head">
         <span class="eyebrow">Checklist</span>
@@ -278,25 +284,8 @@
         <li><a href="/locations/pickerington">Pickerington</a></li>
         <li><a href="/locations/reynoldsburg">Reynoldsburg</a></li>
         <li><a href="/locations/grandview-heights">Grandview Heights</a></li>
-        <li><a href="/locations/polaris">Polaris</a></li>
-        <li><a href="/locations/easton">Easton</a></li>
-        <li><a href="/locations/galena">Galena</a></li>
-        <li><a href="/locations/plain-city">Plain City</a></li>
-        <li><a href="/locations/blacklick">Blacklick</a></li>
-        <li><a href="/locations/pataskala">Pataskala</a></li>
         <li><a href="/locations/german-village">German Village</a></li>
-        <li><a href="/locations/brewery-district">Brewery District</a></li>
-        <li><a href="/locations/merion-village">Merion Village</a></li>
-        <li><a href="/locations/schumacher-place">Schumacher Place</a></li>
         <li><a href="/locations/canal-winchester">Canal Winchester</a></li>
-        <li><a href="/locations/groveport">Groveport</a></li>
-        <li><a href="/locations/obetz">Obetz</a></li>
-        <li><a href="/locations/lockbourne">Lockbourne</a></li>
-        <li><a href="/locations/commercial-point">Commercial Point</a></li>
-        <li><a href="/locations/ashville">Ashville</a></li>
-        <li><a href="/locations/lithopolis">Lithopolis</a></li>
-        <li><a href="/locations/urbancrest">Urbancrest</a></li>
-        <li><a href="/locations/harrisburg">Harrisburg</a></li>
       </ul>
     </div>
   </section>
@@ -340,7 +329,7 @@
       </div>
       <div class="grid services-grid">
         <a class="service-card service-card-link" href="/services/recurring-house-cleaning">
-          <div class="service-img"><img src="/images/recurring.jpg" alt="Recurring house cleaning" width="1200" height="900" loading="lazy" decoding="async" /></div>
+          <div class="service-img"><picture><source srcset="/images/recurring.webp" type="image/webp" /><img src="/images/recurring.jpg" alt="Recurring house cleaning" width="1200" height="900" loading="lazy" decoding="async" /></picture></div>
           <div class="service-body">
             <h3>Recurring house cleaning</h3>
             <p>Weekly, biweekly, or monthly visits on a set schedule.</p>
@@ -348,7 +337,7 @@
           </div>
         </a>
         <a class="service-card service-card-link" href="/services/deep-cleaning">
-          <div class="service-img"><img src="/images/deep-cleaning.jpg" alt="Deep cleaning" width="1050" height="1400" loading="lazy" decoding="async" /></div>
+          <div class="service-img"><picture><source srcset="/images/deep-cleaning.webp" type="image/webp" /><img src="/images/deep-cleaning.jpg" alt="Deep cleaning" width="1050" height="1400" loading="lazy" decoding="async" /></picture></div>
           <div class="service-body">
             <h3>Deep cleaning</h3>
             <p>Top-to-bottom detail cleaning for homes that need a reset.</p>
@@ -356,7 +345,7 @@
           </div>
         </a>
         <a class="service-card service-card-link" href="/services/move-in-move-out-cleaning">
-          <div class="service-img"><img src="/images/move-out.jpg" alt="Move-in and move-out cleaning" width="1050" height="1400" loading="lazy" decoding="async" /></div>
+          <div class="service-img"><picture><source srcset="/images/move-out.webp" type="image/webp" /><img src="/images/move-out.jpg" alt="Move-in and move-out cleaning" width="1050" height="1400" loading="lazy" decoding="async" /></picture></div>
           <div class="service-body">
             <h3>Move-in and move-out cleaning</h3>
             <p>Empty-home cleaning for renters, sellers, buyers, and landlords.</p>
@@ -372,6 +361,8 @@
       </div>
     </div>
   </section>
+
+  </main>
 
   <footer class="site-footer">
     <section class="footer-location" aria-label="Business location">

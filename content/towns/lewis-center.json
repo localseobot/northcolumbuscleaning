@@ -1,0 +1,58 @@
+{
+  "slug": "lewis-center",
+  "intro": "Lewis Center isn’t a city at all: it’s an unincorporated community in Orange Township, Delaware County, filled in over the last few decades by subdivisions between US-23 and Alum Creek. Highbanks Metro Park and the Olentangy River mark its western side. Most homes are recent builds, so cleaning here centers on large open floor plans, multiple bathrooms, and keeping new finishes looking new.",
+  "neighborhoods_intro": "Much of Lewis Center is a patchwork of builder subdivisions, each with its own era and price point. The Meadows at Lewis Center is an established community of larger, mostly two-story homes. Evans Farm, on Lewis Center Road, is a newer master-planned neighborhood laid out in a walkable, traditional-town style, with sections of single-family homes and villas from several builders. Hyatts Meadows and Winterbrooke Place are among the active new-construction communities, and Old Harbor West offers villa-style homes.",
+  "neighborhoods": [
+    "The Meadows at Lewis Center",
+    "Evans Farm",
+    "Hyatts Meadows",
+    "Winterbrooke Place",
+    "Old Harbor West"
+  ],
+  "homes": [
+    "Lewis Center’s growth took off in the late 1990s and hasn’t really stopped, so a typical house is a two-story built since then on a subdivision street off Lewis Center Road, Cheshire Road, or South Old State Road. Expect a two-story family room or foyer, an open kitchen with an island, three or more bathrooms, and a basement that is finished or likely to be. Newer sections add ranch-style villas for buyers who want everything on one floor.",
+    "Those layouts are straightforward to clean but large. Open kitchens put stainless appliances, quartz or granite counters, and painted cabinets on display from every angle. Luxury vinyl plank and engineered hardwood run through whole first floors, so a dull film shows quickly in afternoon light. Upstairs, three or four bathrooms mean a lot of glass, tile, and grout, and finished basements often hold a second family room, a bar area, or a guest suite."
+  ],
+  "issues": [
+    {
+      "title": "Construction dust from ongoing building",
+      "text": "With new sections still going up in places like Evans Farm, Hyatts Meadows, and Winterbrooke Place, many Lewis Center households move into homes that were finished weeks earlier. Fine drywall dust settles inside cabinets, on window tracks, in HVAC returns, and along every baseboard, and it keeps drifting out for a while after the builder’s final clean. A thorough first clean before furniture arrives saves weeks of chasing that dust."
+    },
+    {
+      "title": "Bathroom count adds up",
+      "text": "A four-bedroom Lewis Center two-story commonly has three and a half bathrooms, and a finished basement can add another. Every one of them has glass, a toilet, a vanity, and a floor that needs real attention. Bathrooms are usually what decides how long a visit takes here, which is why the quote call asks how many you have and which ones get daily use."
+    },
+    {
+      "title": "Wooded lots and ravines near Highbanks",
+      "text": "Homes on the west side near Highbanks Metro Park and the Olentangy River, and those backing onto wooded common ground elsewhere, deal with more pollen in spring and more leaves and grit tracked in each fall. Window sills, screened porches, and patio-door tracks collect it fastest. Crews spend extra time on those spots and on the floor inside the back door during the heavy seasons."
+    }
+  ],
+  "services_note": "Recurring house cleaning every week or two suits Lewis Center’s large family homes, since it keeps the many bathrooms and the open main floor from getting ahead of you. Move-in and move-out cleaning makes sense for new-construction closings and for apartment turnover near Polaris. A one-time deep cleaning is a good reset before starting a recurring plan, and commercial and office cleaning covers the offices and medical suites around Polaris Parkway.",
+  "pricing_note": "In Lewis Center, the main drivers of a quote are square footage, bathroom count, and whether the basement is finished and in regular use. Brand-new homes with construction dust usually need a longer first visit. Tall two-story rooms with high ledges and windows also add time, and homes with pets or several kids tend to need more floor care.",
+  "also_serving_note": "Our Lewis Center service also covers the Polaris area around Polaris Parkway and I-71. Polaris Fashion Place, which opened in 2001 in Delaware County just north of the Franklin County line, anchors a dense mix of apartments, townhomes, offices, and medical buildings around it. We clean homes, apartments, and offices throughout Polaris.",
+  "nearby_note": "Powell is just west across the Olentangy, Westerville sits to the southeast, and the city of Delaware is a short drive north on US-23. We also serve Sunbury and Worthington.",
+  "nearby": ["powell", "westerville", "delaware", "sunbury", "worthington"],
+  "faqs": [
+    {
+      "q": "Lewis Center isn’t a city. Is my Orange Township home in your service area?",
+      "a": "Yes. All of Lewis Center and the rest of Orange Township are covered, along with the Polaris area to the south."
+    },
+    {
+      "q": "Can you clean a new Evans Farm or Winterbrooke Place home before we move in?",
+      "a": "Yes. A move-in clean after the builder finishes removes the fine construction dust from cabinets, closets, window tracks, fixtures, and floors before furniture arrives."
+    },
+    {
+      "q": "Do you clean apartments and offices around Polaris Parkway?",
+      "a": "Yes. Apartment and townhome move-outs, recurring home cleaning, and after-hours office cleaning are all available in the Polaris area."
+    },
+    {
+      "q": "Do you have a location in Lewis Center?",
+      "a": "No. Our business address is in Sunbury and isn’t a storefront; crews travel to homes and businesses across Lewis Center and Polaris."
+    }
+  ],
+  "sources": [
+    {"label": "Wikipedia — Lewis Center, Ohio", "url": "https://en.wikipedia.org/wiki/Lewis_Center,_Ohio"},
+    {"label": "Wikipedia — Polaris Fashion Place", "url": "https://en.wikipedia.org/wiki/Polaris_Fashion_Place"},
+    {"label": "Bricker Graydon — Evans Farm project generating excitement in Orange Township", "url": "https://www.bricker.com/DevelopOhio/Evans-Farm-project-generating-excitement-in-Orange-Township"}
+  ]
+}

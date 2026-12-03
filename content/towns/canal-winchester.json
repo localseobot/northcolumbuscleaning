@@ -1,0 +1,38 @@
+{
+  "slug": "canal-winchester",
+  "intro": "Canal Winchester began in 1828 as a stop on the Ohio and Erie Canal and still has a brick downtown where High Street crosses Waterloo Street. Around it, the city has grown into Fairfield County with subdivisions off Gender Road and US-33, so most homes here are either 19th-century village houses or family homes built in the last 30 years.",
+  "neighborhoods_intro": "Downtown and the North High Street Historic District hold the older houses, many within a few blocks of the shops and restaurants at High and Waterloo. Winchester Lakes, on the Franklin County side, is a 1990s and 2000s neighborhood of single-family homes on modest lots. The Villages at Westchester wraps around the Westchester golf course with larger, newer houses. Greengate Cove and Brookview are among the newer communities still being built out on the city's edges.",
+  "neighborhoods": ["Downtown Canal Winchester", "North High Street Historic District", "Winchester Lakes", "Villages at Westchester", "Greengate Cove", "Brookview"],
+  "homes": [
+    "Reuben Dove and John Colman laid out the town after the canal was routed through Dove's wheat field, and canal boats ran here from 1831 until 1901. That era left 19th-century brick and frame houses near downtown, several of them inside National Register historic districts. Most residents, though, live in the subdivisions that came later: two-story colonials and ranches from the 1990s and 2000s, and since then larger builder homes with open layouts, three-car garages, and basements.",
+    "Those newer homes are where most of the cleaning time goes. Expect big kitchens with islands and pantries, great rooms with two-story ceilings and high ledges that need a long-reach duster, three or more bathrooms, and laundry rooms on the second floor. Hard flooring dominates the main level and shows footprints and pet hair quickly. Downtown homes are the opposite: smaller rooms, original wood floors and trim, and older bathrooms that need gentler products."
+  ],
+  "issues": [
+    {"title": "Two-story great rooms and high ledges", "text": "Many Canal Winchester homes built since the 2000s have two-story family rooms and foyers with plant shelves, transom windows, and ceiling fans well out of reach. Dust and cobwebs collect up there and drift down onto furniture. Crews use extension tools for ledges, fan blades, and the tops of tall windows, and a periodic deep clean covers the high spots that a routine visit only touches occasionally."},
+    {"title": "Mud and pets on the edge of farm country", "text": "Canal Winchester borders open farmland and has a trail system that winds through town, so muddy boots, dog paws, and field dust are part of spring and fall here. Mudrooms off the garage, back-door rugs, and sliding-door tracks take the most wear. Recurring cleaning keeps entry floors and baseboards from turning gray between visits, and a washable mat at each door helps between cleanings."},
+    {"title": "Water quality and fixture buildup", "text": "Canal Winchester runs its own public water system supplied by groundwater. How much mineral spotting you see on shower glass and faucets depends on that treatment; the city's annual water quality report lists the current hardness. Either way, keeping fixtures on a regular schedule prevents scale from building up to the point that it needs aggressive products that can etch stone or dull chrome."},
+    {"title": "Brand-new homes and builder dust", "text": "New sections like Greengate Cove and Brookview mean buyers often move in while drywall and sawdust are still settling out of cabinets, closets, window tracks, and ductwork. A move-in clean before the furniture arrives is much faster than cleaning around boxes, and it gives a clean starting point for recurring service. A second pass a few weeks later catches the dust that keeps drifting out of vents."}
+  ],
+  "services_note": "Recurring house cleaning every week or two fits the larger family homes in Canal Winchester's subdivisions, where floors and bathrooms add up quickly. Buyers in new sections use move-in cleaning, and sellers book move-out cleaning before listing photos or closing. Older downtown homes benefit from an occasional deep cleaning, and shops and offices along Gender Road and downtown can book commercial cleaning.",
+  "pricing_note": "In Canal Winchester, quotes are driven mostly by size and layout: total square footage, the number of bathrooms, whether a finished basement is included, and how many high ceilings and ledges need attention. Pets, construction dust in a new home, and the time since the last thorough cleaning also matter.",
+  "also_serving_note": "We also clean in the towns around Canal Winchester. Groveport formed in 1847 when the canal settlements of Wert's Grove and Rarey's Port merged, and it is home to Motts Military Museum. Obetz began as Obetz Junction in 1838 and hosts its annual Zucchinifest at Memorial Park. Lockbourne was platted in 1831 where the Columbus Feeder met the Ohio and Erie Canal, and remains of its locks survive. Lithopolis is home to the Wagnalls Memorial library, dedicated in 1925. Ashville displays a 1932 traffic light designed by resident Teddy Boor.",
+  "nearby_note": "From Canal Winchester, our crews also cover Pickerington to the northeast, Reynoldsburg to the north, Bexley closer to downtown, and German Village on the south side of Columbus.",
+  "nearby": ["pickerington", "reynoldsburg", "bexley", "german-village"],
+  "faqs": [
+    {"q": "Do you clean on both the Franklin County and Fairfield County sides of Canal Winchester?", "a": "Yes. The whole city is in our service area, from the historic downtown to the newer subdivisions on the Fairfield County side."},
+    {"q": "Can you reach the high ledges and fans in a two-story great room?", "a": "Yes. Crews bring extension dusters for ledges, ceiling fans, and tall window tops. For very high or unusual spots, mention them when you request a quote so we plan the time."},
+    {"q": "Do you clean older homes near downtown Canal Winchester?", "a": "Yes. Older houses near High and Waterloo streets get careful hand-dusting of trim and gentle products on original floors and vintage bathrooms."},
+    {"q": "Do you have an office in Canal Winchester?", "a": "No. We are not a storefront; our business address is in Sunbury and crews travel to homes and businesses in Canal Winchester."}
+  ],
+  "sources": [
+    {"label": "Wikipedia — Canal Winchester, Ohio", "url": "https://en.wikipedia.org/wiki/Canal_Winchester,_Ohio"},
+    {"label": "Canal Winchester Area Historical Society — The History of Canal Winchester", "url": "https://cwhistory.org/cwhistory"},
+    {"label": "National Park Service — North High Street Historic District, Canal Winchester (NRHP)", "url": "https://npgallery.nps.gov/AssetDetail/NRIS/89001038"},
+    {"label": "TapWaterData — Canal Winchester City PWS", "url": "https://www.tapwaterdata.com/utilities/oh/canal-winchester-city-pws"},
+    {"label": "Wikipedia — Groveport, Ohio", "url": "https://en.wikipedia.org/wiki/Groveport,_Ohio"},
+    {"label": "Wikipedia — Obetz, Ohio", "url": "https://en.wikipedia.org/wiki/Obetz,_Ohio"},
+    {"label": "Village of Lockbourne — Our Story", "url": "https://www.lockbourneohio.us/our-story"},
+    {"label": "Wikipedia — Wagnalls Memorial Library", "url": "https://en.wikipedia.org/wiki/Wagnalls_Memorial_Library"},
+    {"label": "Guinness World Records — Oldest functional traffic light", "url": "https://www.guinnessworldrecords.com/world-records/100355-oldest-functional-traffic-light"}
+  ]
+}

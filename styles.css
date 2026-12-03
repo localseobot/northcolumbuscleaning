@@ -1804,3 +1804,11 @@ ul.sources { font-size: .95rem; }
   .site-public .footer-inner { grid-template-columns: 1fr; }
 }
 .footer-bottom a { color: var(--off-white); opacity: 0.85; }
+
+/* Dec 2026: WebP <picture> wrappers must not change layout; town-page extras */
+picture { display: contents; }
+.checklist.cols-2 { columns: 2; column-gap: var(--space-4); }
+.checklist.cols-2 li { break-inside: avoid; }
+.benefit h3 { font-size: 20px; margin: 0 0 var(--space-1); color: var(--forest); font-weight: 900; }
+.town-sources { margin-top: var(--space-4); }
+@media (max-width: 720px) { .checklist.cols-2 { columns: 1; } }
