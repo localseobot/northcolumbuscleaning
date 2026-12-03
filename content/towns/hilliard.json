@@ -25,17 +25,22 @@
     },
     {
       "title": "Mud from open land on the west side",
-      "text": "West Hilliard still borders farmland and open ground along Big Darby Creek, and newer subdivisions often have unfinished lots and fresh sod nearby. Wet springs and falls mean mud on garage entries, mudroom floors, and pet paws. Entry tile, baseboards near the garage door, and laundry-room floors usually need extra attention in these homes."
+      "text": "West Hilliard still borders farmland and open ground along Big Darby Creek, and newer subdivisions often have unfinished lots and fresh sod nearby. Wet springs and falls mean mud on garage entries, mudroom floors, and pet paws. Entry tile, baseboards near the garage door, and laundry-room floors usually need extra attention in these homes. A boot tray by each door helps between visits."
     },
     {
       "title": "Fair week and summer traffic in Old Hilliard",
-      "text": "The Franklin County Fair takes over the fairgrounds next to Old Hilliard each July, and the Fourth of July parade starts there too. Homes on nearby streets deal with more foot traffic, guests, and dust during those weeks. Scheduling a clean just after fair week, rather than during it, tends to work better for households close to downtown."
+      "text": "The Franklin County Fair takes over the fairgrounds next to Old Hilliard each July, and the Fourth of July parade starts there too. Homes on nearby streets deal with more foot traffic, guests, and dust during those weeks. Scheduling a clean just after fair week, rather than during it, tends to work better for households close to downtown. Booking a few weeks ahead helps in summer."
     }
   ],
   "services_note": "Move-in and move-out cleaning fits Hilliard's many apartments, townhomes, and family relocations. Recurring house cleaning keeps busy family homes on track between school and sports schedules, and a deep cleaning makes sense for 1980s and 1990s homes that need grout and cabinets brought back. Commercial and office cleaning serves offices around Mill Run and the I-270 interchange and storefronts in Old Hilliard.",
   "pricing_note": "In Hilliard, the biggest quote factors are home size, the number of bathrooms, and whether a finished basement is included. Apartment and townhome move-outs depend on unit size and condition, especially ovens and refrigerators. Older homes may take a little longer for careful detail work, while new construction needs time for dust inside cabinets and on trim.",
   "nearby_note": "From Hilliard, our crews also cover Dublin to the north, Upper Arlington and Grandview Heights to the east, and Grove City to the south.",
-  "nearby": ["dublin", "upper-arlington", "grandview-heights", "grove-city"],
+  "nearby": [
+    "dublin",
+    "upper-arlington",
+    "grandview-heights",
+    "grove-city"
+  ],
   "faqs": [
     {
       "q": "Do you cover all three Hilliard high school areas?",
@@ -55,11 +60,29 @@
     }
   ],
   "sources": [
-    {"label": "City of Hilliard — Comprehensive Plan, Utilities chapter", "url": "https://hilliardohio.gov/wp-content/uploads/2018/05/hcp_ch9_200dpi.pdf"},
-    {"label": "City of Columbus — Water & Sewer Contract Communities", "url": "https://www.columbus.gov/utilities/water-protection/Water---Sewer-Contract-Communities/"},
-    {"label": "City of Columbus — Water Publications", "url": "https://www.columbus.gov/Services/Columbus-Water-Power/Information-for-Customers/Columbus-Water-Power-Forms-Documents/Water-Publications"},
-    {"label": "City of Hilliard — Community Plan: Old Hilliard", "url": "https://hilliardohio.gov/wp-content/uploads/2023/05/HILLIARD-COMMUNITY-PLAN-OLD-HILLIARD-1.pdf"},
-    {"label": "City of Hilliard — Franklin County Fairgrounds", "url": "https://hilliardohio.gov/venue/franklin-county-fairgrounds"},
-    {"label": "Hilliard City Schools — Subdivision Attendance Areas", "url": "https://hilliardschools.org/pdf/welcomecenter/attendance/SubdivisionAttendanceArea.pdf"}
+    {
+      "label": "City of Hilliard — Comprehensive Plan, Utilities chapter",
+      "url": "https://hilliardohio.gov/wp-content/uploads/2018/05/hcp_ch9_200dpi.pdf"
+    },
+    {
+      "label": "City of Columbus — Water & Sewer Contract Communities",
+      "url": "https://www.columbus.gov/utilities/water-protection/Water---Sewer-Contract-Communities/"
+    },
+    {
+      "label": "City of Columbus — Water Publications",
+      "url": "https://www.columbus.gov/Services/Columbus-Water-Power/Information-for-Customers/Columbus-Water-Power-Forms-Documents/Water-Publications"
+    },
+    {
+      "label": "City of Hilliard — Community Plan: Old Hilliard",
+      "url": "https://hilliardohio.gov/wp-content/uploads/2023/05/HILLIARD-COMMUNITY-PLAN-OLD-HILLIARD-1.pdf"
+    },
+    {
+      "label": "City of Hilliard — Franklin County Fairgrounds",
+      "url": "https://hilliardohio.gov/venue/franklin-county-fairgrounds"
+    },
+    {
+      "label": "Hilliard City Schools — Subdivision Attendance Areas",
+      "url": "https://hilliardschools.org/pdf/welcomecenter/attendance/SubdivisionAttendanceArea.pdf"
+    }
   ]
 }

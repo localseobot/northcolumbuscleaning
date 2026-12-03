@@ -1,0 +1,59 @@
+{
+  "slug": "delaware",
+  "intro": "The city of Delaware is the Delaware County seat, a college town built around Ohio Wesleyan University’s campus and the shops along Sandusky Street downtown. Victorian and Tudor homes fill the historic blocks near campus, and newer subdivisions spread out toward the state parks and US-23. Cleaning here ranges from century-old woodwork to brand-new open plans, often in the same week.",
+  "neighborhoods_intro": "Downtown and the Historic Northwest District hold Delaware’s oldest homes; the Northwest District, listed on the National Register of Historic Places in 1996, includes more than 500 historic houses and carriage houses. Streets around Ohio Wesleyan mix owner-occupied homes with student rentals. Kensington Place has its own neighborhood park, while Springer Woods, Glenross, and Terra Alta are newer subdivisions, with Springer Woods linked by trail to Delaware State Park and Alum Creek.",
+  "neighborhoods": [
+    "Downtown Delaware",
+    "Historic Northwest District",
+    "Kensington Place",
+    "Springer Woods",
+    "Glenross",
+    "Terra Alta"
+  ],
+  "homes": [
+    "Delaware has a wider span of housing ages than most Delaware County towns. Ohio Wesleyan was founded in 1842, and its oldest building, Elliott Hall, dates to 1833, so some streets near campus were already established before the Civil War. The historic districts hold Victorians, Tudors, and other older styles with porches, pocket doors, and detailed trim. Moving outward, there are mid-century ranches, then subdivisions from recent decades with two-story layouts and attached garages.",
+    "Older Delaware houses tend to have hardwood floors that have been refinished many times, original or vintage bathroom tile, high ceilings, and lots of painted woodwork, all of which need gentle products and patient detailing. Many have been divided into apartments or student rentals, with small kitchens that see heavy use. The newer subdivisions bring the opposite: open kitchens, luxury vinyl plank floors, and three or more bathrooms in a single house."
+  ],
+  "issues": [
+    {
+      "title": "Student rental turnover",
+      "text": "Houses and apartments around Ohio Wesleyan turn over on the academic calendar, so May and August bring a rush of move-outs. Student units often need more than a light wipe-down: greasy stovetops, neglected bathrooms, and floors that haven’t been mopped in months. Landlords and tenants trying to recover deposits get the best results by booking early and making sure the unit is empty before the crew arrives."
+    },
+    {
+      "title": "Historic homes and delicate surfaces",
+      "text": "In the Historic Northwest District and around downtown, homes often have original hardwood, plaster walls, stained-glass or wavy-glass windows, and vintage tile. These finishes can be damaged by acidic cleaners or rough scrubbing. Crews use pH-neutral products, soft cloths on old glass, and careful dusting around decorative trim, and they ask on the call about anything that should be skipped or handled a particular way."
+    },
+    {
+      "title": "Hosting during Jug week",
+      "text": "Each September the Delaware County Fair brings the Little Brown Jug harness race to the fairgrounds on Pennsylvania Avenue, as it has since 1946. For many local households that means guests, gatherings, and busy days. A deep clean in the week before the fair, with guest bathrooms and the kitchen given extra attention, is a practical way to get the house ready."
+    }
+  ],
+  "services_note": "Move-in and move-out cleaning fits the rental market near Ohio Wesleyan and the steady sales in newer subdivisions. Recurring house cleaning, weekly or every other week, keeps busy households in Springer Woods, Glenross, and Terra Alta on track. Deep cleaning suits older downtown homes that need detail work, and commercial and office cleaning is available for offices and shops downtown.",
+  "pricing_note": "In Delaware, quotes depend on square footage, bathroom count, and condition. Older homes with lots of woodwork, high ceilings, and vintage tile can take longer than newer ones of the same size. Rental move-outs are priced by unit size and how much buildup there is, and finished basements in newer homes add time.",
+  "nearby_note": "Lewis Center is just south along US-23, and Powell sits to the southwest. Sunbury is east across Alum Creek, and Westerville is a bit farther south.",
+  "nearby": ["lewis-center", "powell", "sunbury", "westerville"],
+  "faqs": [
+    {
+      "q": "Do you clean student rentals near Ohio Wesleyan at the end of the school year?",
+      "a": "Yes. Book as early as possible for May and August, when most leases near campus end, and have the unit empty before the crew arrives."
+    },
+    {
+      "q": "Can you clean a historic home in the Northwest District without damaging original finishes?",
+      "a": "Yes. Crews use pH-neutral products on old floors and tile and take extra care with old glass and trim. Point out anything fragile when you call."
+    },
+    {
+      "q": "Do you serve the newer subdivisions on the edges of Delaware, like Springer Woods and Glenross?",
+      "a": "Yes. The whole city is in our service area, including Springer Woods, Glenross, Terra Alta, and the surrounding neighborhoods."
+    },
+    {
+      "q": "Do you have an office in Delaware?",
+      "a": "No. Our business address is in Sunbury and isn’t a storefront; crews travel to homes and businesses throughout Delaware."
+    }
+  ],
+  "sources": [
+    {"label": "National Park Service — Historic Northwest District, National Register listing", "url": "https://npgallery.nps.gov/AssetDetail/NRIS/96000225"},
+    {"label": "Ohio Wesleyan University — OWU’s History", "url": "https://owu.edu/about/history-traditions/"},
+    {"label": "Wikipedia — Little Brown Jug (horse race)", "url": "https://en.wikipedia.org/wiki/Little_Brown_Jug_(horse_race)"},
+    {"label": "D.R. Horton — Springer Woods", "url": "https://www.drhorton.com/ohio/columbus/delaware/springer-woods"}
+  ]
+}

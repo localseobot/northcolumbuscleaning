@@ -1,0 +1,28 @@
+{
+  "slug": "pickerington",
+  "intro": "Pickerington is a southeast suburb, mostly in Fairfield County, that became a city in 1991 and was named the Violet Capital of Ohio by the state legislature in 1996. It's a family-centered place made up largely of 1970s-and-newer subdivisions, so cleaning here is mostly about keeping up with kids, pets, finished basements, and full calendars.",
+  "neighborhoods_intro": "Olde Pickerington Village is the small historic downtown, with older houses within walking distance of its shops, and Hill Road (State Route 256) is the main commercial spine leading into it. Subdivisions fan out from there. Huntington Hills includes split-levels from the 1970s, Cherry Hill is an established neighborhood of larger two-stories, the Villages at Sycamore Creek has its own pool and sits near Sycamore Creek Elementary, and the Turnberry area is built around Turnberry Golf Course.",
+  "neighborhoods": ["Olde Pickerington Village", "Huntington Hills", "Cherry Hill", "Villages at Sycamore Creek", "Turnberry"],
+  "homes": [
+    "Outside the old village, Pickerington is mostly a suburb of the last fifty years. A ring of 1970s split-levels and ranches gave way in the 1990s and 2000s to large two-story colonials with two-story foyers, family rooms open to the kitchen, and full basements. Builders are still adding homes on the edges of town and in surrounding Violet Township, so brand-new construction sits only a few miles from houses that are on their second or third owner.",
+    "Those layouts concentrate wear in a few places. Open kitchen and family areas take most of the daily traffic, two-story foyers and great rooms have high windows, ledges, and ceiling fans out of easy reach, and the garage entry doubles as the main door for most families. Upstairs, three or four bedrooms usually share a hall bath, which needs more frequent attention than the rest of the floor."
+  ],
+  "issues": [
+    {"title": "Finished basements that get forgotten", "text": "Many Pickerington homes from the 1990s on have basements finished into playrooms, media rooms, or guest suites with a full bath. These lower levels get heavy use but slip off cleaning schedules. Carpet holds crumbs and pet hair, the basement bath sees less airflow, and the stairs take constant traffic. Including the lower level in each recurring visit keeps it from becoming the room nobody wants to face."},
+    {"title": "Cleats, paws, and fingerprints", "text": "Pickerington's family neighborhoods mean muddy cleats by the garage door, pet hair on every couch, and small handprints on every glass slider. The garage entry, kitchen floor, and back door to the yard take the most wear. A recurring crew that knows where the mess concentrates in your house can spend its time there instead of spreading it evenly across rooms nobody used."},
+    {"title": "Builder dust in new construction", "text": "New communities are still going up around Pickerington. New homes arrive with fine drywall dust in floor registers, on window sills, and inside cabinets and drawers, plus stickers and adhesive on glass and fixtures. A move-in clean before furniture arrives clears that out, and it keeps the dust from cycling through the HVAC system for the first few months."}
+  ],
+  "services_note": "Biweekly recurring house cleaning fits most Pickerington households, where kids and pets keep kitchens, baths, and floors busy. A deep cleaning works well to start a recurring plan or to reset before holidays. Move-in/move-out cleaning covers buyers in new construction and sellers in established subdivisions, and commercial and office cleaning serves businesses along Hill Road.",
+  "pricing_note": "Pickerington quotes depend mainly on square footage, the number of bathrooms, and whether a finished basement is included. Two-story foyers and great rooms with high ledges, multiple pets, and a home's current condition also affect the time a visit takes. The quote is free and nothing is booked until you say so.",
+  "nearby_note": "From Pickerington we also serve Reynoldsburg to the north, Canal Winchester to the southwest, and Bexley, a short drive toward downtown.",
+  "nearby": ["reynoldsburg", "canal-winchester", "bexley"],
+  "faqs": [
+    {"q": "Do you clean finished basements in Pickerington homes?", "a": "Yes. Tell us on the quote call if your lower level has a bath, a playroom, or a guest suite, and we'll include it in each visit or rotate it in on a set schedule."},
+    {"q": "Do you serve homes in Violet Township with Pickerington addresses?", "a": "Yes. We serve the city of Pickerington and the surrounding Pickerington-area neighborhoods on both the Fairfield and Franklin County sides."},
+    {"q": "Can you do a move-in clean on a new-construction home in Pickerington?", "a": "Yes. A move-in clean removes builder dust from registers, sills, and cabinet interiors and takes stickers and residue off glass and fixtures before you unpack."},
+    {"q": "Do you have an office in Pickerington?", "a": "No. Our business address is in Sunbury, and we don't run a storefront; crews drive to each home with their own supplies."}
+  ],
+  "sources": [
+    {"label": "Wikipedia — Pickerington, Ohio", "url": "https://en.wikipedia.org/wiki/Pickerington,_Ohio"}
+  ]
+}
