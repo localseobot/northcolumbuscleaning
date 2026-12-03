@@ -1,0 +1,56 @@
+{
+  "slug": "sunbury",
+  "intro": "Sunbury was platted in 1816 around a New England–style square, and its 1868 Town Hall still stands on the green at the center of town. Once a stagecoach stop, it has become one of the faster-growing places in Delaware County as new subdivisions fill in around the historic core. North Columbus Cleaning’s business address is here, at 832 Callaway Ln, though it is not a storefront.",
+  "neighborhoods_intro": "The blocks around the town square hold Sunbury’s older homes, many built when it was a small farm-country village. Most newer subdivisions have gone up since about 2005: Sunbury Meadows, with its community pool and walking paths, and Magnolia Park, south of Cheshire Road near Big Walnut Intermediate School. Sunbury Mills offers condos close to the center of town, and Del Webb Explore at Northstar adds an active-adult community with Sunbury addresses.",
+  "neighborhoods": [
+    "Historic Town Square",
+    "Sunbury Meadows",
+    "Magnolia Park",
+    "Sunbury Mills",
+    "Del Webb Explore at Northstar"
+  ],
+  "homes": [
+    "Sunbury housing splits fairly cleanly by age. Near the square, you find 19th- and early 20th-century homes with porches, tall windows, and plenty of original trim. The subdivisions built over the past two decades are mostly two-stories and ranches with open floor plans, attached garages, and basements. Out past the edges of town, homes sit on larger rural lots with long driveways, outbuildings, and fields or woods on several sides.",
+    "Those three settings need different things. Older homes near the square call for careful hand-detailing of woodwork, window sills, and older bathroom tile. Newer subdivision homes are mostly about large hard-floor areas, kitchen islands, and several bathrooms. Rural homes take the most foot traffic per square foot, since mud, gravel dust, and pet hair come in through the mudroom and garage, and floors near those doors need attention every visit."
+  ],
+  "issues": [
+    {
+      "title": "New construction around town",
+      "text": "With new sections opening in and around Sunbury, plenty of households move into a home that the builder finished only days earlier. Drywall and sawdust settle into cabinet interiors, window tracks, light fixtures, and floor vents, and they keep reappearing for weeks. A move-in clean before furniture arrives clears most of it, and a follow-up visit a few weeks later catches what the HVAC stirs back up."
+    },
+    {
+      "title": "Mud, gravel, and country driveways",
+      "text": "Homes on the rural edges of Sunbury and the Big Walnut area often have gravel or long driveways, gardens, animals, and open fields. Fine dust and wet mud ride in on boots and paws, especially in spring thaw and fall harvest season. Mudrooms, laundry rooms, and the first stretch of hallway inside the garage door get extra scrubbing, and floor mats are shaken or vacuumed on each visit."
+    },
+    {
+      "title": "Original details near the square",
+      "text": "Older homes around the green have the kind of features that take time: tall painted baseboards, wood window frames with deep sills, old hardwood, and bathrooms with vintage tile. Strong degreasers and scrub pads can damage these surfaces. Crews use gentler, surface-appropriate products here and dust carefully around older light fixtures and built-in shelving. Mention any surface you would rather they skip, and it goes into the notes for every visit."
+    }
+  ],
+  "services_note": "Recurring house cleaning on a weekly or biweekly schedule suits Sunbury’s growing families and the newer subdivisions, and monthly service works well for smaller households. Move-in cleaning is especially useful with so many new builds closing. A deep cleaning resets older homes near the square or a house that’s gone a while without help, and Airbnb and short-term rental cleaning is available for owners hosting visitors near Alum Creek and Hoover Reservoir.",
+  "pricing_note": "Sunbury quotes depend on square footage, bathroom count, and whether a basement is finished. Rural homes with heavy mudroom traffic, pets, or animals usually need more floor time. Brand-new construction often needs a longer first visit to clear builder dust, and older homes with detailed woodwork can take longer than their size suggests.",
+  "also_serving_note": "We also serve Galena, the village a few miles west of Sunbury at the north end of Hoover Reservoir. Founded in 1809 by Gilbert Carpenter between Big and Little Walnut creeks for milling, Galena lost about a third of its village in the 1950s when land was flooded to create the reservoir as a drinking-water supply for Columbus. Today it pairs that small historic core with newer neighborhoods, and we clean homes throughout it.",
+  "nearby_note": "Lewis Center is the closest of our other service towns to the west, with Westerville to the south along State Route 3. We also serve the city of Delaware and New Albany.",
+  "nearby": ["lewis-center", "westerville", "delaware", "new-albany"],
+  "faqs": [
+    {
+      "q": "Do you clean homes in Del Webb Explore at Northstar?",
+      "a": "Yes. Recurring and one-time cleaning are both available there, quoted by square footage and bathroom count like any other home."
+    },
+    {
+      "q": "Can you handle rural Sunbury homes with long gravel driveways and animals?",
+      "a": "Yes. Tell us about pets, livestock, or heavy mudroom use on the call so the visit includes extra time for entries and floors."
+    },
+    {
+      "q": "Do you serve Galena and the homes around Hoover Reservoir?",
+      "a": "Yes. Galena and the surrounding Big Walnut area are part of our regular service area."
+    }
+  ],
+  "sources": [
+    {"label": "Remarkable Ohio — Sunbury Town Hall 1868 / Sunbury, Ohio: An Ohio Stagecoach Town from 1820–1873", "url": "https://remarkableohio.org/marker/9-21-sunbury-town-hall-1868-sunbury-ohio-an-ohio-stagecoach-town-from-1820-1873/"},
+    {"label": "Historical Marker Database — Sunbury Town Hall", "url": "https://www.hmdb.org/m.asp?m=18304"},
+    {"label": "Historical Marker Database — Galena", "url": "https://www.hmdb.org/m.asp?m=133589"},
+    {"label": "Village of Galena — official site", "url": "https://galenaohio.gov/"},
+    {"label": "Village of Sunbury — Magnolia Park", "url": "https://sunburyvillage.com/251/Magnolia-Park"}
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "slug": "bexley",
+  "intro": "Bexley is a small, independent city surrounded by Columbus on the east side, with East Main Street shops, Capital University, and Jeffrey Mansion among some of the oldest large homes in the region. Cleaning here means working around plaster, original woodwork, leaded glass, and several floors of rooms built long before easy-care finishes existed.",
+  "neighborhoods_intro": "Bexley began in 1908, when Bullitt Park, north of Main Street, and Pleasant Ridge, south of it, joined to form a village. Today residents talk about North, Central, and South Bexley. North Bexley, above Broad Street, holds Bullitt Park, first platted in 1889 and home to the grandest houses. The Ardmore Addition, laid out by 1908 just east of Cassady Avenue, adds more early mansions, and Bexley Park was another early addition. South Bexley generally has smaller houses on tighter lots.",
+  "neighborhoods": ["Bullitt Park", "Ardmore", "Bexley Park", "North Bexley", "Central Bexley", "South Bexley"],
+  "homes": [
+    "Most Bexley houses were built between the 1890s and the 1940s, and the styles read like an architecture survey: brick and stone Tudor Revivals, Colonial Revivals, Prairie-influenced foursquares, and the occasional mansion on a deep lot north of Broad Street. Farther south, streets fill in with bungalows, Cape Cods, and modest two-stories. Very little open land remains, so newer construction is mostly additions, renovated kitchens, and the occasional replacement house.",
+    "Older construction calls for a gentler routine. Plaster walls show scuffs but shouldn't be scrubbed hard, original oak and maple floors may carry decades-old finishes, and leaded or wavy glass needs a soft cloth rather than a scraper. Vintage hex and subway tile collects grime in deep grout lines. Many homes have three finished floors plus a basement, a steep back staircase, and radiators that gather dust between every fin."
+  ],
+  "issues": [
+    {"title": "Radiators, trim, and built-ins", "text": "Many Bexley homes still heat with radiators, and older interiors have deep baseboards, picture rails, window seats, and glass-front built-ins. All of it catches dust that a quick pass misses. Radiator fins need a narrow brush and a vacuum, and old woodwork does best with a barely damp cloth and a dry follow-up rather than spray cleaners that can haze shellac or varnish."},
+    {"title": "Columbus water on vintage fixtures", "text": "Bexley buys its water in bulk from Columbus, which softens it to about 120 ppm, roughly 7 grains per gallon. That's moderate hardness, enough to leave film on chrome and porcelain over time. Original porcelain tubs, pedestal sinks, and older chrome scratch easily, so mineral spots should be caught early with mild, non-abrasive products instead of scoured off later."},
+    {"title": "Big trees and old windows", "text": "Bexley's mature street trees drop pollen in spring and leaves all fall, and older double-hung and storm windows let fine debris settle on sills and in tracks. Front porches and entry vestibules collect the most. Seasonal sill and track cleaning, plus steady attention at the front and back doors, keeps that grit from being ground into hundred-year-old floors."}
+  ],
+  "services_note": "Deep cleaning is often the right first step in an older Bexley home, giving crews time for radiators, trim, and built-ins. After that, weekly or biweekly recurring house cleaning keeps several floors in shape. Move-in/move-out cleaning helps when an older house changes hands, and commercial and office cleaning fits the shops and offices along East Main Street.",
+  "pricing_note": "In Bexley, the number of floors and the amount of detail work drive quotes more than square footage alone. A finished third floor, a basement, many radiators, or lots of built-ins and leaded glass all add time, as do delicate original finishes that need hand work. Pets and the home's current condition matter too.",
+  "nearby_note": "From Bexley our crews also serve German Village and Clintonville in Columbus, plus Gahanna and Reynoldsburg to the northeast and east.",
+  "nearby": ["german-village", "gahanna", "reynoldsburg", "clintonville"],
+  "faqs": [
+    {"q": "Can you clean around radiators and original woodwork in a Bexley home?", "a": "Yes. Crews brush and vacuum radiator fins and use wood-safe, barely damp cloths on trim, built-ins, and paneling. Point out any finishes you want handled with extra care."},
+    {"q": "Will you clean all the floors of a three-story Bexley house?", "a": "Yes. We confirm the number of floors, bathrooms, and any finished attic or basement on the quote call so the visit is scheduled with enough time."},
+    {"q": "Is Bexley's water hard?", "a": "Moderately. Bexley buys water from Columbus, which softens it to about 120 ppm, roughly 7 grains per gallon, so fixtures and glass pick up film without regular wiping."},
+    {"q": "Do you have an office in Bexley?", "a": "No. Our business address is in Sunbury and we don't operate a storefront; crews travel to Bexley homes with their own supplies."}
+  ],
+  "sources": [
+    {"label": "Bexley Historical Society — Bexley: A History, How Bexley Grew", "url": "https://bexleyhistoricalsociety.org/research/about-bexley/bexley-a-history/bexley-a-history-how-bexley-grew/"},
+    {"label": "City of Columbus — Water and Sewer Contract Communities", "url": "https://www.columbus.gov/utilities/water-protection/Water---Sewer-Contract-Communities/"},
+    {"label": "City of Columbus — Water Publications", "url": "https://www.columbus.gov/Services/Columbus-Water-Power/Information-for-Customers/Columbus-Water-Power-Forms-Documents/Water-Publications"},
+    {"label": "Wikipedia — Bexley, Ohio", "url": "https://en.wikipedia.org/wiki/Bexley,_Ohio"}
+  ]
+}

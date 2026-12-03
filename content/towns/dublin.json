@@ -1,0 +1,87 @@
+{
+  "slug": "dublin",
+  "intro": "Dublin stretches across parts of Franklin, Delaware, and Union counties, from both banks of the Scioto River out past Muirfield Village Golf Club and the office parks along US-33. Most homes here are big, newer, and full of hard surfaces, so cleaning in Dublin is less about tight spaces and more about covering a lot of square footage, bathrooms, and stone well.",
+  "neighborhoods_intro": "The oldest part of town is Historic Dublin, the original village on the west bank of the Scioto, now linked by the S-shaped Dublin Link footbridge to Bridge Park's apartments and condos on the east bank. Muirfield Village, built around Jack Nicklaus's golf course from the 1970s on, holds many of the city's largest houses. Farther out, Ballantrae, Wyandotte Woods, Llewellyn Farms, Waterford Village, and Coventry Woods are planned subdivisions, several named for the farms they replaced.",
+  "neighborhoods": [
+    "Historic Dublin",
+    "Bridge Park",
+    "Muirfield Village",
+    "Ballantrae",
+    "Wyandotte Woods",
+    "Llewellyn Farms",
+    "Waterford Village",
+    "Coventry Woods"
+  ],
+  "homes": [
+    "Dublin's housing is mostly late 20th century and newer. Muirfield Village and the subdivisions that followed it in the 1980s and 1990s brought two-story brick and stone houses with three-car garages and finished lower levels, while Ballantrae and other neighborhoods west of the river filled in from the late 1990s on. Historic Dublin keeps a handful of 19th-century stone and frame buildings along High Street, and Bridge Park added mid-rise condos and apartments in the last decade.",
+    "For cleaning, that mix means volume. A typical house has a two-story great room or foyer, a kitchen with granite or quartz and a large stainless refrigerator, and three to five bathrooms counting the basement. Hardwood on the main floor, carpet upstairs, and tile or luxury vinyl downstairs each take a different method. Condos in Bridge Park are smaller but full of glass, matte black fixtures, and polished concrete or engineered floors that streak if cleaned with the wrong product."
+  ],
+  "issues": [
+    {
+      "title": "Columbus water on glass showers",
+      "text": "Dublin buys its drinking water from the City of Columbus under a long-term contract, and Columbus softens it to roughly 120 ppm, about 7 grains per gallon. That is softer than raw well water but still enough to leave white spots on frameless glass showers, chrome and brushed-nickel faucets, and dark sinks. In homes with several full baths, the mineral film builds faster than most owners notice, so regular wipe-downs matter."
+    },
+    {
+      "title": "Finished basements that work like a second house",
+      "text": "Many Dublin lower levels have a wet bar or kitchenette, a full bath, a media room, and sometimes a guest suite. They collect dust and spills like any living space but often get skipped on a busy week. Counting them in the scope from the start keeps visits realistic and avoids a basement that slowly falls behind the rest of the house."
+    },
+    {
+      "title": "Tall great rooms and window walls",
+      "text": "Two-story family rooms and foyers are common in Dublin's 1990s and 2000s homes. Ceiling fans, ledges above kitchen cabinets, and the tops of tall window casings gather dust that a standard visit can't reach without extension tools. Crews clean what they can reach safely, so it helps to point out these rooms when you ask for a quote. Mention two-story rooms on the call so the crew brings the right tools."
+    },
+    {
+      "title": "Construction dust near Bridge Park and the west side",
+      "text": "Dublin keeps building, from new mid-rises around Bridge Park to fresh subdivisions toward Jerome Township. Fine drywall and concrete dust settles on cabinet tops, window tracks, and vents in brand-new units and spreads into occupied homes nearby during nearby construction. A first clean that goes inside cabinets, drawers, and vents clears it before it gets ground into floors and recirculated by the HVAC system."
+    }
+  ],
+  "services_note": "Recurring house cleaning on a weekly or biweekly schedule suits most Dublin households, since large homes fall behind quickly between visits. A deep cleaning is the usual starting point, and it's worth repeating before hosting or after a renovation. Move-in and move-out cleaning fits the steady flow of corporate relocations, and commercial and office cleaning covers suites in the Metro Place, Frantz Road, and Bridge Park office areas.",
+  "pricing_note": "Quotes in Dublin are driven mostly by size: total square footage, the number of full baths, and whether the finished basement is included. Stone counters and floors add a little time because they need stone-safe products, and a home that hasn't had a professional clean in a while usually needs a longer first visit before recurring visits settle into a shorter routine.",
+  "also_serving_note": "We also serve Plain City, the village just northwest of Dublin that straddles Madison and Union counties. Its Uptown district is anchored by the clock tower at 101 South Chillicothe Street, where a Seth Thomas clock has kept time since 1902 and the building is listed on the National Register of Historic Places. Older homes near Uptown, farmhouses on larger lots, and newer subdivisions on the Dublin side are all in our service area.",
+  "nearby_note": "Crews working in Dublin also cover Powell to the northeast, Hilliard to the south, Upper Arlington across the river to the southeast, and Worthington a few miles east along Route 161.",
+  "nearby": [
+    "powell",
+    "hilliard",
+    "upper-arlington",
+    "worthington"
+  ],
+  "faqs": [
+    {
+      "q": "Do you clean in all three counties that Dublin covers?",
+      "a": "Yes. Dublin homes in Franklin, Delaware, and Union counties are all in our service area, and so is neighboring Plain City."
+    },
+    {
+      "q": "Can you handle a large Muirfield Village home in one visit?",
+      "a": "Usually, yes. Large homes take longer or get a bigger crew, so the quote call covers square footage, bathrooms, and the basement so the visit is scheduled with enough time."
+    },
+    {
+      "q": "Do you clean condos and apartments in Bridge Park?",
+      "a": "Yes. Condos and apartments get the same standard, deep, or move-out cleaning as a house, quoted for the size of the unit. Let us know about building parking or access rules ahead of time."
+    },
+    {
+      "q": "Is North Columbus Cleaning based in Dublin?",
+      "a": "No. We don't have a storefront in Dublin; our business address is in Sunbury, and crews drive to homes and offices throughout Dublin."
+    }
+  ],
+  "sources": [
+    {
+      "label": "City of Dublin — Water & Sanitary Sewer",
+      "url": "https://dublinohiousa.gov/applications-permits/water-sanitary-sewer/"
+    },
+    {
+      "label": "City of Columbus — Water Publications",
+      "url": "https://www.columbus.gov/Services/Columbus-Water-Power/Information-for-Customers/Columbus-Water-Power-Forms-Documents/Water-Publications"
+    },
+    {
+      "label": "City of Dublin — The Dublin Link",
+      "url": "https://dublinohiousa.gov/downtown-dublin/the-dublin-link/"
+    },
+    {
+      "label": "CityScene Dublin Life — What's in a Name?",
+      "url": "https://www.cityscenecolumbus.com/communities/dublinlife/what-s-in-a-name/"
+    },
+    {
+      "label": "Village of Plain City — Clocktower Building",
+      "url": "https://plain-city.com/residents/about_plain_city/clocktower.php"
+    }
+  ]
+}

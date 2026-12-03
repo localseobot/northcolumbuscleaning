@@ -1,0 +1,32 @@
+{
+  "slug": "worthington",
+  "intro": "Worthington was founded in 1803 by the Scioto Company, settlers from Connecticut and Massachusetts led by James Kilbourne, who laid the town out around a New England-style village green. That green and the historic homes around it are still the heart of the city, and the housing here runs from 1800s brick to midcentury modern, so no two cleaning jobs look quite alike.",
+  "neighborhoods_intro": "Old Worthington surrounds the Village Green along High Street, with the city's oldest houses and its shops. Colonial Hills is a quiet midcentury neighborhood of modest homes on curving streets near two neighborhood parks. Rush Creek Village, begun in 1954 and designed largely by architect Theodore van Fossen, is a National Register historic district of homes inspired by Frank Lloyd Wright's Usonian houses. Worthington Estates is mostly 1960s two-stories, and Olentangy Hills sits off West Wilson Bridge Road.",
+  "neighborhoods": ["Old Worthington", "Colonial Hills", "Rush Creek Village", "Worthington Estates", "Olentangy Hills"],
+  "homes": [
+    "Few suburbs have Worthington's spread of ages. Brick and frame houses from the 1800s stand near the green, early 20th-century homes fill the streets around them, and the postwar decades added ranches, Cape Cods, split-levels, and two-stories in Colonial Hills and Worthington Estates. Rush Creek's homes, with low roofs, built-in cabinetry, and walls of glass facing wooded lots, are a category of their own. Newer infill houses and condos appear in small pockets.",
+    "Each era brings its own cleaning quirks. Historic houses near the green have wide-plank floors, deep window sills, and plaster that needs a soft touch. Midcentury homes often keep original hardwood, a finished basement rec room, and bathrooms with colored tile. Rush Creek's homes rely on natural wood paneling, built-in furniture, masonry, and large expanses of glass, so they need wood-safe products and careful window work."
+  ],
+  "issues": [
+    {"title": "Historic finishes around the Village Green", "text": "Some houses in Old Worthington date to the 1800s, and many keep original wood floors, wavy glass, and hand-planed trim. Harsh cleaners can strip old finishes and cloud antique glass. Crews use mild, wood-safe products, damp rather than wet mops, and soft cloths, and they ask which hardware or woodwork the owner prefers left alone."},
+    {"title": "Glass and wood in Rush Creek homes", "text": "Rush Creek Village homes were designed to bring the outdoors in, with long runs of windows and wood-paneled walls and ceilings. That glass shows every smudge and film of pollen, and the paneling collects dust along every seam. Cleaning these homes well means reaching high windows safely, using products that won't dry out or streak natural wood, and taking time with built-in shelving."},
+    {"title": "Columbus water under contract", "text": "Worthington gets its water from Columbus under a contract between the two cities. Columbus softens it to about 120 ppm, roughly 7 grains per gallon, which is moderate hardness. In Worthington bathrooms that means film on shower glass and spots around faucets, more noticeable on the colored and vintage tile common in midcentury homes. Regular wiping and drying keeps it under control."},
+    {"title": "Leaves, pollen, and ravine lots", "text": "Worthington's older neighborhoods have tall street trees, and wooded lots run down toward the Olentangy River on the west side of town. Spring pollen and fall leaves come indoors on shoes and through open windows. Entry floors, window sills, and screens deserve extra attention from April through November, and homes with screened porches or sunrooms collect a fine layer of grit on every flat surface. Wiping sills and tracks on a regular rotation keeps it from building up."}
+  ],
+  "services_note": "Recurring house cleaning works well across Worthington's established neighborhoods, where the same crew learns which finishes need special handling. Deep cleaning suits older homes near the green and midcentury houses due for a thorough reset. Move-in/move-out cleaning helps when homes change hands, and commercial and office cleaning covers businesses along High Street and the Wilson Bridge Road area.",
+  "pricing_note": "Worthington quotes depend on age and detail as much as size. Historic homes with original floors and trim, midcentury homes with finished basements, and Rush Creek houses with lots of glass and wood paneling each take longer than a newer home of similar square footage. Condition and pets matter too.",
+  "nearby_note": "Next to Worthington we also serve Clintonville to the south, Powell to the northwest, Westerville to the northeast, and Dublin and Upper Arlington across the Olentangy.",
+  "nearby": ["clintonville", "powell", "westerville", "dublin", "upper-arlington"],
+  "faqs": [
+    {"q": "Do you clean historic homes near the Worthington Village Green?", "a": "Yes. Crews use mild, wood-safe products on original floors and trim and soft cloths on old glass, and we note any finishes you want left alone."},
+    {"q": "Can you clean a Rush Creek Village home without harming the wood paneling?", "a": "Yes. Paneling and built-ins get dry dusting and wood-safe products only, and the large windows are cleaned with streak-free methods rather than anything abrasive."},
+    {"q": "Is Worthington's water hard?", "a": "Moderately. Worthington's water comes from Columbus, softened to about 120 ppm, roughly 7 grains per gallon, so glass and fixtures pick up film without regular wiping."},
+    {"q": "Do you have an office in Worthington?", "a": "No. Our business address is in Sunbury and we don't run a storefront; crews come to Worthington homes and businesses with their own supplies."}
+  ],
+  "sources": [
+    {"label": "Wikipedia — Worthington, Ohio", "url": "https://en.wikipedia.org/wiki/Worthington,_Ohio"},
+    {"label": "Worthington Historical Society — Rush Creek Village", "url": "https://worthingtonhistory.org/rush-creek-village/"},
+    {"label": "City of Columbus — Water/Sewer Contract Communities list (2021)", "url": "https://new.columbus.gov/files/sharedassets/city/v/1/utilities/sewage-drainage/contractcommlist2021.pdf"},
+    {"label": "City of Columbus — Water Publications", "url": "https://www.columbus.gov/Services/Columbus-Water-Power/Information-for-Customers/Columbus-Water-Power-Forms-Documents/Water-Publications"}
+  ]
+}

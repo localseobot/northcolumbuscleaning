@@ -77,15 +77,49 @@ window.__nccTrack = function (event, extra) {
     landing_page: (window.__nccAttribution || {}).landing || ''
   };
   for (var k in (extra || {})) payload[k] = extra[k];
-  window.dataLayer = window.dataLayer || [];
-  window.dataLayer.push(payload);
-  if (typeof window.gtag === 'function') window.gtag('event', event, payload);
+  if (typeof window.gtag === 'function') {
+    // GA4 (gtag.js) on the page: send the event once, as a GA4 event.
+    var params = {};
+    for (var p in payload) if (p !== 'event') params[p] = payload[p];
+    window.gtag('event', event, params);
+  } else {
+    // No GA4 tag: leave the event for Tag Manager or a later tag to pick up.
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push(payload);
+  }
 };
 
+// phone_click: any tel: link. quote_click: any "Get a free quote" button or
+// link (the #quote jump links and links to the /quote page).
 document.addEventListener('click', function (e) {
-  var a = e.target && e.target.closest ? e.target.closest('a[href^="tel:"]') : null;
-  if (a) window.__nccTrack('phone_click', { link_location: a.className || 'link' });
+  if (!e.target || !e.target.closest) return;
+  var tel = e.target.closest('a[href^="tel:"]');
+  if (tel) {
+    window.__nccTrack('phone_click', { link_location: tel.className || 'link', link_text: (tel.textContent || '').trim().slice(0, 60) });
+    return;
+  }
+  var q = e.target.closest('a[href="#quote"], a[href="/quote"], a[href="/#quote"]');
+  if (q) window.__nccTrack('quote_click', { link_location: q.className || 'link', link_text: (q.textContent || '').trim().slice(0, 60) });
 });
+
+// Google reviews widget: its profile photos arrive without alt text. Name
+// them after the reviewer when the widget shows a name, otherwise generically.
+(function () {
+  var box = document.getElementById('lsb-reviews');
+  if (!box || !window.MutationObserver) return;
+  function fix() {
+    box.querySelectorAll('img:not([alt]), img[alt=""]').forEach(function (im) {
+      var card = im.closest('article, li, figure, blockquote, [class*="review"]') || im.parentElement;
+      var nameEl = card && card.querySelector('[class*="name"], strong, h3, h4, cite');
+      var name = nameEl ? (nameEl.textContent || '').trim() : '';
+      var small = (im.width || im.naturalWidth || 0) <= 96;
+      if (small) im.alt = name ? name + ' profile photo' : 'Google reviewer profile photo';
+      else im.alt = name ? 'Photo from ' + name + '\u2019s Google review' : 'Photo from a Google review';
+    });
+  }
+  new MutationObserver(fix).observe(box, { childList: true, subtree: true });
+  fix();
+})();
 
 // Mobile nav toggle + backdrop overlay
 (function () {

@@ -1,0 +1,31 @@
+{
+  "slug": "new-albany",
+  "intro": "New Albany grew from a small village into a master-planned city starting in the 1990s, and it shows: red-brick Georgian homes, white horse fences along the roads, and a village center built around Market Square. Houses here are large and finished with care, so cleaning is less about heavy dirt and more about protecting expensive surfaces on a steady schedule.",
+  "neighborhoods_intro": "Much of New Albany's housing wraps around the New Albany Country Club golf courses. Fenway and Upper Fenway sit on large wooded lots, Ashton Grove is a small enclave overlooking the fairways, and Lambton Park borders the course as well. Hawksmoor, Keswick, and The Farms continue the Georgian look across the south side, while Tidewater lies north of Dublin-Granville Road. Close to Market Square, the Village Center adds townhomes and smaller lots within walking distance of shops and the school campus.",
+  "neighborhoods": ["Fenway", "Ashton Grove", "Lambton Park", "Hawksmoor", "Keswick", "The Farms", "Tidewater", "Village Center"],
+  "homes": [
+    "Most New Albany homes date from the 1990s onward and were built under strict design guidelines, which is why so many share the same vocabulary: brick, symmetrical facades, black shutters, and white trim. Inside they tend to be big, with formal living and dining rooms, two staircases, finished lower levels, and three- or four-car garages. Townhomes and newer sections near the Village Center are smaller but built to the same standard.",
+    "Those interiors put finishes first. Marble and granite counters, natural stone in showers, site-finished hardwood, custom millwork, and lots of glass each need specific care: pH-neutral cleaners on stone, a barely damp cloth on wood, nothing abrasive on polished nickel or brass. Size calls for a plan too. Crews work top to bottom in a set order so no room is skipped, and the kitchen and the most-used baths get the most time."
+  ],
+  "issues": [
+    {"title": "Marble, limestone, and polished stone", "text": "Vinegar and many bathroom cleaners etch marble and limestone, and those are exactly the stones in a lot of New Albany kitchens and primary baths. The rule is simple and strict: stone-safe, pH-neutral products only, a dry buff afterward, and a note on file listing which surfaces are stone so every visit treats them the same way. Dull rings around soap dishes and faucets are usually etching, not dirt."},
+    {"title": "Columbus water on frameless glass", "text": "New Albany owns its water mains but contracts with Columbus for water service, and Columbus softens its supply to about 120 ppm, roughly 7 grains per gallon. That's moderate, not soft. Frameless shower enclosures, tall windows, and chrome or nickel fixtures still collect spots and film. Squeegeeing and drying them on each recurring visit is far easier than removing built-up scale once a year."},
+    {"title": "Mudrooms on big lots", "text": "Large lots, golf-course frontage, wooded edges, and dogs mean a lot comes in through the mudroom and garage entry. Grass clippings in summer, leaf debris in fall, and salt and slush in winter end up on the stone or tile just inside. In New Albany that service entry, plus the back staircase most families actually use, deserves focused attention every visit."},
+    {"title": "Formal rooms that sit unused", "text": "Formal living rooms, dining rooms, and guest suites can go weeks without use, but dust still settles on chandeliers, crown molding, and china cabinets. Rotating these rooms through recurring visits, instead of cleaning every room every time, keeps the whole house ready for guests without spending crew time where nobody has been. Before holidays or a party, those rooms can move to the front of the list for that visit."}
+  ],
+  "services_note": "Weekly or biweekly recurring house cleaning is the best fit for most New Albany homes, because steady upkeep protects stone and wood better than occasional heavy cleaning. Deep cleaning makes sense before hosting or after a long gap in service. Move-in/move-out cleaning helps when buying or listing, and commercial and office cleaning covers businesses in and around the New Albany business park.",
+  "pricing_note": "Square footage drives most New Albany quotes, followed by the number of full baths, finished lower levels, and how much natural stone and glass needs hand care. Homes where formal rooms only need rotating attention can take less time per visit than their size suggests. Quotes are free, and nothing is booked until you agree.",
+  "nearby_note": "From New Albany we also cover Gahanna to the southwest, Westerville to the northwest, and Reynoldsburg to the south.",
+  "nearby": ["gahanna", "westerville", "reynoldsburg"],
+  "faqs": [
+    {"q": "Will crews use stone-safe products on the marble in my New Albany home?", "a": "Yes. Tell us which counters, floors, and showers are natural stone and we note it for your home, so crews use pH-neutral cleaners and skip anything acidic."},
+    {"q": "Can you clean a large New Albany home in one visit?", "a": "Usually, yes. Larger homes get a bigger crew or a longer visit, and the quote call sets which rooms get attention each time so the schedule fits the house."},
+    {"q": "Do you clean offices in the New Albany business park?", "a": "Yes. Commercial and office cleaning is available there, scheduled around your working hours."},
+    {"q": "Do you have a location in New Albany?", "a": "No. Our business address is in Sunbury and we don't run a storefront; crews travel to New Albany homes and businesses with their own supplies."}
+  ],
+  "sources": [
+    {"label": "City of New Albany — Public Services: Water and Sewers", "url": "https://newalbanyohio.org/water-sewers/"},
+    {"label": "City of Columbus — Water Publications", "url": "https://www.columbus.gov/Services/Columbus-Water-Power/Information-for-Customers/Columbus-Water-Power-Forms-Documents/Water-Publications"},
+    {"label": "Wikipedia — New Albany, Ohio", "url": "https://en.wikipedia.org/wiki/New_Albany,_Ohio"}
+  ]
+}
