@@ -57,6 +57,9 @@ TRUST = {
 # (Admin > Data streams). Leave empty to turn the tag off entirely.
 GA4_ID = "G-XXXXXXXXXX"
 
+# Alt text for the shared hero photo: describes the photo itself.
+HERO_ALT = "Clean kitchen with breakfast bar and stainless appliances"
+
 # ============ PRICE SOURCES ============
 # Published market estimates, checked December 2026. Only P1 is
 # Columbus-specific. Pages must attribute every figure and say it is not a
@@ -91,6 +94,7 @@ PRICE_SOURCES = {
 SERVICES = [
     {
         "slug": "house-cleaning",
+        "img_alt": "Tidy living room with sectional sofa and clean hardwood floors",
         "title_label": "House Cleaning",
         "old_slug": "residential-cleaning",
         "name": "House cleaning",
@@ -176,6 +180,7 @@ SERVICES = [
     },
     {
         "slug": "recurring-house-cleaning",
+        "img_alt": "Clean open-plan living room and kitchen",
         "title_label": "Recurring House Cleaning",
         "old_slug": "recurring-service",
         "name": "Recurring house cleaning",
@@ -258,6 +263,7 @@ SERVICES = [
     },
     {
         "slug": "deep-cleaning",
+        "img_alt": "Spotless oven interior after a deep clean",
         "title_label": "Deep Cleaning",
         "old_slug": None,
         "name": "Deep cleaning",
@@ -337,6 +343,7 @@ SERVICES = [
     },
     {
         "slug": "move-in-move-out-cleaning",
+        "img_alt": "Empty bedroom with clean hardwood floors after a move-out clean",
         "title_label": "Move-Out Cleaning",
         "old_slug": None,
         "name": "Move-in and move-out cleaning",
@@ -416,6 +423,7 @@ SERVICES = [
     },
     {
         "slug": "commercial-cleaning",
+        "img_alt": "Clean salon station with lighted vanity mirror",
         "title_label": "Commercial Cleaning",
         "old_slug": None,
         "name": "Commercial cleaning",
@@ -493,6 +501,7 @@ SERVICES = [
     },
     {
         "slug": "short-term-rental-cleaning",
+        "img_alt": "Guest-ready kitchen with white cabinets and gray tile backsplash",
         "title_label": "Airbnb Cleaning",
         "old_slug": None,
         "name": "Short-term rental cleaning",

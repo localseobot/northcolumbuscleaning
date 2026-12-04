@@ -24,7 +24,7 @@ from site_data import (
     BASE, BUSINESS, COMBOS, EMAIL, FORM_OPTIONS, LOCATION_BY_SLUG, LOCATIONS,
     OLD_LOCATION_SLUGS, OLD_SERVICE_SLUGS, PHONE_DISPLAY, PHONE_E164, PHONE_SCHEMA,
     PRICE_SOURCES, SERVICE_BY_SLUG, SERVICES, TRUST, place_name,
-    GA4_ID, MERGED_INTO, COMBO_TOWNS, BLOG_UNPUBLISHED, BLOCKED_LINK_DOMAINS,
+    GA4_ID, HERO_ALT, MERGED_INTO, COMBO_TOWNS, BLOG_UNPUBLISHED, BLOCKED_LINK_DOMAINS,
 )
 import hashlib
 
@@ -648,7 +648,7 @@ def service_page(s, posts_by_slug):
         f'        <li><a href="/locations/{n["slug"]}">{n["name"]}</a></li>' for n in KEPT)
 
     related_cards = "\n".join(f"""        <a class="service-card service-card-link" href="/services/{x['slug']}">
-          <div class="service-img">{img(x['hero_img'], x['label'])}</div>
+          <div class="service-img">{img(x['hero_img'], x['img_alt'])}</div>
           <div class="service-body">
             <h3>{x['label']}</h3>
             <p>{x['short']}</p>
@@ -687,7 +687,7 @@ def service_page(s, posts_by_slug):
 {TRUST_LIST}
       </div>
       <div class="hero-visual">
-        {img(s['hero_img'], s['label'] + ' in Columbus, OH', lazy=False, priority=True)}
+        {img(s['hero_img'], s['img_alt'], lazy=False, priority=True)}
       </div>
     </div>
   </section>
@@ -826,7 +826,7 @@ def location_page(n, posts_by_slug):
         local = href != f"/services/{s['slug']}"
         label = f"{s['label']} in {n['name']}" if local else s["label"]
         return f"""        <a class="service-card service-card-link" href="{href}">
-          <div class="service-img">{img(s['hero_img'], s['label'] + ' in ' + n['name'])}</div>
+          <div class="service-img">{img(s['hero_img'], s['img_alt'])}</div>
           <div class="service-body">
             <h3>{label}</h3>
             <p>{s['short']}</p>
@@ -911,7 +911,7 @@ def location_page(n, posts_by_slug):
 {TRUST_LIST}
       </div>
       <div class="hero-visual">
-        {img('/images/hero.jpg', 'A freshly cleaned kitchen', lazy=False, priority=True)}
+        {img('/images/hero.jpg', HERO_ALT, lazy=False, priority=True)}
       </div>
     </div>
   </section>
@@ -1055,7 +1055,7 @@ def combo_page(s, n, legacy, posts_by_slug):
 {TRUST_LIST}
       </div>
       <div class="hero-visual">
-        {img(s['hero_img'], label + ' in ' + n['name'], lazy=False, priority=True)}
+        {img(s['hero_img'], s['img_alt'], lazy=False, priority=True)}
       </div>
     </div>
   </section>
@@ -1098,7 +1098,7 @@ def services_hub(posts_by_slug):
             f"Compare services and get a free quote: {PHONE_DISPLAY}.")
     crumbs = [("/", "Home"), (None, "Services")]
     cards = "\n".join(f"""        <a class="service-card service-card-link" href="/services/{s['slug']}">
-          <div class="service-img">{img(s['hero_img'], s['label'])}</div>
+          <div class="service-img">{img(s['hero_img'], s['img_alt'])}</div>
           <div class="service-body">
             <h3>{s['label']}</h3>
             <p>{s['short']}</p>
