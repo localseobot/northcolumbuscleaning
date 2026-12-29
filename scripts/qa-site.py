@@ -90,6 +90,14 @@ for p, d in pages.items():
             err(f"{d['file']}: broken internal link {href}")
         else:
             links_to.setdefault(href, set()).add(p)
+    # Jump links must land on a real section (a "#" that goes nowhere is a dead link).
+    # A bare "#" on a link with its own id is a button wired up by script.
+    for tag, path, frag in set(re.findall(r'(<a\b[^>]*href="(/[^"#?]*)?#([^"]*)"[^>]*>)', t)):
+        if not frag and re.search(r'\bid="', tag):
+            continue
+        target = pages.get((path.rstrip("/") or "/") if path else p)
+        if target and (not frag or not re.search(rf'\bid="{re.escape(frag)}"', target["text"])):
+            err(f"{d['file']}: jump link {path}#{frag} goes nowhere")
 
     if not d["index"]:
         continue

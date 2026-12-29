@@ -198,7 +198,7 @@ a:hover { color: var(--forest); text-decoration: underline; }
 }
 /* Marketing-only: extra Contact link needs a tighter desktop nav.
    Do not apply on login/manage/onboard/apply — they still share this file. */
-@media (max-width: 1120px) and (min-width: 901px) {
+@media (max-width: 1199px) and (min-width: 901px) {
   .site-public .nav { gap: 14px; }
   .site-public .nav a { font-size: 13px; letter-spacing: 0.6px; }
   .site-public .nav .nav-cta { padding: 8px 14px; letter-spacing: 1px; }
@@ -210,6 +210,11 @@ a:hover { color: var(--forest); text-decoration: underline; }
   letter-spacing: 1px;
   text-transform: uppercase;
   padding: 6px 0;
+}
+@media (max-width: 1020px) and (min-width: 901px) {
+  .site-public .nav { gap: 10px; }
+  .site-public .nav a { font-size: 12px; letter-spacing: 0.3px; }
+  .site-public .nav .nav-cta { padding: 8px 10px; letter-spacing: 0.5px; }
 }
 .nav a:hover { color: var(--sage); text-decoration: none; }
 .nav .nav-cta {
