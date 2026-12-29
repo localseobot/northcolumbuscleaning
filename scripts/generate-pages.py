@@ -24,7 +24,7 @@ from site_data import (
     BASE, BUSINESS, COMBOS, EMAIL, FORM_OPTIONS, LOCATION_BY_SLUG, LOCATIONS,
     OLD_LOCATION_SLUGS, OLD_SERVICE_SLUGS, PHONE_DISPLAY, PHONE_E164, PHONE_SCHEMA,
     PRICE_SOURCES, SERVICE_BY_SLUG, SERVICES, TRUST, place_name,
-    GA4_ID, HERO_ALT, MERGED_INTO, COMBO_TOWNS, BLOG_UNPUBLISHED, BLOCKED_LINK_DOMAINS,
+    GA4_ID, HERO_ALT, IMAGE_ALTS, MERGED_INTO, COMBO_TOWNS, BLOG_UNPUBLISHED, BLOCKED_LINK_DOMAINS,
 )
 import hashlib
 
@@ -127,15 +127,42 @@ def webp_for(src):
     return webp
 
 
-def img(src, alt, lazy=True, cls="", priority=False):
+CARD_SIZES = "(max-width: 720px) 100vw, 400px"
+HERO_SIZES = "(max-width: 900px) 100vw, 560px"
+
+
+def webp_source(src, sizes=CARD_SIZES):
+    """<source> tag for a photo: the full WebP plus a 640px copy (created on
+    first use) so small slots do not download the full-size file."""
+    webp = webp_for(src)
+    if not webp:
+        return ""
+    small = webp[:-5] + "-640.webp"
+    out = ROOT / small.lstrip("/")
+    if not out.exists():
+        from PIL import Image
+        with Image.open(ROOT / src.lstrip("/")) as im:
+            im = im.convert("RGB")
+            im.resize((640, round(im.height * 640 / im.width)), Image.LANCZOS).save(out, "WEBP", quality=80, method=6)
+    return (f'<source srcset="{small} 640w, {webp} {img_size(src)[0]}w" '
+            f'sizes="{sizes}" type="image/webp" />')
+
+
+def img(src, alt, lazy=True, cls="", priority=False, sizes=CARD_SIZES):
     size = img_size(src)
     dims = f' width="{size[0]}" height="{size[1]}"' if size else ""
     load = ' loading="lazy" decoding="async"' if lazy else ""
     pri = ' fetchpriority="high"' if priority else ""
     c = f' class="{cls}"' if cls else ""
     tag = f'<img src="{src}" alt="{esc(alt)}"{dims}{load}{pri}{c} />'
-    webp = webp_for(src)
-    return f'<picture><source srcset="{webp}" type="image/webp" />{tag}</picture>' if webp else tag
+    source = webp_source(src, sizes)
+    return f'<picture>{source}{tag}</picture>' if source else tag
+
+
+def photo_figure(src, priority=False):
+    """A content photo with its own description from IMAGE_ALTS."""
+    return (f'<figure class="content-photo">'
+            f'{img(src, IMAGE_ALTS[src], lazy=not priority, priority=priority, sizes="(max-width: 800px) 100vw, 760px")}</figure>')
 
 
 def service_href(s, n=None):
@@ -322,7 +349,7 @@ def nav():
     return f"""<nav class="nav" id="nav" aria-label="Primary">
         <a href="/services">Services</a>
         <a href="/locations">Areas</a>
-        <a href="/quote">Contact</a>
+        <a href="/contact">Contact</a>
         <a href="/blog">Blog</a>
         <a href="/about">About</a>
         <a href="/#faq">FAQ</a>
@@ -367,6 +394,31 @@ def breadcrumb(crumbs):
   </nav>"""
 
 
+def reviews_html(alt=False):
+    """The live Google reviews block, same widget and settings as the homepage."""
+    return f"""  <section class="section{' section-alt' if alt else ''}" id="reviews">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Google reviews</span>
+        <h2>What customers in Columbus, Ohio are saying</h2>
+      </div>
+      <div id="lsb-reviews"></div>
+      <script src="https://app.localseobot.com/api/embed/widget.js"
+        data-location="02dc39e2-a20a-418e-9b46-5db01636cbd0"
+        data-limit="4"
+        data-min-rating="5"
+        data-theme="light"
+        data-layout="grid"
+        data-columns="4"
+        data-show-photos="true"
+        data-reviewer-name="hidden"
+        data-header="true"
+        data-target="#lsb-reviews"
+        async></script>
+    </div>
+  </section>"""
+
+
 def link_chips(links):
     items = "\n".join(f'        <a href="{h}">{label}</a>' for h, label in links)
     return f'      <div class="related-links">\n{items}\n      </div>'
@@ -406,26 +458,27 @@ def footer_element():
     </section>
     <div class="container footer-inner">
       <div class="footer-col">
-        <a href="/"><img src="/images/logo-horizontal.svg" alt="North Columbus Cleaning" width="180" height="52" loading="lazy" /></a>
+        <a href="/"><img src="/images/logo-horizontal-light.svg" alt="North Columbus Cleaning" width="180" height="52" loading="lazy" /></a>
         <p class="footer-tag">Residential and commercial cleaning serving Columbus, Ohio and nearby communities.</p>
       </div>
       <div class="footer-col">
-        <h2 class="footer-heading">Services</h2>
+        <h6 class="footer-heading">Services</h6>
         <ul>
 {services}
         </ul>
       </div>
       <div class="footer-col footer-areas">
-        <h2 class="footer-heading">Popular areas</h2>
+        <h6 class="footer-heading">Popular areas</h6>
         <ul>
 {areas}
           <li><a href="/locations">All service areas &rarr;</a></li>
         </ul>
       </div>
       <div class="footer-col">
-        <h2 class="footer-heading">Company</h2>
+        <h6 class="footer-heading">Company</h6>
         <ul>
           <li><a href="/about">About us</a></li>
+          <li><a href="/contact">Contact us</a></li>
           <li><a href="/blog">Cleaning guides</a></li>
           <li><a href="/quote">Get a free quote</a></li>
           <li><a href="/#faq">FAQ</a></li>
@@ -437,6 +490,7 @@ def footer_element():
     <div class="footer-bottom">
       <div class="container">
         <p>&copy; <span id="year"></span> {BUSINESS['legal_name']} &middot; {b['street']}, {b['city']}, {b['region']} {b['zip']} &middot; <a href="tel:{PHONE_E164}">{PHONE_DISPLAY}</a></p>
+        <p><a href="/privacy">Privacy policy</a> &middot; <a href="/sms-terms">SMS terms</a> &middot; <a href="/sitemap.xml">Sitemap</a></p>
       </div>
     </div>
   </footer>"""
@@ -528,14 +582,14 @@ def hero_cta():
         </div>"""
 
 
-def faq_html(faqs, heading, sub=""):
+def faq_html(faqs, heading, sub="", alt=True):
     items = "\n".join(
         f"""        <details>
-          <summary>{q}</summary>
+          <summary><h3>{q}</h3></summary>
           <p>{a}</p>
         </details>""" for q, a in faqs)
     sub_html = f'\n        <p class="section-sub">{sub}</p>' if sub else ""
-    return f"""  <section class="section section-alt" id="faq">
+    return f"""  <section class="section{' section-alt' if alt else ''}" id="faq">
     <div class="container">
       <div class="section-head">
         <span class="eyebrow">Questions</span>
@@ -687,7 +741,7 @@ def service_page(s, posts_by_slug):
 {TRUST_LIST}
       </div>
       <div class="hero-visual">
-        {img(s['hero_img'], s['img_alt'], lazy=False, priority=True)}
+        {img(s['hero_img'], s['img_alt'], lazy=False, priority=True, sizes=HERO_SIZES)}
       </div>
     </div>
   </section>
@@ -732,10 +786,9 @@ def service_page(s, posts_by_slug):
       </ul>
       <p>For a sense of the market, here is what independent cost guides publish.{cost_line}.</p>
 {pricing_table(s['pricing_rows'])}
+{hero_cta()}
     </div>
   </section>
-
-{cta_block(service=s['form'], source=f"{s['label']} page")}
 
   <section class="section" id="areas">
     <div class="container">
@@ -751,9 +804,7 @@ def service_page(s, posts_by_slug):
     </div>
   </section>
 
-{faq_html(s['faqs'], s['label'] + ' FAQs')}
-
-  <section class="section">
+  <section class="section section-alt">
     <div class="container">
       <div class="section-head">
         <span class="eyebrow">Related</span>
@@ -766,6 +817,12 @@ def service_page(s, posts_by_slug):
 {guide_links}
     </div>
   </section>
+
+{reviews_html()}
+
+{faq_html(s['faqs'], s['label'] + ' FAQs')}
+
+{cta_block(service=s['form'], source=f"{s['label']} page")}
 
 {footer()}"""
 
@@ -810,11 +867,15 @@ def sources_html(sources):
       </div>"""
 
 
+def spell_state(place):
+    return re.sub(r", OH$", ", Ohio", place)
+
+
 def location_page(n, posts_by_slug):
     path = f"/locations/{n['slug']}"
     tc = town_content(n)
     pname = place_name(n)
-    h1 = f"House Cleaning Services in {pname}"
+    h1 = f"House Cleaning Services in {spell_state(pname)}"
     title = title_with_brand(f"House Cleaning in {pname}")
     desc = fit(f"House cleaning services in {pname}. {tc['intro']}", 158)
     crumbs = [("/", "Home"), ("/locations", "Service areas"), (None, n["name"])]
@@ -911,7 +972,7 @@ def location_page(n, posts_by_slug):
 {TRUST_LIST}
       </div>
       <div class="hero-visual">
-        {img('/images/hero.jpg', HERO_ALT, lazy=False, priority=True)}
+        {img('/images/hero.jpg', HERO_ALT, lazy=False, priority=True, sizes=HERO_SIZES)}
       </div>
     </div>
   </section>
@@ -950,11 +1011,7 @@ def location_page(n, posts_by_slug):
     </div>
   </section>
 
-{cta_block(where=n['name'], source=f"{n['name']} location page")}
-
-{faq_html(faqs, f"House cleaning in {n['name']}: common questions")}
-
-  <section class="section">
+  <section class="section section-alt">
     <div class="container">
       <div class="section-head">
         <span class="eyebrow">Nearby</span>
@@ -967,6 +1024,10 @@ def location_page(n, posts_by_slug):
 {sources_html(tc.get('sources'))}
     </div>
   </section>
+
+{faq_html(faqs, f"House cleaning in {n['name']}: common questions", alt=False)}
+
+{cta_block(where=n['name'], source=f"{n['name']} location page")}
 
 {footer()}"""
 
@@ -984,7 +1045,7 @@ def combo_page(s, n, legacy, posts_by_slug):
     c = combo_content(s, n, legacy)
     pname = place_name(n)
     label = s["label"]
-    h1 = f"{label} in {pname}"
+    h1 = f"{label} in {spell_state(pname)}"
     title = title_with_brand(f"{s['title_label']} in {pname}")
     desc = fit(f"{label} in {pname}. {c['local']}", 156)
     crumbs = [("/", "Home"), ("/services", "Services"), (f"/services/{s['slug']}", label), (None, n["name"])]
@@ -1055,7 +1116,7 @@ def combo_page(s, n, legacy, posts_by_slug):
 {TRUST_LIST}
       </div>
       <div class="hero-visual">
-        {img(s['hero_img'], s['img_alt'], lazy=False, priority=True)}
+        {img(s['hero_img'], s['img_alt'], lazy=False, priority=True, sizes=HERO_SIZES)}
       </div>
     </div>
   </section>
@@ -1070,11 +1131,7 @@ def combo_page(s, n, legacy, posts_by_slug):
     </div>
   </section>
 {planning}
-{cta_block(where=n['name'], service=s['form'], source=f"{label} in {n['name']} page")}
-
-{faq_html(faqs, f"{label} in {n['name']}: questions")}
-
-  <section class="section">
+  <section class="section section-alt">
     <div class="container">
       <div class="section-head">
         <span class="eyebrow">Keep exploring</span>
@@ -1087,6 +1144,10 @@ def combo_page(s, n, legacy, posts_by_slug):
 {link_chips([(f"/blog/{p['slug']}", p['title']) for p in guides])}
     </div>
   </section>
+
+{faq_html(faqs, f"{label} in {n['name']}: questions", alt=False)}
+
+{cta_block(where=n['name'], service=s['form'], source=f"{label} in {n['name']} page")}
 
 {footer()}"""
 
@@ -1125,7 +1186,7 @@ def services_hub(posts_by_slug):
     <div class="container">
       <div class="section-head">
         <span class="eyebrow">Our house cleaning services</span>
-        <h1>Cleaning Services in Columbus, OH</h1>
+        <h1>Cleaning Services in Columbus, Ohio</h1>
         <p class="section-sub">Six services, one standard: background-checked, bonded crews, {TRUST['insurance']}, and a 24-hour satisfaction guarantee. <a href="/quote">Get a free quote</a> or <a href="/locations">see where we clean</a>.</p>
       </div>
     </div>
@@ -1133,6 +1194,10 @@ def services_hub(posts_by_slug):
 
   <section class="section section-alt">
     <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">What we clean</span>
+        <h2>House and commercial cleaning services</h2>
+      </div>
       <div class="grid services-grid">
 {cards}
       </div>
@@ -1203,7 +1268,7 @@ def locations_hub():
     <div class="container">
       <div class="section-head">
         <span class="eyebrow">Where we clean</span>
-        <h1>Cleaning Service Areas Around Columbus, OH</h1>
+        <h1>Cleaning Service Areas Around Columbus, Ohio</h1>
         <p class="section-sub">House and commercial cleaning across Columbus and {len(LOCATIONS)} nearby communities in Franklin, Delaware, Fairfield, Licking, Madison, Union, and Pickaway counties. Our business address is in Sunbury; crews travel to you. Don&rsquo;t see your town? <a href="tel:{PHONE_E164}">Call to check your address</a>.</p>
       </div>
     </div>
@@ -1263,7 +1328,7 @@ def about_page():
     <div class="container narrow">
       <div class="section-head">
         <span class="eyebrow">About us</span>
-        <h1>About North Columbus Cleaning</h1>
+        <h1>About North Columbus Cleaning in Columbus, Ohio</h1>
         <p class="section-sub">{BRAND} is a house and commercial cleaning service for Columbus, Ohio and its suburbs. We handle standard and recurring house cleaning, deep cleaning, move-in and move-out cleaning, office cleaning, and Airbnb turnovers, from Sunbury and Westerville to Grove City and Pickerington.</p>
       </div>
     </div>
@@ -1271,6 +1336,7 @@ def about_page():
 
   <section class="section">
     <div class="container narrow prose">
+      {photo_figure('/images/recurring.jpg', priority=True)}
       <h2>How we work</h2>
       <p>You call or send a short form. We talk through your space, what it needs, and how often you want cleaning, then give you a quote. Nothing is booked until you agree. After that, a crew arrives at the scheduled time with its own supplies and works through the checklist for your service.</p>
       <p>We&rsquo;re upfront about who does the work: cleanings are carried out by a vetted local cleaning team that works to our checklists and standards. Recurring customers get the same crew whenever possible, so the people in your home get to know it.</p>
@@ -1307,9 +1373,80 @@ def about_page():
     </div>
   </section>
 
-{faq_html(faqs, 'About us: common questions')}
+{reviews_html(alt=True)}
+
+{faq_html(faqs, 'About us: common questions', alt=False)}
 
 {cta_block(source="About page")}
+
+{footer()}"""
+
+
+def contact_page():
+    path = "/contact"
+    title = "Contact North Columbus Cleaning | Columbus, OH"
+    desc = (f"Contact North Columbus Cleaning for house and office cleaning in Columbus, OH. Call {PHONE_DISPLAY}, "
+            "email, or send a short form for a free quote.")
+    crumbs = [("/", "Home"), (None, "Contact")]
+    b = BUSINESS
+    faqs = [
+        ("How quickly will I hear back?",
+         "If you call during business hours, a real local person answers. If you send the form, we usually call back within minutes during business hours."),
+        ("Do I need to be home during the cleaning?",
+         "Up to you. Many clients give us access through a door code or lockbox. We treat your space like our own whether you&rsquo;re there or not."),
+        ("Are you pet-friendly?",
+         "Absolutely. Tell us about your pets when you book and we&rsquo;ll work around them. Eco-friendly products are available if you&rsquo;d rather keep harsher chemicals away from animals."),
+        ("How do I reschedule or cancel?",
+         f'Give us at least 24 hours notice by <a href="tel:{PHONE_E164}">phone</a> or <a href="mailto:{EMAIL}">email</a>. We reschedule at no charge. Inside 24 hours, there&rsquo;s a small fee to cover the crew&rsquo;s blocked time, and we&rsquo;ll explain the specifics when you book.'),
+        ("How do I pay?",
+         "Card on file, charged after each clean. No cash, no checks, no awkward end-of-job moments."),
+    ]
+    schema = graph(
+        webpage_node(path, title, desc, kind="ContactPage", extra={"mainEntity": {"@id": BIZ_ID}}),
+        breadcrumb_node(path, crumbs),
+        faq_node(path, faqs),
+    )
+    return f"""{head(title, desc, path, schema=schema)}
+{topbar()}
+{header()}
+
+{breadcrumb(crumbs)}
+
+  <section class="hub-hero">
+    <div class="container narrow">
+      <div class="section-head">
+        <span class="eyebrow">Contact us</span>
+        <h1>Contact North Columbus Cleaning in Columbus, Ohio</h1>
+        <p class="section-sub">Call, email, or send the short form below. We clean homes and offices in Columbus and the surrounding suburbs, and every quote is free.</p>
+{hero_cta()}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container narrow">
+      <div class="section-head">
+        <span class="eyebrow">Get in touch</span>
+        <h2>Phone, email, and business hours</h2>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <tbody>
+            <tr><th scope="row">Business</th><td>{BRAND}</td></tr>
+            <tr><th scope="row">Phone</th><td><a href="tel:{PHONE_E164}">{PHONE_DISPLAY}</a></td></tr>
+            <tr><th scope="row">Email</th><td><a href="mailto:{EMAIL}">{EMAIL}</a></td></tr>
+            <tr><th scope="row">Hours</th><td>{b['hours_text']}</td></tr>
+            <tr><th scope="row">Address</th><td><a href="{b['maps_url']}" rel="noopener">{b['street']}, {b['city']}, {b['region']} {b['zip']}</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>This is our business address, not a storefront. Crews travel to you. Check <a href="/locations">the areas we serve</a> or browse <a href="/services">our cleaning services</a>.</p>
+    </div>
+  </section>
+
+{faq_html(faqs, 'Before you book: common questions')}
+
+{cta_block(source="Contact page")}
 
 {footer()}"""
 
@@ -1372,6 +1509,7 @@ def blog_post(p, posts):
         <span class="eyebrow">{p.get('category', 'Guides')}</span>
         <h1>{p['title']}</h1>
         <p class="blog-meta">By <a href="/about">{BRAND}</a> &middot; {dates} &middot; {read_minutes(p['body'])} min read</p>
+        {photo_figure(p.get('image', '/images/hero.jpg'), priority=True)}
 {p['body']}
         <aside class="about-guide">
           <h2>About this guide</h2>
@@ -1435,7 +1573,7 @@ def blog_index(posts):
     <div class="container narrow">
       <div class="section-head">
         <span class="eyebrow">Blog</span>
-        <h1>Cleaning Guides for Columbus, OH Homeowners</h1>
+        <h1>Cleaning Guides for Columbus, Ohio Homeowners</h1>
         <p class="section-sub">Straight answers on what cleaning costs, how often to book it, and how to hire well &mdash; written by {BRAND}. Prices quoted in these guides are published market estimates, not our prices.</p>
       </div>
 {chr(10).join(sections)}
@@ -1611,8 +1749,15 @@ def picture_static(page):
             size = img_size(norm)
             if size:
                 tag = tag.replace(f'src="{src}"', f'src="{src}" width="{size[0]}" height="{size[1]}"', 1)
-        return f'<picture><source srcset="{webp}" type="image/webp" />{tag}</picture>'
+        return f'<picture>{webp_source(norm)}{tag}</picture>'
     return re.sub(r'<img src="([^"]+\.jpe?g)"[^>]*>', sub, page)
+
+
+def refresh_sources(page):
+    """Rewrite the WebP <source> in front of each photo to the current format."""
+    def sub(m):
+        return (webp_source("/" + m.group(2).lstrip("/")) or m.group(1)) + m.group(0)[len(m.group(1)):]
+    return re.sub(r'(<source [^>]*type="image/webp" />)<img src="([^"]+\.jpe?g)"', sub, page)
 
 
 def homepage_faqs(text):
@@ -1620,7 +1765,7 @@ def homepage_faqs(text):
     if not sec:
         return []
     return [(q.strip(), a.strip()) for q, a in
-            re.findall(r"<summary>(.*?)</summary>\s*<p>(.*?)</p>", sec.group(0), re.S)]
+            re.findall(r"<summary>\s*<h3>(.*?)</h3>\s*</summary>\s*<p>(.*?)</p>", sec.group(0), re.S)]
 
 
 def update_static_page(fname, path, rmap):
@@ -1628,6 +1773,7 @@ def update_static_page(fname, path, rmap):
     t = f.read_text()
     t = re.sub(r"https://northcolumbuscleaning\.com", BASE, t)
     t = rewrite_links(t, rmap)
+    t = refresh_sources(t)
     t = re.sub(r'<nav class="nav" id="nav" aria-label="Primary">.*?</nav>', nav(), t, flags=re.S)
     t = re.sub(r'<footer class="site-footer">.*?</footer>', footer_element(), t, flags=re.S)
     # Replace every JSON-LD block with the shared graph for this page.
@@ -1643,7 +1789,7 @@ def update_static_page(fname, path, rmap):
     else:
         label = {"/quote": "Get a free quote", "/privacy": "Privacy policy", "/sms-terms": "SMS terms"}.get(path, title)
         crumbs = [("/", "Home"), (None, label)]
-        nodes.append(webpage_node(path, title, desc, kind="ContactPage" if path == "/quote" else "WebPage"))
+        nodes.append(webpage_node(path, title, desc, kind="WebPage"))
         nodes.append(breadcrumb_node(path, crumbs))
     t = t.replace("</head>", graph(*nodes) + "\n</head>", 1)
     # GA4 (replaced wholesale so an ID change propagates).
@@ -1759,7 +1905,7 @@ def urlset(entries):
 
 def write_sitemaps(posts):
     maps = {
-        "sitemap-pages.xml": [("/", "index.html"), ("/about", "about.html"), ("/quote", "quote.html"),
+        "sitemap-pages.xml": [("/", "index.html"), ("/about", "about.html"), ("/contact", "contact.html"), ("/quote", "quote.html"),
                               ("/privacy", "privacy.html"), ("/sms-terms", "sms-terms.html")],
         "sitemap-services.xml": [("/services", "services/index.html")] +
                                 [(f"/services/{s['slug']}", f"services/{s['slug']}.html") for s in SERVICES],
@@ -1850,6 +1996,7 @@ def main():
     for (svc, loc), c in COMBOS.items():
         out(f"services/{svc}/{loc}.html", combo_page(SERVICE_BY_SLUG[svc], LOCATION_BY_SLUG[loc], c, posts_by_slug))
     out("about.html", about_page())
+    out("contact.html", contact_page())
     for p in posts:
         out(f"blog/{p['slug']}.html", blog_post(p, posts))
     out("blog/index.html", blog_index(posts))
@@ -1867,7 +2014,7 @@ def main():
     save_manifest()
 
     print(f"\nGenerated {len(SERVICES)} service pages, {len(KEPT)} location pages, "
-          f"{len(COMBOS)} service-location pages, {len(posts)} blog posts, about, 3 hubs; "
+          f"{len(COMBOS)} service-location pages, {len(posts)} blog posts, about, contact, 3 hubs; "
           f"{sum(len(v) for v in maps.values())} URLs across {len(maps)} sitemaps; {len(rmap)} redirects.")
 
 

@@ -59,6 +59,22 @@ GA4_ID = "G-XXXXXXXXXX"
 
 # Alt text for the shared hero photo: describes the photo itself.
 HERO_ALT = "Clean kitchen with breakfast bar and stainless appliances"
+# What each photo actually shows. One description per photo, used wherever
+# it appears; update it here if a photo file is swapped.
+IMAGE_ALTS = {
+    "/images/hero.jpg": HERO_ALT,
+    "/images/gallery-01.jpg": "Clean kitchen with white cabinets, gray subway tile, and a glass-top stove",
+    "/images/gallery-02.jpg": "Walk-in shower with white wall tile, a glass door, and a diamond-tile floor",
+    "/images/gallery-03.jpg": "White shaker-cabinet kitchen with stainless appliances and a sink under the window",
+    "/images/gallery-04.jpg": "Bathroom with a stone-tile tub, glass doors, and a granite vanity",
+    "/images/gallery-05.jpg": "Spotless white bathtub with a white tile surround",
+    "/images/gallery-06.jpg": "Double-sink bathroom vanity with a gray countertop and black-framed mirror",
+    "/images/gallery-07.jpg": "Living room with a dark leather sectional, white coffee tables, and clean tile floor",
+    "/images/gallery-08.jpg": "Bathroom with a soaking tub under a glass-block window and a separate glass shower",
+    "/images/gallery-09.jpg": "White walk-in shower with a sliding glass door and dark wood floor",
+    "/images/gallery-10.jpg": "Bedroom with fresh white bedding, a ceiling fan, and dark wood floors",
+    "/images/gallery-11.jpg": "Empty room with polished hardwood floors and white sliding barn doors",
+}
 
 # ============ PRICE SOURCES ============
 # Published market estimates, checked December 2026. Only P1 is
@@ -99,7 +115,7 @@ SERVICES = [
         "old_slug": "residential-cleaning",
         "name": "House cleaning",
         "label": "Standard house cleaning",
-        "h1": "Standard House Cleaning in Columbus, OH",
+        "h1": "Standard House Cleaning in Columbus, Ohio",
         "title": "Standard House Cleaning in Columbus, OH | Maid Service",
         "desc": "Standard house cleaning in Columbus, OH: kitchens, bathrooms, dusting, floors and a room-by-room checklist. Insured crews, free quotes. (614) 352-2588.",
         "eyebrow": "Our house cleaning services",
@@ -185,7 +201,7 @@ SERVICES = [
         "old_slug": "recurring-service",
         "name": "Recurring house cleaning",
         "label": "Recurring house cleaning",
-        "h1": "Recurring House Cleaning in Columbus, OH",
+        "h1": "Recurring House Cleaning in Columbus, Ohio",
         "title": "Weekly & Biweekly House Cleaning in Columbus, OH",
         "desc": "Recurring house cleaning in Columbus, OH: weekly, biweekly, or monthly visits with the same crew where possible. Free quotes. Call (614) 352-2588.",
         "eyebrow": "Our recurring house cleaning services",
@@ -268,7 +284,7 @@ SERVICES = [
         "old_slug": None,
         "name": "Deep cleaning",
         "label": "Deep cleaning",
-        "h1": "Deep Cleaning Services in Columbus, OH",
+        "h1": "Deep Cleaning Services in Columbus, Ohio",
         "title": "Deep Cleaning Services in Columbus, OH | Free Quote",
         "desc": "Deep cleaning in Columbus, OH: inside appliances, baseboards, grout, vents, and everything a standard clean skips. Insured crews. Call (614) 352-2588.",
         "eyebrow": "Our deep cleaning services",
@@ -348,7 +364,7 @@ SERVICES = [
         "old_slug": None,
         "name": "Move-in and move-out cleaning",
         "label": "Move-in and move-out cleaning",
-        "h1": "Move-In and Move-Out Cleaning in Columbus, OH",
+        "h1": "Move-In and Move-Out Cleaning in Columbus, Ohio",
         "title": "Move-Out & Move-In Cleaning in Columbus, OH",
         "desc": "Move-out and move-in cleaning in Columbus, OH: inside every cabinet, closet, and appliance in an empty home. For renters, sellers, buyers. (614) 352-2588.",
         "eyebrow": "Our move-out cleaning services",
@@ -428,7 +444,7 @@ SERVICES = [
         "old_slug": None,
         "name": "Commercial cleaning",
         "label": "Commercial and office cleaning",
-        "h1": "Commercial and Office Cleaning in Columbus, OH",
+        "h1": "Commercial and Office Cleaning in Columbus, Ohio",
         "title": "Commercial & Office Cleaning in Columbus, OH",
         "desc": "Commercial and office cleaning in Columbus, OH: offices, salons, retail, and medical suites, on evenings or weekends. Insured crews. (614) 352-2588.",
         "eyebrow": "Our commercial cleaning services",
@@ -506,7 +522,7 @@ SERVICES = [
         "old_slug": None,
         "name": "Short-term rental cleaning",
         "label": "Airbnb and short-term rental cleaning",
-        "h1": "Airbnb and Short-Term Rental Cleaning in Columbus, OH",
+        "h1": "Airbnb and Short-Term Rental Cleaning in Columbus, Ohio",
         "title": "Airbnb Cleaning in Columbus, OH | Short-Term Rentals",
         "desc": "Airbnb and short-term rental turnover cleaning in Columbus, OH: linens, restocking, and guest-ready staging between stays. Call (614) 352-2588.",
         "eyebrow": "Our Airbnb cleaning services",
@@ -1945,3 +1961,5 @@ BLOG_UNPUBLISHED = [
 # Domains no blog post may link to (the owner's other sites).
 BLOCKED_LINK_DOMAINS = ["columbuspaverpatio.com", "columbuswaterfiltration.com", "asphalt-columbus.com",
                         "basementremodelcolumbusohio.com", "kitchendesigncolumbusohio.com"]
+
+IMAGE_ALTS.update({s["hero_img"]: s["img_alt"] for s in SERVICES})
