@@ -45,7 +45,7 @@ STATIC_PAGES = {
     "sms-terms.html": "/sms-terms",
 }
 # Pages whose links and domain get fixed but whose layout is their own.
-LINK_FIX_ONLY = ["review.html", "lead-offer.html"]
+LINK_FIX_ONLY = ["review.html", "lead-offer.html", "apply.html", "checklist.html"]
 
 # Location groupings for the service-area hub.
 REGIONS = [
@@ -1760,8 +1760,7 @@ OLD_COMBO_PAIRS = {(s, loc) for s in OLD_SERVICE_SLUGS for loc in OLD_LOCATION_S
 
 MANUAL_REDIRECTS = [
     *([] if JOBBER_ENABLED else [("/book-now", "/quote")]),
-    ("/apply", "/"), ("/checklist", "/"), ("/onboard", "/"),
-    ("/onboarding-guide", "/"), ("/manage", "/quote"), ("/login", "/quote"),
+    ("/manage", "/quote"), ("/login", "/quote"),
 ]
 
 
@@ -2011,6 +2010,12 @@ Allow: /
 # Private: the buyer's dashboard and the serverless API.
 Disallow: /dashboard
 Disallow: /api/
+
+# Cleaner recruiting and onboarding. These pages are noindex; keep crawlers off them.
+Disallow: /apply
+Disallow: /checklist
+Disallow: /onboard
+Disallow: /onboarding-guide
 
 Sitemap: {BASE}/sitemap.xml
 """

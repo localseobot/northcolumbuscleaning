@@ -20,26 +20,6 @@
       "statusCode": 301
     },
     {
-      "source": "/apply",
-      "destination": "/",
-      "statusCode": 301
-    },
-    {
-      "source": "/checklist",
-      "destination": "/",
-      "statusCode": 301
-    },
-    {
-      "source": "/onboard",
-      "destination": "/",
-      "statusCode": 301
-    },
-    {
-      "source": "/onboarding-guide",
-      "destination": "/",
-      "statusCode": 301
-    },
-    {
       "source": "/manage",
       "destination": "/quote",
       "statusCode": 301
