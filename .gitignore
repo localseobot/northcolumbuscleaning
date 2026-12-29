@@ -9,3 +9,4 @@ node_modules
 # All env files except the committed example
 .env*
 !.env.example
+__pycache__/

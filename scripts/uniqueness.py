@@ -50,7 +50,7 @@ def analyse(kind):
     for f in files:
         t = f.read_text()
         h1 = re.search(r"<h1>(.*?)</h1>", t, re.S).group(1)
-        town = re.search(r"in ([A-Z][A-Za-z .'-]+?)(?:, Columbus)?, OH", html.unescape(h1))
+        town = re.search(r"in ([A-Z][A-Za-z .'-]+?)(?:, Columbus)?, (?:OH|Ohio)", html.unescape(h1))
         name = town.group(1) if town else f.stem.replace("-", " ").title()
         pages[f.relative_to(ROOT).as_posix()] = (name, body_blocks(t))
     counts = Counter()

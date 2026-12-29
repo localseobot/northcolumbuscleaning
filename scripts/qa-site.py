@@ -6,7 +6,8 @@
 Checks every indexable page for: one <h1>, unique title and description,
 self-referencing www canonical, parseable JSON-LD with resolvable @id refs,
 FAQ schema that matches visible text, internal links that resolve to real
-pages (not redirects), image alt text, sitemap integrity, redirect chains,
+pages (not redirects), image alt text, files and
+dimensions, heading order, sitemap integrity, redirect chains,
 orphans, and click depth from the homepage. Exits non-zero on errors.
 """
 import html
@@ -115,6 +116,19 @@ for p, d in pages.items():
     for im in re.findall(r"<img\b[^>]*>", t):
         if not re.search(r'alt="[^"]+"', im):
             err(f"{d['file']}: image without alt: {im[:80]}")
+        src = re.search(r'src="([^"]+)"', im).group(1)
+        if not src.startswith(("http", "data:")) and not (ROOT / src.lstrip("/")).exists():
+            err(f"{d['file']}: image file missing: {src}")
+        if not (re.search(r'\bwidth="\d+"', im) and re.search(r'\bheight="\d+"', im)):
+            err(f"{d['file']}: image without width/height: {src}")
+    for srcset in re.findall(r'srcset="([^"]+)"', t):
+        for part in srcset.split(","):
+            if not (ROOT / part.split()[0].lstrip("/")).exists():
+                err(f"{d['file']}: image file missing: {part.split()[0]}")
+    # Heading levels never skip down (footer column titles are H6 by design).
+    levels = [int(x) for x in re.findall(r"<h([1-6])[\s>]", t[:t.find('<footer class="site-footer"')])]
+    if any(b - a > 1 for a, b in zip(levels, levels[1:])):
+        err(f"{d['file']}: heading level skipped: {levels}")
     # Structured data
     blocks = re.findall(r'<script type="application/ld\+json">(.*?)</script>', t, re.S)
     if not blocks:
