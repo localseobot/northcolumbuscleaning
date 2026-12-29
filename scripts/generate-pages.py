@@ -347,12 +347,13 @@ PHONE_SVG_26 = PHONE_SVG_22.replace('width="22" height="22"', 'width="26" height
 
 def nav():
     return f"""<nav class="nav" id="nav" aria-label="Primary">
+        <a href="/">Home</a>
+        <a href="/about">About</a>
         <a href="/services">Services</a>
         <a href="/locations">Areas</a>
-        <a href="/contact">Contact</a>
         <a href="/blog">Blog</a>
-        <a href="/about">About</a>
         <a href="/#faq">FAQ</a>
+        <a href="/contact">Contact</a>
         <a href="tel:{PHONE_E164}" class="nav-call">{PHONE_DISPLAY}</a>
         <a href="#quote" class="btn btn-primary nav-cta">Get a free quote</a>
       </nav>"""
@@ -1775,6 +1776,8 @@ def update_static_page(fname, path, rmap):
     t = rewrite_links(t, rmap)
     t = refresh_sources(t)
     t = re.sub(r'<nav class="nav" id="nav" aria-label="Primary">.*?</nav>', nav(), t, flags=re.S)
+    if 'id="quote"' not in t:  # no form on this page: send quote links to /quote
+        t = t.replace('href="#quote"', 'href="/quote"')
     t = re.sub(r'<footer class="site-footer">.*?</footer>', footer_element(), t, flags=re.S)
     # Replace every JSON-LD block with the shared graph for this page.
     t = re.sub(r'\s*<script type="application/ld\+json">.*?</script>', "", t, flags=re.S)
