@@ -196,12 +196,17 @@ a:hover { color: var(--forest); text-decoration: underline; }
   align-items: center;
   gap: var(--space-3);
 }
+/* Phone stays in the top bar on desktop so Book Online and Get a free quote
+   both fit. The number is still in the hamburger menu and the header call button. */
+@media (min-width: 901px) {
+  .site-public .nav .nav-call { display: none; }
+}
 /* Marketing-only: extra Contact link needs a tighter desktop nav.
    Do not apply on login/manage/onboard/apply — they still share this file. */
 @media (max-width: 1199px) and (min-width: 901px) {
-  .site-public .nav { gap: 14px; }
-  .site-public .nav a { font-size: 13px; letter-spacing: 0.6px; }
-  .site-public .nav .nav-cta { padding: 8px 14px; letter-spacing: 1px; }
+  .site-public .nav { gap: 12px; }
+  .site-public .nav a { font-size: 13px; letter-spacing: 0.4px; }
+  .site-public .nav .nav-cta { padding: 8px 12px; letter-spacing: 0.6px; }
 }
 .nav a {
   color: var(--forest);
@@ -223,6 +228,12 @@ a:hover { color: var(--forest); text-decoration: underline; }
   padding: var(--space-1) var(--space-3);
 }
 .nav .nav-cta:hover { color: var(--lime); }
+.nav .nav-cta-book {
+  color: var(--forest);
+  background: var(--lime);
+  letter-spacing: 1px;
+}
+.nav .nav-cta-book:hover { color: var(--forest); background: #b4ce51; }
 .nav .nav-call {
   display: inline-flex;
   align-items: center;
@@ -1004,6 +1015,8 @@ a:hover { color: var(--forest); text-decoration: underline; }
     padding: 14px var(--space-3);
     font-size: 16px;
   }
+  .nav .nav-cta-book { margin-top: var(--space-2); }
+  .nav .nav-cta-book + .nav-cta { margin-top: var(--space-1); }
 }
 
 @media (max-width: 720px) {
@@ -1443,6 +1456,7 @@ a:hover { color: var(--forest); text-decoration: underline; }
 .owner-cta { display: flex; gap: var(--space-2); flex-wrap: wrap; }
 @media (max-width: 720px) {
   .owner-cta { justify-content: center; }
+  .owner-cta .btn { width: 100%; }
 }
 
 /* ============ STICKY MOBILE CTA ============ */
@@ -1825,3 +1839,40 @@ picture { display: contents; }
 /* Content photos in guides and on the about page */
 .content-photo { margin: 0 0 var(--space-3); border-radius: var(--radius-lg); overflow: hidden; aspect-ratio: 3 / 2; background: var(--light-gray); }
 .content-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* Book Online request page (Jobber embed) */
+.booking-section { padding: var(--space-6) 0 var(--space-12); }
+.booking-head { text-align: center; max-width: 720px; margin: 0 auto var(--space-6); }
+.booking-head h1 { font-size: clamp(36px, 5vw, 56px); margin-bottom: var(--space-2); }
+.booking-head p { font-size: 18px; color: var(--charcoal); opacity: 0.85; }
+.booking-frame {
+  position: relative;
+  max-width: 760px;
+  margin: 0 auto;
+  min-height: 480px;
+  background: #fff;
+  border: 1px solid var(--light-gray);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  padding: var(--space-2);
+}
+.booking-frame .jobber-inline-work-request,
+.booking-frame iframe.jobber-work-request {
+  max-width: 100%;
+}
+.booking-fallback {
+  max-width: 720px;
+  margin: var(--space-6) auto 0;
+  text-align: center;
+  font-size: 15px;
+  color: var(--charcoal);
+}
+.booking-fallback a { color: var(--forest); font-weight: 900; }
+.book-online-cta { margin: var(--space-3) 0 0; }
+.section-cta .book-online-cta .btn-secondary { color: var(--forest); }
+@media (max-width: 720px) {
+  .booking-section { padding: var(--space-4) 0 var(--space-8); }
+  .booking-head h1 { font-size: 32px; }
+  .booking-frame { min-height: 560px; padding: var(--space-1); border-radius: 20px; }
+  .book-online-cta .btn { width: 100%; }
+}

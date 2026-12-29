@@ -20,11 +20,6 @@
       "statusCode": 301
     },
     {
-      "source": "/book-now",
-      "destination": "/quote",
-      "statusCode": 301
-    },
-    {
       "source": "/apply",
       "destination": "/",
       "statusCode": 301

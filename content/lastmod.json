@@ -83,52 +83,56 @@
   "hash": "e519e956a11131d3bd1095ebcc7eaf9f54283922",
   "lastmod": "2026-12-03"
  },
+ "book-now.html": {
+  "hash": "70727ecfa5f39c90e71ceabc4bb507c020f56a3c",
+  "lastmod": "2026-12-29"
+ },
  "contact.html": {
-  "hash": "76cb69729ca6f1eafe295be1bde70056fa3f0fac",
+  "hash": "68dfc5a5b47b5890fb373084478861f005943744",
   "lastmod": "2026-12-29"
  },
  "index.html": {
-  "hash": "c7ed9ce83f7edbb86b3f6adb80822b36061d924c",
+  "hash": "8d7547e6d463009fd8500726b4a42a7aae79e427",
   "lastmod": "2026-12-29"
  },
  "locations/bexley.html": {
-  "hash": "dec4b47a7ff07c122f4452162f8bb315940fd560",
+  "hash": "22b71ba7089c0ad668341d772f5f4916e03dc736",
   "lastmod": "2026-12-29"
  },
  "locations/canal-winchester.html": {
-  "hash": "258e8cf198abe368e001cf94c3ea18aabde6064d",
+  "hash": "1c2f200e59068aba7aa493262d72f1d2fecc016d",
   "lastmod": "2026-12-29"
  },
  "locations/clintonville.html": {
-  "hash": "75c540c9461abfc38214a6341f53ed68ca008585",
+  "hash": "caae4306ee31eb65be99a2b7eeb65fa66de2bd68",
   "lastmod": "2026-12-29"
  },
  "locations/delaware.html": {
-  "hash": "7d66697b7d2d3801bab2e110da540b3ec94e9118",
+  "hash": "7a3fdf843daca16242f1dac8d3d589da75e390ab",
   "lastmod": "2026-12-29"
  },
  "locations/dublin.html": {
-  "hash": "afb1bc5690b738c9b8aae3ab164a68c4f447af7c",
+  "hash": "e58819ba254317484109459afa06f0bc7b94ac7f",
   "lastmod": "2026-12-29"
  },
  "locations/gahanna.html": {
-  "hash": "a16347df9e74f22c7c998a643cda040b64a2d786",
+  "hash": "8802cf881391dfcca076a55fa04199484a28c927",
   "lastmod": "2026-12-29"
  },
  "locations/german-village.html": {
-  "hash": "07b9f64d7d907968994130f9820ec44b5a1562dd",
+  "hash": "8762ed6dd0909049f0c14621a21cb8fc6ec01665",
   "lastmod": "2026-12-29"
  },
  "locations/grandview-heights.html": {
-  "hash": "213970dcb0d331b50a0556821a4b5a6f6b88e32c",
+  "hash": "6502933d16bbd2bf97aedec2e6996aca8d595b1b",
   "lastmod": "2026-12-29"
  },
  "locations/grove-city.html": {
-  "hash": "e5605c9a5b27b17940de995dc7262fb55c02e4cf",
+  "hash": "d145e5c61cb7540c11bac04c14ea5267888d4d25",
   "lastmod": "2026-12-29"
  },
  "locations/hilliard.html": {
-  "hash": "637d591927989b856b8657ff412c2c9775a6b623",
+  "hash": "8987309552a9929f14ec0a36dd60d4811379d9fa",
   "lastmod": "2026-12-29"
  },
  "locations/index.html": {
@@ -136,39 +140,39 @@
   "lastmod": "2026-12-29"
  },
  "locations/lewis-center.html": {
-  "hash": "ffd6791f24e28c8b11a102a32924e467ff1ada56",
+  "hash": "c7d96ac090823d1051bc7ff960e6acfee2445016",
   "lastmod": "2026-12-29"
  },
  "locations/new-albany.html": {
-  "hash": "f2822b76662730cc0fcdfcc3bb759c837c9ea224",
+  "hash": "108c34722af6395ebd2766fc4c058123dcae6cd1",
   "lastmod": "2026-12-29"
  },
  "locations/pickerington.html": {
-  "hash": "36f7087cedff4f46297389804bf98ce2d4449ec5",
+  "hash": "1cf47ea44f95f74c18e26f11809f28c389cc4412",
   "lastmod": "2026-12-29"
  },
  "locations/powell.html": {
-  "hash": "e6adb22a22510c5d57cf4ce70c0c53b908b9d456",
+  "hash": "4d55b26cd1c6c3ce6e1961684e9acdf1121da276",
   "lastmod": "2026-12-29"
  },
  "locations/reynoldsburg.html": {
-  "hash": "72479b995d6a89c91d5f0c8489d9928a839dc205",
+  "hash": "21d826c4a82ba8690ef73aa397ee636bec9553f2",
   "lastmod": "2026-12-29"
  },
  "locations/sunbury.html": {
-  "hash": "c77be0fd5d0b1c8bbfbc8748a28aa64224cbc625",
+  "hash": "6376ce3e0244a721ed5191f4cc2e904e8f09745e",
   "lastmod": "2026-12-29"
  },
  "locations/upper-arlington.html": {
-  "hash": "70ccdddbfa7c909b40f3e62c669af92bcb2a32a6",
+  "hash": "e4d45eb1e4834508c0bd5aa99f1983216ed671df",
   "lastmod": "2026-12-29"
  },
  "locations/westerville.html": {
-  "hash": "bce183651da80255677d3523aa2ad459db87fd58",
+  "hash": "00592660b1af74c491f5de30139b84ef7151d48f",
   "lastmod": "2026-12-29"
  },
  "locations/worthington.html": {
-  "hash": "c24d66ac6a1a4876712176c4c8f99f79b2aa415d",
+  "hash": "939bd78bf9e65337653f2e8eb9f46a0110fe14c0",
   "lastmod": "2026-12-29"
  },
  "privacy.html": {
@@ -180,43 +184,43 @@
   "lastmod": "2026-12-29"
  },
  "services/commercial-cleaning.html": {
-  "hash": "163c29abed68eb30f97b025fa810eaf9b245df8a",
+  "hash": "4c56d1ed52f6bfcc77616aa6045ad5954c21f862",
   "lastmod": "2026-12-29"
  },
  "services/commercial-cleaning/dublin.html": {
-  "hash": "5d0f317455371fff1999b7e2cfefcf84c6adfbd9",
+  "hash": "f174ee5d6d5f03ea0ae8586c0accb5537c89fa34",
   "lastmod": "2026-12-29"
  },
  "services/commercial-cleaning/hilliard.html": {
-  "hash": "ea07ebb97938c6e67901e5a442b439e76e36e0f5",
+  "hash": "2c62b6d63965ceb5b046c1cf476504214f4918cc",
   "lastmod": "2026-12-29"
  },
  "services/commercial-cleaning/westerville.html": {
-  "hash": "78d73328894cc7a7308ecfbf9393101bae0fef9d",
+  "hash": "267e49fc4d374b8ced2dcad7de8942195ae482aa",
   "lastmod": "2026-12-29"
  },
  "services/deep-cleaning.html": {
-  "hash": "b4c9d42af1af58ab53a8b76c6d3d0a076bca833c",
+  "hash": "1fe4c7f493ff8b0695672fe8646af087bb804649",
   "lastmod": "2026-12-29"
  },
  "services/deep-cleaning/dublin.html": {
-  "hash": "709a32db97cdf445dee18f22fe8d96bff69822c2",
+  "hash": "6c1a7a91ac73f5b5a2f29f075751e09c3204cc66",
   "lastmod": "2026-12-29"
  },
  "services/deep-cleaning/hilliard.html": {
-  "hash": "91526ac33a47f193d0303e9f19032f4e39cde8ac",
+  "hash": "ebe8832b311c93d7eab9782da710c8abd7ff8763",
   "lastmod": "2026-12-29"
  },
  "services/deep-cleaning/upper-arlington.html": {
-  "hash": "4fc1b9cdfd61ca9b437cd67d2ed538c9eaa872a7",
+  "hash": "b4b397ef011ab3b6a2f72ed977bb77982be79174",
   "lastmod": "2026-12-29"
  },
  "services/deep-cleaning/westerville.html": {
-  "hash": "1bd7d33863ca4a0dfd056baae0db65ed6ac2c990",
+  "hash": "6a00eeae15879647383d3152b20d38277ceab534",
   "lastmod": "2026-12-29"
  },
  "services/house-cleaning.html": {
-  "hash": "86dadd2be5da60fb8db5926b9c9d795213b50b11",
+  "hash": "fa6f80efe85ece3c375a55717163f56e551cd744",
   "lastmod": "2026-12-29"
  },
  "services/index.html": {
@@ -224,51 +228,51 @@
   "lastmod": "2026-12-29"
  },
  "services/move-in-move-out-cleaning.html": {
-  "hash": "1083f2a4c35708403b296ee733769400a6183a7c",
+  "hash": "1dc22fc2bcacc8663ceb0d7b8403a1e73aafa114",
   "lastmod": "2026-12-29"
  },
  "services/move-in-move-out-cleaning/dublin.html": {
-  "hash": "44e5b37b88784da933d63b92adfb2a929e20f2c3",
+  "hash": "c3e23e9b952239c8b3950fd07efad84ca657a2aa",
   "lastmod": "2026-12-29"
  },
  "services/move-in-move-out-cleaning/gahanna.html": {
-  "hash": "00527efe7badcf46bcfe306d697303bcc2c80e58",
+  "hash": "5ab7f15fb72f118cf6872fa19ed34e15c5997da0",
   "lastmod": "2026-12-29"
  },
  "services/move-in-move-out-cleaning/hilliard.html": {
-  "hash": "2e1f53669c6fb20452a8aff891d7b5ca90388856",
+  "hash": "62793d30d33de4dcce82aba7e50ce45af2d4aa58",
   "lastmod": "2026-12-29"
  },
  "services/move-in-move-out-cleaning/westerville.html": {
-  "hash": "4d0e6de2955c6d1648e72dbfc6d4c6c46f6150cd",
+  "hash": "a8376f5818d9f28fc9295f2c161357168178d575",
   "lastmod": "2026-12-29"
  },
  "services/recurring-house-cleaning.html": {
-  "hash": "322ed0169de77a0c815d91f887db25608bd38684",
+  "hash": "5e17fe90c4ac20fc7d65f54d3d8f746dfe59cb07",
   "lastmod": "2026-12-29"
  },
  "services/recurring-house-cleaning/delaware.html": {
-  "hash": "feccac548e91ab3c82373ee4420c1e6fd1117cee",
+  "hash": "4ba29d87c3f3264d83faa2e07e8304b392b2539b",
   "lastmod": "2026-12-29"
  },
  "services/recurring-house-cleaning/dublin.html": {
-  "hash": "fb1feb47421ae346b0be3fca913967f8ca874573",
+  "hash": "b2cff969e82ed2c03d487df649c56fd4e54a8834",
   "lastmod": "2026-12-29"
  },
  "services/recurring-house-cleaning/gahanna.html": {
-  "hash": "50dfb907831a593fc0a690136264f4f962a61ace",
+  "hash": "7c5653d4ae99568d3557ef04887fd00021dae627",
   "lastmod": "2026-12-29"
  },
  "services/recurring-house-cleaning/upper-arlington.html": {
-  "hash": "b69c7a33e27909e6a13a99b54f74c90c815e9a0b",
+  "hash": "127191527ee87e9aa5d520044d2580c82528a6da",
   "lastmod": "2026-12-29"
  },
  "services/recurring-house-cleaning/westerville.html": {
-  "hash": "826a94229a5be7a433fcbd1032e5e82e0d956bd9",
+  "hash": "0cd461b8f44a3b17afd5025af29bd396fbbb1cc6",
   "lastmod": "2026-12-29"
  },
  "services/short-term-rental-cleaning.html": {
-  "hash": "3702ff80889a25ffe730e8915ccf0b9229cf8663",
+  "hash": "ece85407769b69072fa94465cef5da7ea9ddea46",
   "lastmod": "2026-12-29"
  },
  "sms-terms.html": {
