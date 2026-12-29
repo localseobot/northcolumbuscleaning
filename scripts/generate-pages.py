@@ -1410,8 +1410,8 @@ def about_page():
 def book_now_page():
     path = "/book-now"
     title = "Book Online | North Columbus Cleaning"
-    desc = (f"Request a cleaning online with North Columbus Cleaning. Send the form and we will "
-            f"reach out to confirm. Or call {PHONE_DISPLAY}.")
+    desc = ("Pick a day and time that works for you. We'll give you a quick call with your price "
+            f"and confirm your cleaning. Or call {PHONE_DISPLAY}.")
     crumbs = [("/", "Home"), (None, "Book Online")]
     schema = graph(
         webpage_node(path, title, desc),
@@ -1431,7 +1431,7 @@ def book_now_page():
       <div class="booking-head">
         <span class="eyebrow">Request a cleaning</span>
         <h1>Book online</h1>
-        <p>Send a request with the form below. We&rsquo;ll reach out to confirm the details. This is a request, not instant booking.</p>
+        <p>Pick a day and time that works for you. We&rsquo;ll give you a quick call with your price and confirm your cleaning.</p>
       </div>
 
       <div class="booking-frame">
