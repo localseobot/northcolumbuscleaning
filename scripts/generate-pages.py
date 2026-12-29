@@ -5,7 +5,8 @@ Run from the project root:  python3 scripts/generate-pages.py
 
 Writes:
   services/*.html, services/<service>/<town>.html  (only pages in COMBOS)
-  locations/*.html, about.html, blog/*.html (from content/blog/*.html)
+  locations/*.html, about.html, contact.html, book-now.html (when Jobber is on),
+  blog/*.html (from content/blog/*.html)
   sitemap.xml (index) + sitemap-*.xml, robots.txt, vercel.json redirects
 And updates the shared header nav, footer, structured data, and internal
 links of the hand-written pages (index, quote, privacy, sms-terms, review).
@@ -25,6 +26,8 @@ from site_data import (
     OLD_LOCATION_SLUGS, OLD_SERVICE_SLUGS, PHONE_DISPLAY, PHONE_E164, PHONE_SCHEMA,
     PRICE_SOURCES, SERVICE_BY_SLUG, SERVICES, TRUST, place_name,
     GA4_ID, HERO_ALT, IMAGE_ALTS, MERGED_INTO, COMBO_TOWNS, BLOG_UNPUBLISHED, BLOCKED_LINK_DOMAINS,
+    JOBBER_ENABLED, JOBBER_EMBED_ID, JOBBER_PUBLIC_FORM_URL, JOBBER_EMBED_FORM_URL,
+    JOBBER_EMBED_CSS, JOBBER_EMBED_JS,
 )
 import hashlib
 
@@ -290,7 +293,7 @@ def ga_snippet():
   <!-- /GA4 -->"""
 
 
-def head(title, desc, path, og_image="/images/hero.jpg", schema="", robots="index, follow", og_type="website"):
+def head(title, desc, path, og_image="/images/hero.jpg", schema="", robots="index, follow", og_type="website", extra_head=""):
     canonical = url(path)
     t, d = esc(title), esc(desc)
     return f"""<!DOCTYPE html>
@@ -326,7 +329,7 @@ def head(title, desc, path, og_image="/images/hero.jpg", schema="", robots="inde
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles.css" />
-</head>
+{extra_head}</head>
 <body class="site-public">"""
 
 
@@ -345,7 +348,27 @@ PHONE_SVG_22 = """<svg viewBox="0 0 24 24" width="22" height="22" fill="currentC
 PHONE_SVG_26 = PHONE_SVG_22.replace('width="22" height="22"', 'width="26" height="26"')
 
 
-def nav():
+def book_online_nav():
+    if not JOBBER_ENABLED:
+        return ""
+    return '        <a href="/book-now" class="btn btn-secondary nav-cta nav-cta-book">Book Online</a>\n'
+
+
+def book_online_hero():
+    if not JOBBER_ENABLED:
+        return ""
+    return '          <a href="/book-now" class="btn btn-outline">Book Online</a>\n'
+
+
+def book_online_quote():
+    if not JOBBER_ENABLED:
+        return ""
+    return f"""        <p class="book-online-cta"><a href="/book-now" class="btn btn-secondary">Book Online</a></p>
+        <p class="call-meta">Send a request online and we&rsquo;ll reach out to confirm.</p>
+"""
+
+
+def nav(quote_href="#quote"):
     return f"""<nav class="nav" id="nav" aria-label="Primary">
         <a href="/">Home</a>
         <a href="/about">About</a>
@@ -355,11 +378,11 @@ def nav():
         <a href="/#faq">FAQ</a>
         <a href="/contact">Contact</a>
         <a href="tel:{PHONE_E164}" class="nav-call">{PHONE_DISPLAY}</a>
-        <a href="#quote" class="btn btn-primary nav-cta">Get a free quote</a>
+{book_online_nav()}        <a href="{quote_href}" class="btn btn-primary nav-cta">Get a free quote</a>
       </nav>"""
 
 
-def header():
+def header(quote_href="#quote"):
     return f"""  <header class="site-header">
     <div class="container header-inner">
       <a href="/" class="logo-link" aria-label="North Columbus Cleaning home">
@@ -375,7 +398,7 @@ def header():
         </button>
       </div>
 
-      {nav()}
+      {nav(quote_href)}
     </div>
   </header>"""
 
@@ -482,6 +505,7 @@ def footer_element():
           <li><a href="/contact">Contact us</a></li>
           <li><a href="/blog">Cleaning guides</a></li>
           <li><a href="/quote">Get a free quote</a></li>
+          {('<li><a href="/book-now">Book Online</a></li>' if JOBBER_ENABLED else '')}
           <li><a href="/#faq">FAQ</a></li>
           <li><a href="/privacy">Privacy policy</a></li>
           <li><a href="/sms-terms">SMS terms</a></li>
@@ -497,10 +521,10 @@ def footer_element():
   </footer>"""
 
 
-def footer():
+def footer(quote_href="#quote"):
     return f"""  {footer_element()}
   <script src="/script.js" defer></script>
-  <div class="sticky-cta" id="sticky-cta" aria-label="Quick actions"><a class="sticky-cta-call" href="tel:{PHONE_E164}">&#128222; Call {PHONE_DISPLAY}</a><a class="sticky-cta-quote" href="#quote">Get a free quote</a></div>
+  <div class="sticky-cta" id="sticky-cta" aria-label="Quick actions"><a class="sticky-cta-call" href="tel:{PHONE_E164}">&#128222; Call {PHONE_DISPLAY}</a><a class="sticky-cta-quote" href="{quote_href}">Get a free quote</a></div>
 </body>
 </html>
 """
@@ -530,7 +554,7 @@ def cta_block(where="", service=None, source="Page"):
           </span>
         </a>
         <p class="call-meta">A real local person answers, Mon&ndash;Sat 7am&ndash;7pm.</p>
-        <ul class="next-steps">
+{book_online_quote()}        <ul class="next-steps">
           <li><strong>1.</strong> Call or send the form</li>
           <li><strong>2.</strong> Get a quote for your space &mdash; nothing is booked until you agree</li>
           <li><strong>3.</strong> Pick a one-time visit or a weekly, biweekly, or monthly schedule</li>
@@ -579,7 +603,7 @@ TRUST_LIST = f"""      <ul class="hero-trust">
 def hero_cta():
     return f"""        <div class="hero-cta">
           <a href="tel:{PHONE_E164}" class="btn btn-primary">Call {PHONE_DISPLAY}</a>
-          <a href="#quote" class="btn btn-outline">Get a free quote</a>
+{book_online_hero()}          <a href="#quote" class="btn btn-outline">Get a free quote</a>
         </div>"""
 
 
@@ -1383,6 +1407,50 @@ def about_page():
 {footer()}"""
 
 
+def book_now_page():
+    path = "/book-now"
+    title = "Book Online | North Columbus Cleaning"
+    desc = (f"Request a cleaning online with North Columbus Cleaning. Send the form and we will "
+            f"reach out to confirm. Or call {PHONE_DISPLAY}.")
+    crumbs = [("/", "Home"), (None, "Book Online")]
+    schema = graph(
+        webpage_node(path, title, desc),
+        breadcrumb_node(path, crumbs),
+    )
+    extra_head = (
+        f'  <link rel="stylesheet" href="{JOBBER_EMBED_CSS}" media="screen" />\n'
+    )
+    return f"""{head(title, desc, path, schema=schema, extra_head=extra_head)}
+{topbar()}
+{header("/quote")}
+
+{breadcrumb(crumbs)}
+
+  <section class="booking-section">
+    <div class="container">
+      <div class="booking-head">
+        <span class="eyebrow">Request a cleaning</span>
+        <h1>Book online</h1>
+        <p>Send a request with the form below. We&rsquo;ll reach out to confirm the details. This is a request, not instant booking.</p>
+      </div>
+
+      <div class="booking-frame">
+        <div id="{JOBBER_EMBED_ID}"></div>
+      </div>
+
+      <p class="booking-fallback">
+        If the form does not load, <a href="{JOBBER_PUBLIC_FORM_URL}" rel="noopener">open the request form</a>
+        or call <a href="tel:{PHONE_E164}">{PHONE_DISPLAY}</a>.
+        You can also <a href="/quote">get a free quote</a> with the short form.
+      </p>
+    </div>
+  </section>
+
+  <script src="{JOBBER_EMBED_JS}" clienthub_id="{JOBBER_EMBED_ID}" form_url="{JOBBER_EMBED_FORM_URL}"></script>
+
+{footer("/quote")}"""
+
+
 def contact_page():
     path = "/contact"
     title = "Contact North Columbus Cleaning | Columbus, OH"
@@ -1691,7 +1759,8 @@ OLD_COMBO_PAIRS = {(s, loc) for s in OLD_SERVICE_SLUGS for loc in OLD_LOCATION_S
 
 
 MANUAL_REDIRECTS = [
-    ("/book-now", "/quote"), ("/apply", "/"), ("/checklist", "/"), ("/onboard", "/"),
+    *([] if JOBBER_ENABLED else [("/book-now", "/quote")]),
+    ("/apply", "/"), ("/checklist", "/"), ("/onboard", "/"),
     ("/onboarding-guide", "/"), ("/manage", "/quote"), ("/login", "/quote"),
 ]
 
@@ -1909,7 +1978,8 @@ def urlset(entries):
 def write_sitemaps(posts):
     maps = {
         "sitemap-pages.xml": [("/", "index.html"), ("/about", "about.html"), ("/contact", "contact.html"), ("/quote", "quote.html"),
-                              ("/privacy", "privacy.html"), ("/sms-terms", "sms-terms.html")],
+                              ("/privacy", "privacy.html"), ("/sms-terms", "sms-terms.html")]
+                             + ([("/book-now", "book-now.html")] if JOBBER_ENABLED else []),
         "sitemap-services.xml": [("/services", "services/index.html")] +
                                 [(f"/services/{s['slug']}", f"services/{s['slug']}.html") for s in SERVICES],
         "sitemap-locations.xml": [("/locations", "locations/index.html")] +
@@ -2000,6 +2070,11 @@ def main():
         out(f"services/{svc}/{loc}.html", combo_page(SERVICE_BY_SLUG[svc], LOCATION_BY_SLUG[loc], c, posts_by_slug))
     out("about.html", about_page())
     out("contact.html", contact_page())
+    if JOBBER_ENABLED:
+        out("book-now.html", book_now_page())
+    elif (ROOT / "book-now.html").exists():
+        (ROOT / "book-now.html").unlink()
+        print("  removed book-now.html (Jobber booking is off)")
     for p in posts:
         out(f"blog/{p['slug']}.html", blog_post(p, posts))
     out("blog/index.html", blog_index(posts))

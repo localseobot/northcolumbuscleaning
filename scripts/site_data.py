@@ -21,6 +21,24 @@ PHONE_DISPLAY = "(614) 352-2588"
 PHONE_SCHEMA = "+1-614-352-2588"
 EMAIL = "admin@northcolumbuscleaning.com"
 
+# Jobber online request form. Flip JOBBER_ENABLED to False and rebuild to
+# hide every Book Online link and send /book-now back to /quote. The short
+# quote forms, callback popup, and /api/lead path stay in place either way.
+JOBBER_ENABLED = True
+JOBBER_CLIENTHUB_ID = "d324bd35-b367-47f9-a06f-9bd00f28fb2f"
+JOBBER_FORM_ID = "2154181"
+JOBBER_EMBED_ID = f"{JOBBER_CLIENTHUB_ID}-{JOBBER_FORM_ID}"
+JOBBER_PUBLIC_FORM_URL = (
+    f"https://clienthub.getjobber.com/hubs/{JOBBER_CLIENTHUB_ID}"
+    f"/public/requests/{JOBBER_FORM_ID}/new"
+)
+JOBBER_EMBED_FORM_URL = (
+    f"https://clienthub.getjobber.com/client_hubs/{JOBBER_CLIENTHUB_ID}"
+    f"/public/work_request/embedded_work_request_form?form_id={JOBBER_FORM_ID}"
+)
+JOBBER_EMBED_CSS = "https://d3ey4dbjkt2f6s.cloudfront.net/assets/external/work_request_embed.css"
+JOBBER_EMBED_JS = "https://d3ey4dbjkt2f6s.cloudfront.net/assets/static_link/work_request_embed_snippet.js"
+
 # Must match the Google Business Profile exactly (name, address, phone).
 BUSINESS = {
     "name": "North Columbus Cleaning",
