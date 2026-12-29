@@ -8,4 +8,10 @@ Allow: /
 Disallow: /dashboard
 Disallow: /api/
 
+# Cleaner recruiting and onboarding. These pages are noindex; keep crawlers off them.
+Disallow: /apply
+Disallow: /checklist
+Disallow: /onboard
+Disallow: /onboarding-guide
+
 Sitemap: https://www.northcolumbuscleaning.com/sitemap.xml

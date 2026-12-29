@@ -362,18 +362,42 @@ Rules the generator enforces:
 - **Retired URLs always redirect:** `redirect_map()` builds them; the QA
   script fails on redirect chains, links to redirected URLs, and broken links.
 
+## Cleaner recruiting and onboarding
+
+These pages are live again so 1099 cleaners can apply and finish paperwork.
+They are `noindex`, disallowed in `robots.txt`, and omitted from the sitemaps.
+The public marketing pages do not link to them.
+
+| URL | What it is |
+|---|---|
+| `/apply` | Public job application. Posts to `/api/apply`. |
+| `/onboard` | Contractor onboarding. Token link `/onboard?t=…`, or email + one-time code. |
+| `/onboarding-guide` | Cleaner guide linked from the invite email and the onboarding page. |
+| `/checklist` | Room-by-room cleaning checklist the guide asks the cleaner to review. |
+
+A cleaner gets the onboarding link from GoHighLevel + this app:
+
+1. The contact must already exist in GHL (from `/apply`, or added by hand).
+2. `GET` or `POST /api/admin/onboard-invite?token=$ADMIN_TOKEN` with
+   `contactId`, `email`, or `phone`. That mints `/onboard?t=<token>`, texts it
+   from the internal cleaner line `(614) 714-3794`, and emails it through
+   Resend. The token lasts 14 days.
+3. The cleaner completes a W-9, signs the contractor agreement, and confirms
+   they reviewed the checklist. Those steps post to `/api/onboarding/w9`,
+   `/api/onboarding/agreement`, and `/api/onboarding/checklist`.
+
+Self-serve on `/onboard` (email + 6-digit code) only works when the contact is
+tagged `onboarding:eligible`. That tag used to be set by `api/provider-sync.js`
+when a provider was added in Booking Koala. That endpoint was deleted on
+September 17, 2026, so new cleaners need an admin invite unless something else
+applies the tag.
+
 ## Still to wind down
 
 Left in place deliberately, because Booking Koala may still be running while
 the old business closes out. Remove once it is disconnected:
 
 - `api/bk-webhook.js` — Booking Koala booking webhook
-- `api/onboarding/*`, `onboard.html`, `checklist.html` — cleaner onboarding.
-  Already unreachable: the pages redirect, and the only thing that granted
-  onboarding eligibility (`api/provider-sync.js`) has been deleted, so no new
-  codes can be issued.
-- `api/apply.js`, `apply.html` — cleaner recruitment. The careers links are
-  gone from the site and `/apply` redirects to the homepage.
 - `api/_lib/email-templates/` — several templates (reminder-24h, review
   request, recurring pitch, reactivation, cancellation winback) now have no
   caller except `/api/admin/email-preview`.
