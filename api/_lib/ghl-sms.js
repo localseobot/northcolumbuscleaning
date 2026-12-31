@@ -6,6 +6,7 @@
 // the office manager and any other system-driven SMS.
 
 import { ghl } from "./ghl.js";
+import { isBuyerPhone } from "./buyer.js";
 
 // Sub-account has two numbers. Customer-facing messages MUST come from the
 // customer line so they match the number the customer sees on the website,
@@ -34,11 +35,15 @@ export const OUTREACH_LINE = process.env.OUTREACH_LINE || INTERNAL_LINE;
  * @returns {Promise<{ok: boolean, contactId?: string, messageId?: string, error?: string}>}
  */
 export async function sendGhlSms({ to, message, firstName, tag, fromNumber }) {
-  if (!process.env.GHL_PIT) {
-    return { ok: false, error: "GHL_PIT not set" };
-  }
   if (!to || !message) {
     return { ok: false, error: "missing to or message" };
+  }
+  // Never text the former lead buyer, whatever BUYER_PHONE still says.
+  if (isBuyerPhone(to)) {
+    return { ok: false, skipped: true, error: "buyer delivery disabled" };
+  }
+  if (!process.env.GHL_PIT) {
+    return { ok: false, error: "GHL_PIT not set" };
   }
 
   try {

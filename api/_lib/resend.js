@@ -16,6 +16,8 @@
 //   - Sends via https://api.resend.com/emails (POST)
 //   - Returns { id } on success, { error } on Resend rejection.
 
+import { isBuyerEmail } from "./buyer.js";
+
 const RESEND_API = "https://api.resend.com/emails";
 
 function getFrom() {
@@ -55,9 +57,13 @@ export async function sendEmail({
   if (!subject) return { skipped: true, reason: "no subject" };
   if (!html && !text) return { skipped: true, reason: "no body" };
 
+  // Never deliver to the former lead buyer, whatever BUYER_EMAIL still says.
+  const recipients = (Array.isArray(to) ? to : [to]).filter((addr) => !isBuyerEmail(addr));
+  if (!recipients.length) return { skipped: true, reason: "buyer delivery disabled" };
+
   const body = {
     from,
-    to: Array.isArray(to) ? to : [to],
+    to: recipients,
     subject,
   };
   const replyTo = getReplyTo();
@@ -72,7 +78,10 @@ export async function sendEmail({
     );
   }
   // Always BCC ops if configured — lets us see real outbound during ramp-up.
-  if (process.env.RESEND_BCC_OPS) body.bcc = [process.env.RESEND_BCC_OPS];
+  // Skip the BCC when it is the former buyer's address.
+  if (process.env.RESEND_BCC_OPS && !isBuyerEmail(process.env.RESEND_BCC_OPS)) {
+    body.bcc = [process.env.RESEND_BCC_OPS];
+  }
 
   const res = await fetch(RESEND_API, {
     method: "POST",

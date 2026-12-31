@@ -99,7 +99,7 @@ export default async function handler(req, res) {
     recorded = await recordLead(lead);
   } catch (e) {
     // Losing the CRM write is bad, but losing the lead is worse. Fall through
-    // to delivery so the buyer still gets the call-back details.
+    // so the owner still gets the call-back details.
     recorded = { ok: false, error: e.message, billable: true };
   }
 

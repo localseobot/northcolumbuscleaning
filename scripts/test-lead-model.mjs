@@ -25,7 +25,7 @@ process.env.LEAD_FLAT_MONTHLY = "200";
 process.env.LEAD_MONTHLY_INCLUDED = "10";
 process.env.BUYER_SECRET = "test-secret-not-a-real-one";
 
-const { priceLeads, getPricing } = await import("../api/_lib/buyer.js");
+const { priceLeads, getPricing, canSignInToDashboard, isBuyerEmail, isBuyerPhone } = await import("../api/_lib/buyer.js");
 const { groupByMonth, outcomeLabel, OUTCOME_KEYS } = await import("../api/_lib/lead-ledger.js");
 const { opportunitySearchQuery, searchOpportunities } = await import("../api/_lib/ghl.js");
 const { signBuyerToken, verifyBuyerToken } = await import("../api/_lib/buyer-token.js");
@@ -366,23 +366,20 @@ function mockRes() {
 
 console.log("\nweekly digest recipients");
 {
-  test("OWNER_EMAIL + BUYER_EMAIL both get a To: copy", () => {
+  test("OWNER_EMAIL gets the digest and BUYER_EMAIL does not", () => {
     const rec = resolveDigestRecipients({
       OWNER_EMAIL: "devyn@localseobot.com",
       BUYER_EMAIL: "contact@allcleansol.com",
     });
     assert.deepEqual(rec, [
       { email: "devyn@localseobot.com", role: "owner" },
-      { email: "contact@allcleansol.com", role: "buyer" },
     ]);
   });
-  test("dedupes when owner and buyer somehow match", () => {
+  test("BUYER_EMAIL alone is not a digest recipient", () => {
     const rec = resolveDigestRecipients({
-      OWNER_EMAIL: "Devyn@LocalSeoBot.com",
-      BUYER_EMAIL: "devyn@localseobot.com",
+      BUYER_EMAIL: "contact@allcleansol.com",
     });
-    assert.equal(rec.length, 1);
-    assert.equal(rec[0].role, "owner");
+    assert.deepEqual(rec, []);
   });
   test("falls back to RESEND_BCC_OPS for the owner copy", () => {
     const rec = resolveDigestRecipients({
@@ -391,10 +388,9 @@ console.log("\nweekly digest recipients");
     });
     assert.deepEqual(rec.map((r) => r.email), [
       "ops@localseobot.com",
-      "contact@allcleansol.com",
     ]);
   });
-  test("DIGEST_EMAILS overrides the default pair", () => {
+  test("DIGEST_EMAILS overrides the default owner copy", () => {
     const rec = resolveDigestRecipients({
       OWNER_EMAIL: "devyn@localseobot.com",
       BUYER_EMAIL: "contact@allcleansol.com",
@@ -405,14 +401,15 @@ console.log("\nweekly digest recipients");
       "extra@localseobot.com",
     ]);
   });
-  test("DIGEST_EMAILS still tags owner and buyer roles", () => {
+  test("DIGEST_EMAILS cannot put the buyer back on the list", () => {
     const rec = resolveDigestRecipients({
       OWNER_EMAIL: "devyn@localseobot.com",
       BUYER_EMAIL: "contact@allcleansol.com",
       DIGEST_EMAILS: "contact@allcleansol.com,devyn@localseobot.com",
     });
-    assert.equal(rec[0].role, "buyer");
-    assert.equal(rec[1].role, "owner");
+    assert.deepEqual(rec, [
+      { email: "devyn@localseobot.com", role: "owner" },
+    ]);
   });
   test("empty env skips the digest", () => {
     assert.deepEqual(resolveDigestRecipients({}), []);
@@ -423,14 +420,39 @@ console.log("\nweekly digest recipients");
       "c@d.com",
     ]);
   });
-  test("buyer subject is customer-facing; owner keeps ops language", () => {
-    assert.equal(
-      digestSubject({ role: "buyer", weekCount: 4, mtdLabel: "$140" }),
-      "Your North Columbus Cleaning leads this week · 4 delivered",
-    );
+  test("owner digest subject keeps ops language", () => {
     assert.equal(
       digestSubject({ role: "owner", weekCount: 4, mtdLabel: "$140" }),
       "Lead week: 4 delivered · $140 MTD",
+    );
+  });
+}
+
+console.log("\nbuyer contact matching");
+{
+  test("buyer email match is case-insensitive", () => {
+    assert.equal(isBuyerEmail("Contact@AllCleanSol.com", { BUYER_EMAIL: "contact@allcleansol.com" }), true);
+    assert.equal(isBuyerEmail("owner@example.com", { BUYER_EMAIL: "contact@allcleansol.com" }), false);
+  });
+  test("buyer phone match ignores formatting", () => {
+    assert.equal(isBuyerPhone("(740) 971-2907", { BUYER_PHONE: "+17409712907" }), true);
+    assert.equal(isBuyerPhone("+16145551212", { BUYER_PHONE: "+17409712907" }), false);
+  });
+  test("the former buyer cannot sign in to the dashboard", () => {
+    assert.equal(
+      canSignInToDashboard("contact@allcleansol.com", {
+        BUYER_EMAIL: "contact@allcleansol.com",
+        OWNER_EMAIL: "devyn@localseobot.com",
+        DASHBOARD_EMAILS: "contact@allcleansol.com",
+      }),
+      false,
+    );
+    assert.equal(
+      canSignInToDashboard("devyn@localseobot.com", {
+        BUYER_EMAIL: "contact@allcleansol.com",
+        OWNER_EMAIL: "devyn@localseobot.com",
+      }),
+      true,
     );
   });
 }
@@ -626,44 +648,157 @@ console.log("\nowner copy of website leads (no live email)");
       }
     }
 
-    await atest("a website lead goes to the buyer and a marked copy to the owner", async () => {
-      setEnv({ OWNER_EMAIL: "owner@example.com", BUYER_EMAIL: "buyer@example.com", BUYER_NAME: "All Clean Sol" });
-      const out = await deliverLead(webLead);
-      assert.deepEqual(sent.map((m) => m.to[0]).sort(), ["buyer@example.com", "owner@example.com"]);
-      const copy = sent.find((m) => m.to[0] === "owner@example.com");
-      const toBuyer = sent.find((m) => m.to[0] === "buyer@example.com");
-      assert.equal(copy.subject, `Copy: ${toBuyer.subject}`);
-      assert.match(copy.html, /Your copy\. This lead was also sent to All Clean Sol\./);
-      assert.doesNotMatch(toBuyer.html, /Your copy/);
-      assert.equal(out.ownerCopy.id, "email_1");
-    });
-
-    await atest("phone leads are not copied", async () => {
-      setEnv({ OWNER_EMAIL: "owner@example.com", BUYER_EMAIL: "buyer@example.com" });
-      await deliverLead({ ...webLead, channel: "phone" });
-      assert.deepEqual(sent.map((m) => m.to[0]), ["buyer@example.com"]);
-    });
-
-    await atest("no duplicate when the owner is also the buyer", async () => {
-      setEnv({ OWNER_EMAIL: "Same@Example.com", BUYER_EMAIL: "same@example.com" });
-      await deliverLead(webLead);
-      assert.deepEqual(sent.map((m) => m.to[0]), ["same@example.com"]);
-    });
-
-    await atest("the owner still gets a copy before any buyer is set up", async () => {
-      setEnv({ OWNER_EMAIL: "owner@example.com" });
+    await atest("a website lead copies the owner and never emails the buyer", async () => {
+      setEnv({
+        OWNER_EMAIL: "owner@example.com",
+        BUYER_EMAIL: "buyer@example.com",
+        BUYER_PHONE: "+17409712907",
+        BUYER_NAME: "All Clean Sol",
+      });
       const out = await deliverLead(webLead);
       assert.deepEqual(sent.map((m) => m.to[0]), ["owner@example.com"]);
-      assert.match(sent[0].html, /No buyer is set up yet/);
+      assert.match(sent[0].subject, /^Copy: New quote request/);
+      assert.match(sent[0].html, /Your copy\./);
+      assert.doesNotMatch(sent[0].html, /also sent to/);
+      assert.doesNotMatch(sent[0].html, /All Clean Sol/);
+      assert.equal(out.ownerCopy.id, "email_1");
+      assert.equal(out.email.skipped, true);
+      assert.equal(out.sms.skipped, true);
+    });
+
+    await atest("phone leads are not copied and are not sent to the buyer", async () => {
+      setEnv({
+        OWNER_EMAIL: "owner@example.com",
+        BUYER_EMAIL: "buyer@example.com",
+        BUYER_PHONE: "+17409712907",
+      });
+      const out = await deliverLead({ ...webLead, channel: "phone" });
+      assert.deepEqual(sent.map((m) => m.to[0]), []);
+      assert.equal(out.email.skipped, true);
+      assert.equal(out.sms.skipped, true);
+      assert.equal(out.ownerCopy.skipped, true);
+    });
+
+    await atest("the owner still gets a copy when buyer env vars are set", async () => {
+      setEnv({ OWNER_EMAIL: "owner@example.com", BUYER_EMAIL: "buyer@example.com" });
+      const out = await deliverLead(webLead);
+      assert.deepEqual(sent.map((m) => m.to[0]), ["owner@example.com"]);
       assert.equal(out.email.skipped, true);
     });
 
-    await atest("no copy when OWNER_EMAIL is unset", async () => {
-      setEnv({ BUYER_EMAIL: "buyer@example.com" });
+    await atest("no copy when OWNER_EMAIL is unset, and the buyer still gets nothing", async () => {
+      setEnv({ BUYER_EMAIL: "buyer@example.com", BUYER_PHONE: "+17409712907" });
       const out = await deliverLead(webLead);
-      assert.deepEqual(sent.map((m) => m.to[0]), ["buyer@example.com"]);
+      assert.deepEqual(sent.map((m) => m.to[0]), []);
       assert.equal(out.ownerCopy.skipped, true);
+      assert.equal(out.email.skipped, true);
       assert.equal(ownerCopyEmail({}), null);
+    });
+  })();
+
+  globalThis.fetch = original;
+  for (const k of KEYS) {
+    if (saved[k] === undefined) delete process.env[k];
+    else process.env[k] = saved[k];
+  }
+}
+
+console.log("\nbuyer send guards (no live email or SMS)");
+{
+  const { sendEmail } = await import("../api/_lib/resend.js");
+  const { sendGhlSms } = await import("../api/_lib/ghl-sms.js");
+  const buyerLink = (await import("../api/admin/buyer-link.js")).default;
+  const buyerLogin = (await import("../api/buyer/login.js")).default;
+  const saved = {};
+  const KEYS = [
+    "RESEND_API_KEY",
+    "RESEND_FROM",
+    "BUYER_EMAIL",
+    "BUYER_PHONE",
+    "OWNER_EMAIL",
+    "ADMIN_TOKEN",
+    "GHL_PIT",
+    "RESEND_BCC_OPS",
+  ];
+  for (const k of KEYS) saved[k] = process.env[k];
+  const original = globalThis.fetch;
+  const calls = [];
+  globalThis.fetch = async (url, init = {}) => {
+    calls.push({ url: String(url), body: init.body ? JSON.parse(init.body) : null });
+    return new Response(JSON.stringify({ id: "email_1" }), {
+      status: 200,
+      headers: { "content-type": "application/json" },
+    });
+  };
+
+  await (async () => {
+    async function atest(name, fn) {
+      try {
+        calls.length = 0;
+        await fn();
+        passed++;
+        console.log(`  ok   ${name}`);
+      } catch (e) {
+        process.exitCode = 1;
+        console.error(`  FAIL ${name}\n       ${e.message}`);
+      }
+    }
+
+    process.env.RESEND_API_KEY = "re_test";
+    process.env.RESEND_FROM = "NCC <hello@example.com>";
+    process.env.BUYER_EMAIL = "contact@allcleansol.com";
+    process.env.BUYER_PHONE = "+17409712907";
+    process.env.OWNER_EMAIL = "owner@example.com";
+    process.env.GHL_PIT = "test-token";
+
+    await atest("sendEmail refuses the buyer address", async () => {
+      const out = await sendEmail({
+        to: "Contact@AllCleanSol.com",
+        subject: "Lead",
+        html: "<p>hi</p>",
+      });
+      assert.equal(out.skipped, true);
+      assert.equal(out.reason, "buyer delivery disabled");
+      assert.equal(calls.length, 0);
+    });
+
+    await atest("sendEmail still delivers to the owner", async () => {
+      const out = await sendEmail({
+        to: "owner@example.com",
+        subject: "Copy: New quote request",
+        html: "<p>hi</p>",
+      });
+      assert.equal(out.id, "email_1");
+      assert.equal(calls.length, 1);
+      assert.deepEqual(calls[0].body.to, ["owner@example.com"]);
+    });
+
+    await atest("sendGhlSms refuses the buyer phone", async () => {
+      const out = await sendGhlSms({
+        to: "(740) 971-2907",
+        message: "NEW LEAD",
+      });
+      assert.equal(out.skipped, true);
+      assert.equal(out.error, "buyer delivery disabled");
+      assert.equal(calls.length, 0);
+    });
+
+    await atest("buyer-link send=1 does not email the buyer", async () => {
+      process.env.ADMIN_TOKEN = "admin-test";
+      const res = mockRes();
+      await buyerLink({ method: "GET", query: { token: "admin-test", send: "1" }, headers: {} }, res);
+      assert.equal(res.statusCode, 200);
+      assert.equal(res.body.emailed.skipped, true);
+      assert.equal(res.body.emailed.reason, "buyer delivery disabled");
+      assert.equal(calls.length, 0);
+    });
+
+    await atest("dashboard login does not email the buyer", async () => {
+      const res = mockRes();
+      await buyerLogin(mockReq("POST", { email: "contact@allcleansol.com" }), res);
+      assert.equal(res.statusCode, 200);
+      assert.equal(res.body.ok, true);
+      assert.equal(calls.length, 0);
     });
   })();
 

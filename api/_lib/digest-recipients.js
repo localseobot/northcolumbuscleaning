@@ -3,15 +3,19 @@
 // Default recipients (no DIGEST_EMAILS needed):
 //   OWNER_EMAIL   Owner / ops copy. Documented go-live: devyn@localseobot.com
 //                 Falls back to RESEND_BCC_OPS if OWNER_EMAIL is unset.
-//   BUYER_EMAIL   Buyer copy. Confirmed: contact@allcleansol.com
+//
+// The former lead buyer is never a digest recipient, even if BUYER_EMAIL is
+// still set or listed in DIGEST_EMAILS.
 //
 // Optional:
 //   DIGEST_EMAILS Comma-separated override. When set, this list is used
-//                 instead of OWNER_EMAIL + BUYER_EMAIL. Roles are still
-//                 inferred when an address matches those env vars.
+//                 instead of OWNER_EMAIL. Roles are still inferred when an
+//                 address matches OWNER_EMAIL.
 //
 // Addresses are de-duplicated case-insensitively. Each recipient is sent
-// as To: (never buyer-on-BCC-only) so Resend delivers a real inbox copy.
+// as To: so Resend delivers a real inbox copy.
+
+import { isBuyerEmail } from "./buyer.js";
 
 function trimEmail(value) {
   return String(value || "").trim();
@@ -30,11 +34,10 @@ export function parseEmailList(raw) {
 
 /**
  * @param {NodeJS.ProcessEnv} [env]
- * @returns {{ email: string, role: "owner" | "buyer" | "digest" }[]}
+ * @returns {{ email: string, role: "owner" | "digest" }[]}
  */
 export function resolveDigestRecipients(env = process.env) {
   const owner = trimEmail(env.OWNER_EMAIL || env.RESEND_BCC_OPS);
-  const buyer = trimEmail(env.BUYER_EMAIL);
   const override = parseEmailList(env.DIGEST_EMAILS);
   const seen = new Set();
   const recipients = [];
@@ -42,6 +45,7 @@ export function resolveDigestRecipients(env = process.env) {
   function add(email, role) {
     const key = normalizeEmail(email);
     if (!key || seen.has(key)) return;
+    if (isBuyerEmail(email, env)) return;
     seen.add(key);
     recipients.push({ email: trimEmail(email), role });
   }
@@ -49,7 +53,6 @@ export function resolveDigestRecipients(env = process.env) {
   function roleFor(email) {
     const key = normalizeEmail(email);
     if (owner && key === normalizeEmail(owner)) return "owner";
-    if (buyer && key === normalizeEmail(buyer)) return "buyer";
     return "digest";
   }
 
@@ -59,7 +62,6 @@ export function resolveDigestRecipients(env = process.env) {
   }
 
   if (owner) add(owner, "owner");
-  if (buyer) add(buyer, "buyer");
   return recipients;
 }
 
