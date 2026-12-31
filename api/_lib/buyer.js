@@ -40,6 +40,24 @@ export function getBuyer() {
   };
 }
 
+function digitsOnly(value) {
+  return String(value || "").replace(/\D/g, "");
+}
+
+/** True when `value` is the former lead buyer's email, ignoring case. */
+export function isBuyerEmail(value, source = process.env) {
+  const buyer = String(source.BUYER_EMAIL || "").trim().toLowerCase();
+  const email = String(value || "").trim().toLowerCase();
+  return Boolean(buyer && email && buyer === email);
+}
+
+/** True when `value` is the former lead buyer's phone (last 10 digits). */
+export function isBuyerPhone(value, source = process.env) {
+  const buyer = digitsOnly(source.BUYER_PHONE).slice(-10);
+  const phone = digitsOnly(value).slice(-10);
+  return buyer.length === 10 && phone.length === 10 && buyer === phone;
+}
+
 /**
  * Current billing arrangement. `mode` drives what the dashboard shows and how
  * `priceLeads()` totals a month.
@@ -107,19 +125,19 @@ export function priceLeads(leads, pricing = getPricing()) {
 
 export function dashboardLoginEmails(source = process.env) {
   const raw = [
-    source.BUYER_EMAIL,
     source.OWNER_EMAIL,
     ...String(source.DASHBOARD_EMAILS || "").split(/[,;]+/),
   ];
   const seen = new Set();
   for (const v of raw) {
     const e = String(v || "").trim().toLowerCase();
-    if (e.includes("@")) seen.add(e);
+    if (e.includes("@") && !isBuyerEmail(e, source)) seen.add(e);
   }
   return [...seen];
 }
 
 export function canSignInToDashboard(email, source = process.env) {
   const e = String(email || "").trim().toLowerCase();
+  if (isBuyerEmail(e, source)) return false;
   return e.length > 0 && dashboardLoginEmails(source).includes(e);
 }

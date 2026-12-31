@@ -82,7 +82,7 @@ export default async function handler(req, res) {
   if (!recipients.length) {
     return res.status(200).json({
       ok: true,
-      skipped: "no digest recipients (set OWNER_EMAIL and BUYER_EMAIL)",
+      skipped: "no digest recipients (set OWNER_EMAIL)",
     });
   }
 
