@@ -35,7 +35,7 @@
     .ob-collapsed .ob-body { display: none; }
     .field { margin-bottom: var(--space-3); }
     .field label { display:block; font-weight:900; font-size:12px; letter-spacing:1px; text-transform:uppercase; color:var(--charcoal); margin-bottom:6px; }
-    .field input[type=text], .field input[type=email], .field input[type=tel], .field select, .field textarea {
+    .field input[type=text], .field input[type=email], .field input[type=tel], .field input[type=date], .field select, .field textarea {
       width:100%; padding:11px 13px; border:1px solid var(--light-gray); border-radius:var(--radius-sm);
       font-size:16px; font-family:inherit; background:#fff; color:var(--charcoal);
     }
@@ -129,10 +129,11 @@
 
       <div id="ob-main" hidden>
         <h1 id="ob-greeting">Welcome</h1>
-        <p class="lead">Complete the three steps below to finish onboarding. You can do them in any order, and you can come back to this link if you need to finish later.</p>
+        <p class="lead">Complete the four steps below to finish onboarding. You can do them in any order, and you can come back to this link if you need to finish later.</p>
 
         <div class="ob-progress" id="ob-progress">
           <div class="ob-pill" data-pill="w9">W-9</div>
+          <div class="ob-pill" data-pill="coi">Insurance</div>
           <div class="ob-pill" data-pill="agreement">Agreement</div>
           <div class="ob-pill" data-pill="checklist">Review</div>
         </div>
@@ -195,9 +196,35 @@
           </div>
         </div>
 
+        <!-- Certificate of insurance -->
+        <div class="ob-card" id="card-coi">
+          <h2>2. Certificate of insurance</h2>
+          <span class="ob-status pending" id="status-coi">Required</span>
+          <div class="ob-body" id="body-coi">
+            <p class="field-hint" style="margin:10px 0 16px">You must carry your own general liability insurance. Upload a current certificate of insurance (PDF or photo) before you can take jobs.</p>
+            <form id="coi-upload-form">
+              <div class="field">
+                <label for="coi-insurer">Insurer name</label>
+                <input type="text" id="coi-insurer" required />
+              </div>
+              <div class="field">
+                <label for="coi-expiration">Policy expiration date</label>
+                <input type="date" id="coi-expiration" required />
+              </div>
+              <div class="field">
+                <label for="coi-file">Upload your certificate of insurance (PDF or photo)</label>
+                <input type="file" id="coi-file" accept=".pdf,image/png,image/jpeg,image/webp,application/pdf" />
+                <p class="field-hint">We'll check that the file looks like a certificate of insurance.</p>
+              </div>
+              <button type="submit" class="btn btn-primary" style="width:100%">Upload certificate</button>
+              <p class="ob-msg" id="coi-upload-msg" aria-live="polite"></p>
+            </form>
+          </div>
+        </div>
+
         <!-- Agreement -->
         <div class="ob-card" id="card-agreement">
-          <h2>2. Contractor agreement</h2>
+          <h2>3. Contractor agreement</h2>
           <span class="ob-status pending" id="status-agreement">Required</span>
           <div class="ob-body" id="body-agreement">
             <p class="field-hint" style="margin:10px 0 12px">Please read the agreement, then sign below.</p>
@@ -223,7 +250,7 @@
 
         <!-- Checklist / review -->
         <div class="ob-card" id="card-checklist">
-          <h2>3. Review onboarding &amp; checklist</h2>
+          <h2>4. Review onboarding &amp; checklist</h2>
           <span class="ob-status pending" id="status-checklist">Required</span>
           <div class="ob-body" id="body-checklist">
             <p style="margin:10px 0 14px"><a href="/onboarding-guide" target="_blank" rel="noopener" class="guide-link">📖 Open the full onboarding guide ↗</a></p>
@@ -387,8 +414,8 @@
     }
 
     function refreshAll() {
-      ['w9', 'agreement', 'checklist'].forEach(renderTaskStatus);
-      var allDone = STATE.tasks.w9 && STATE.tasks.agreement && STATE.tasks.checklist;
+      ['w9', 'coi', 'agreement', 'checklist'].forEach(renderTaskStatus);
+      var allDone = STATE.tasks.w9 && STATE.tasks.coi && STATE.tasks.agreement && STATE.tasks.checklist;
       document.getElementById('ob-done-banner').hidden = !allDone;
       if (allDone) document.getElementById('ob-done-banner').scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
@@ -494,6 +521,32 @@
         if (!r.ok) return msg(m, r.data.error || 'Something went wrong.', 'err');
         STATE.tasks.w9 = true; msg(m, 'W-9 received ✓', 'ok'); refreshAll();
       }).catch(function () { btn.disabled = false; btn.textContent = 'Upload W-9'; msg(m, 'Could not read or upload that file.', 'err'); });
+    });
+
+    // ── Submit: certificate of insurance ──
+    document.getElementById('coi-upload-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var m = document.getElementById('coi-upload-msg');
+      var insurer = document.getElementById('coi-insurer').value.trim();
+      var expiration = document.getElementById('coi-expiration').value;
+      var file = document.getElementById('coi-file').files[0];
+      if (!insurer) return msg(m, 'Please enter the insurer name.', 'err');
+      if (!expiration) return msg(m, 'Please enter the policy expiration date.', 'err');
+      if (!file) return msg(m, 'Please choose a file.', 'err');
+      var btn = this.querySelector('button[type=submit]');
+      btn.disabled = true; btn.textContent = 'Uploading…'; msg(m, 'Checking your certificate…');
+      readFileForUpload(file).then(function (f) {
+        return post('/api/onboarding/coi', {
+          fileBase64: f.base64,
+          fileType: f.type,
+          insurerName: insurer,
+          expirationDate: expiration
+        });
+      }).then(function (r) {
+        btn.disabled = false; btn.textContent = 'Upload certificate';
+        if (!r.ok) return msg(m, r.data.error || 'Something went wrong.', 'err');
+        STATE.tasks.coi = true; msg(m, 'Certificate received ✓', 'ok'); refreshAll();
+      }).catch(function () { btn.disabled = false; btn.textContent = 'Upload certificate'; msg(m, 'Could not read or upload that file.', 'err'); });
     });
 
     // ── Submit: agreement ──

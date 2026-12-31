@@ -14,6 +14,47 @@ export const CONTACT_ONBOARDING_CHECKLIST_DONE = "dRuXeY0Pjy3S1iGZB5rU";
 export const CONTACT_ONBOARDING_COMPLETE = "KOhD0wihh05dK1MqAQ48";
 export const CONTACT_SSN_EIN_VERIFIED = "j9zAdrMNrOTOf23bTtwS";
 
+// COI fields are resolved at runtime by field key (see onboarding-coi-fields.js)
+// so a fresh GHL location can create them without a code change. Optional env
+// overrides exist if the IDs are already known:
+//   GHL_FIELD_ONBOARDING_COI_DONE
+//   GHL_FIELD_COI_DRIVE_LINK
+//   GHL_FIELD_COI_INSURER_NAME
+//   GHL_FIELD_COI_POLICY_EXPIRATION
+//   GHL_FIELD_COI_VERIFIED
+export const COI_FIELD_SPECS = [
+  {
+    slot: "done",
+    name: "Onboarding COI Done",
+    fieldKey: "onboarding_coi_done",
+    env: "GHL_FIELD_ONBOARDING_COI_DONE",
+  },
+  {
+    slot: "driveLink",
+    name: "COI Drive Link",
+    fieldKey: "coi_drive_link",
+    env: "GHL_FIELD_COI_DRIVE_LINK",
+  },
+  {
+    slot: "insurer",
+    name: "COI Insurer Name",
+    fieldKey: "coi_insurer_name",
+    env: "GHL_FIELD_COI_INSURER_NAME",
+  },
+  {
+    slot: "expiration",
+    name: "COI Policy Expiration",
+    fieldKey: "coi_policy_expiration",
+    env: "GHL_FIELD_COI_POLICY_EXPIRATION",
+  },
+  {
+    slot: "verified",
+    name: "COI Verified",
+    fieldKey: "coi_verified",
+    env: "GHL_FIELD_COI_VERIFIED",
+  },
+];
+
 // ── Drive links (TEXT, webViewLink) ────────────────────────────────────────
 export const CONTACT_W9_DRIVE_LINK = "qrCUwCMdiin1J6BR4Jei";
 export const CONTACT_AGREEMENT_DRIVE_LINK = "Gj2tlATMn2pmeuX7cCqT";
@@ -52,4 +93,40 @@ export function readContactField(contact, fieldId) {
   if (!hit) return null;
   const v = hit.value ?? hit.field_value ?? hit.fieldValue;
   return v === undefined ? null : v;
+}
+
+// Match a custom field by GHL fieldKey ("contact.foo" or "foo") or by name.
+export function readContactFieldByKey(contact, fieldKey) {
+  if (!fieldKey) return null;
+  const arr = contact?.customFields || contact?.customField || [];
+  if (!Array.isArray(arr)) return null;
+  const want = String(fieldKey).replace(/^contact\./, "");
+  const hit = arr.find((f) => {
+    if (!f) return false;
+    const key = String(f.key || f.fieldKey || "").replace(/^contact\./, "");
+    return key === want || f.id === fieldKey;
+  });
+  if (!hit) return null;
+  const v = hit.value ?? hit.field_value ?? hit.fieldValue;
+  return v === undefined ? null : v;
+}
+
+export function contactHasCoiOnFile(contact, fieldIds = {}) {
+  if (fieldIds.done && isYes(readContactField(contact, fieldIds.done))) return true;
+  return isYes(readContactFieldByKey(contact, "onboarding_coi_done"));
+}
+
+export function missingOnboardingTasks(contact, { coiDone } = {}) {
+  const missing = [];
+  if (!isYes(readContactField(contact, CONTACT_ONBOARDING_W9_DONE))) missing.push("w9");
+  const coi =
+    typeof coiDone === "boolean" ? coiDone : contactHasCoiOnFile(contact);
+  if (!coi) missing.push("coi");
+  if (!isYes(readContactField(contact, CONTACT_ONBOARDING_AGREEMENT_DONE))) {
+    missing.push("agreement");
+  }
+  if (!isYes(readContactField(contact, CONTACT_ONBOARDING_CHECKLIST_DONE))) {
+    missing.push("checklist");
+  }
+  return missing;
 }

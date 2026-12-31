@@ -9,6 +9,7 @@
 //   GDRIVE_SHARED_DRIVE_ID      the Shared Drive id (driveId)
 //   GDRIVE_RESUME_FOLDER_ID     target folder for resumes
 //   GDRIVE_W9_FOLDER_ID         target folder for W-9s
+//   GDRIVE_COI_FOLDER_ID        target folder for certificates of insurance
 //   GDRIVE_AGREEMENT_FOLDER_ID  target folder for signed agreements
 //
 // No-ops gracefully (returns { skipped }) when Drive isn't configured, so the

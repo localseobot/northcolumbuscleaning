@@ -6,7 +6,7 @@
 // review AGREEMENT_TEXT before relying on it. Bump AGREEMENT_VERSION whenever
 // the text changes so signed PDFs record which version was accepted.
 
-export const AGREEMENT_VERSION = "2026-06-v2";
+export const AGREEMENT_VERSION = "2026-12-v1";
 export const AGREEMENT_TITLE = "Independent Contractor Agreement";
 
 export const AGREEMENT_TEXT = `This Independent Contractor Agreement ("Agreement") is entered into between North Columbus Cleaning LLC ("Company") and the undersigned contractor ("Contractor") as of the date of signature below.
@@ -25,13 +25,15 @@ export const AGREEMENT_TEXT = `This Independent Contractor Agreement ("Agreement
 
 7. BACKGROUND AND ELIGIBILITY. Contractor represents that they are legally authorized to work and to provide the services, and consents to reasonable background screening as permitted by law.
 
-8. INSURANCE AND LIABILITY. Contractor is responsible for damage or loss caused by Contractor's negligence or willful misconduct. Contractor agrees to promptly report any incident, breakage, or client concern to Company.
+8. INSURANCE AND LIABILITY. Contractor must carry and maintain, at Contractor's own expense, general liability insurance covering the cleaning services Contractor performs. Before accepting assignments, Contractor must provide Company with a current certificate of insurance. Contractor must keep that insurance current for as long as Contractor accepts assignments, and must provide a renewal certificate or updated certificate of insurance when the policy renews or whenever Company requests it. Contractor is responsible for damage or loss caused by Contractor's negligence or willful misconduct. Contractor agrees to promptly report any incident, breakage, or client concern to Company.
 
-9. TERM AND TERMINATION. Either party may terminate this Agreement at any time, with or without cause, upon written notice. Sections relating to confidentiality, non-solicitation, and payment for completed work survive termination.
+9. CLIENT CANCELLATIONS. If a client cancels an assignment within twenty-four (24) hours of the scheduled start, the client is charged a $50 cancellation fee unless the cancellation is due to an extreme circumstance outside the client's control. Company will pass that $50 fee to Contractor once Company receives it from the client.
 
-10. INDEMNIFICATION. Contractor agrees to indemnify and hold Company harmless from claims arising out of Contractor's negligence, willful misconduct, or breach of this Agreement.
+10. TERM AND TERMINATION. Either party may terminate this Agreement at any time, with or without cause, upon written notice. Sections relating to confidentiality, non-solicitation, and payment for completed work survive termination.
 
-11. ENTIRE AGREEMENT. This Agreement is the entire agreement between the parties regarding its subject matter and may be amended only in writing. It is governed by the laws of the State of Ohio.
+11. INDEMNIFICATION. Contractor agrees to indemnify and hold Company harmless from claims arising out of Contractor's negligence, willful misconduct, or breach of this Agreement.
+
+12. ENTIRE AGREEMENT. This Agreement is the entire agreement between the parties regarding its subject matter and may be amended only in writing. It is governed by the laws of the State of Ohio.
 
 By signing below, Contractor acknowledges that they have read, understood, and agree to be bound by this Agreement, and that signing electronically has the same legal effect as a handwritten signature.`;
 
@@ -52,6 +54,10 @@ export const ONBOARDING_DOC_SECTIONS = [
     body: "You are responsible for providing your own cleaning supplies and equipment (vacuum, mop, cloths, and professional-grade products) for every job, at your own expense. Choose products suited to each home so you can meet our standards.",
   },
   {
+    heading: "Insurance",
+    body: "You must carry and maintain your own general liability insurance at your own expense. Upload a current certificate of insurance before accepting assignments, keep the policy current, and send a renewal or updated certificate when the policy renews or when we ask.",
+  },
+  {
     heading: "Professionalism",
     body: "Arrive within the scheduled window, in clean attire. Be courteous and respectful in every home. Never touch valuables, mail, or personal documents. If something is broken or a client raises a concern, report it to the office immediately — do not leave it unaddressed.",
   },
@@ -61,7 +67,7 @@ export const ONBOARDING_DOC_SECTIONS = [
   },
   {
     heading: "Scheduling & communication",
-    body: "Accept or decline jobs promptly. If you must cancel, give as much notice as possible so we can cover the client. Keep your phone reachable during your scheduled window.",
+    body: "Accept or decline jobs promptly. If you must cancel, give as much notice as possible so we can cover the client. Keep your phone reachable during your scheduled window. If a client cancels within 24 hours, the client is charged a $50 fee unless the cancellation is due to an extreme circumstance outside their control; that fee is passed to you once the Company receives it.",
   },
   {
     heading: "Getting paid",
@@ -73,6 +79,7 @@ export const ONBOARDING_DOC_SECTIONS = [
 export const REVIEW_CHECKLIST = [
   "I have reviewed the room-by-room cleaning checklist for each service tier.",
   "I will provide my own cleaning supplies and equipment for every job.",
+  "I will carry my own general liability insurance and keep a current certificate of insurance on file.",
   "I understand I'm paid by the job on Wednesday of the week after the work is completed.",
   "I know how to set up direct deposit — connect my bank via Stripe in the Booking Koala for Providers app.",
   "I understand the professionalism and client-conduct expectations.",

@@ -12,7 +12,9 @@ import {
   CONTACT_ONBOARDING_COMPLETE,
   readContactField,
   isYes,
+  contactHasCoiOnFile,
 } from "../_lib/onboarding-fields.js";
+import { resolveCoiFieldIds } from "../_lib/onboarding-coi-fields.js";
 import {
   AGREEMENT_TEXT,
   AGREEMENT_TITLE,
@@ -45,6 +47,13 @@ export default async function handler(req, res) {
     .filter(Boolean)
     .join(", ");
 
+  let coiIds = {};
+  try {
+    coiIds = await resolveCoiFieldIds();
+  } catch (_) {
+    /* state still loads; COI stays pending until fields exist */
+  }
+
   return res.status(200).json({
     ok: true,
     contact: {
@@ -54,6 +63,7 @@ export default async function handler(req, res) {
     },
     tasks: {
       w9: isYes(readContactField(contact, CONTACT_ONBOARDING_W9_DONE)),
+      coi: contactHasCoiOnFile(contact, coiIds),
       agreement: isYes(readContactField(contact, CONTACT_ONBOARDING_AGREEMENT_DONE)),
       checklist: isYes(readContactField(contact, CONTACT_ONBOARDING_CHECKLIST_DONE)),
       complete: isYes(readContactField(contact, CONTACT_ONBOARDING_COMPLETE)),

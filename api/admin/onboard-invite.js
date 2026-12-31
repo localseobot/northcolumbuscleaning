@@ -122,7 +122,7 @@ export default async function handler(req, res) {
       firstName: contact.firstName,
       fromNumber: INTERNAL_LINE,
       tag: "onboarding:invited",
-      message: `Hi ${firstName}, welcome to North Columbus Cleaning! Complete your onboarding here (W-9, contractor agreement, and a quick review): ${link}`,
+      message: `Hi ${firstName}, welcome to North Columbus Cleaning! Complete your onboarding here (W-9, certificate of insurance, contractor agreement, and a quick review): ${link}`,
     });
     result.sms = smsRes.ok ? "sent" : smsRes.error;
   } else {
@@ -137,6 +137,7 @@ export default async function handler(req, res) {
         <p>You're almost ready to start taking jobs. Please complete your onboarding — it takes just a few minutes:</p>
         <ul>
           <li>Fill out or upload your <strong>W-9</strong></li>
+          <li>Upload a current <strong>certificate of insurance</strong></li>
           <li>Sign the <strong>contractor agreement</strong></li>
           <li>Review our <strong>onboarding document &amp; checklist</strong></li>
         </ul>

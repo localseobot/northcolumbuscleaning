@@ -110,6 +110,99 @@ export async function verifyW9Tin(bytes, mimeType) {
   };
 }
 
+const COI_PROMPT = [
+  "You are verifying a certificate of insurance (COI) that a cleaning",
+  "contractor uploaded. Confirm the document appears to be a certificate of",
+  "insurance or declarations page showing general liability coverage.",
+  "If an insurer name or policy expiration date is visible, include them.",
+  "",
+  "Respond with ONLY a compact JSON object, no prose, of the exact shape:",
+  '{"isCoi": boolean, "hasGeneralLiability": boolean, "insurerName": string|null, "expirationDate": string|null, "notes": string}',
+  "",
+  "expirationDate must be YYYY-MM-DD when present. Keep notes short.",
+].join("\n");
+
+/**
+ * @param {Buffer|Uint8Array} bytes
+ * @param {string} mimeType
+ * @returns {Promise<{ok: boolean, isCoi?: boolean, hasGeneralLiability?: boolean, insurerName?: string|null, expirationDate?: string|null, notes?: string, error?: string}>}
+ */
+export async function verifyCoiDocument(bytes, mimeType) {
+  const key = process.env.ANTHROPIC_API_KEY;
+  if (!key) return { ok: false, error: "ANTHROPIC_API_KEY not set" };
+  if (!bytes) return { ok: false, error: "no document bytes" };
+
+  const base64 = Buffer.from(bytes).toString("base64");
+  const isPdf = (mimeType || "").includes("pdf");
+  const sourceBlock = isPdf
+    ? {
+        type: "document",
+        source: { type: "base64", media_type: "application/pdf", data: base64 },
+      }
+    : {
+        type: "image",
+        source: {
+          type: "base64",
+          media_type: mimeType || "image/jpeg",
+          data: base64,
+        },
+      };
+
+  let res;
+  try {
+    res = await fetch(API_URL, {
+      method: "POST",
+      headers: {
+        "x-api-key": key,
+        "anthropic-version": "2023-06-01",
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({
+        model: process.env.ANTHROPIC_MODEL || DEFAULT_MODEL,
+        max_tokens: 300,
+        messages: [
+          {
+            role: "user",
+            content: [sourceBlock, { type: "text", text: COI_PROMPT }],
+          },
+        ],
+      }),
+    });
+  } catch (e) {
+    return { ok: false, error: e.message };
+  }
+
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    return {
+      ok: false,
+      error: data?.error?.message || `Anthropic ${res.status}`,
+    };
+  }
+
+  const text = (data?.content || [])
+    .filter((b) => b.type === "text")
+    .map((b) => b.text)
+    .join("")
+    .trim();
+
+  const parsed = extractJson(text);
+  if (!parsed) {
+    return { ok: false, error: "could not parse model response" };
+  }
+
+  return {
+    ok: true,
+    isCoi: Boolean(parsed.isCoi),
+    hasGeneralLiability: Boolean(parsed.hasGeneralLiability),
+    insurerName:
+      typeof parsed.insurerName === "string" ? parsed.insurerName.slice(0, 120) : null,
+    expirationDate:
+      typeof parsed.expirationDate === "string" ? parsed.expirationDate.slice(0, 10) : null,
+    notes: typeof parsed.notes === "string" ? parsed.notes.slice(0, 300) : "",
+  };
+}
+
 function extractJson(text) {
   if (!text) return null;
   // Model is told to return bare JSON, but tolerate code fences / stray prose.
