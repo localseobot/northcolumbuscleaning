@@ -132,6 +132,8 @@ def webp_for(src):
 
 CARD_SIZES = "(max-width: 720px) 100vw, 400px"
 HERO_SIZES = "(max-width: 900px) 100vw, 560px"
+# The homepage gallery is two photos across on phones, so each is half width.
+GALLERY_SIZES = "(max-width: 720px) 50vw, 400px"
 
 
 def webp_source(src, sizes=CARD_SIZES):
@@ -1825,7 +1827,9 @@ def picture_static(page):
 def refresh_sources(page):
     """Rewrite the WebP <source> in front of each photo to the current format."""
     def sub(m):
-        return (webp_source("/" + m.group(2).lstrip("/")) or m.group(1)) + m.group(0)[len(m.group(1)):]
+        src = "/" + m.group(2).lstrip("/")
+        sizes = GALLERY_SIZES if src.startswith("/images/gallery-") else CARD_SIZES
+        return (webp_source(src, sizes) or m.group(1)) + m.group(0)[len(m.group(1)):]
     return re.sub(r'(<source [^>]*type="image/webp" />)<img src="([^"]+\.jpe?g)"', sub, page)
 
 
