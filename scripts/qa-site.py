@@ -53,11 +53,11 @@ def file_to_path(f):
 cfg = json.loads((ROOT / "vercel.json").read_text())
 redirects = {r["source"]: r["destination"] for r in cfg["redirects"] if "has" not in r}
 
-# Redirect sanity: no chains, every destination is a real page.
+# Redirect sanity: no chains, every destination is a real page or file.
 for src, dst in redirects.items():
     if dst in redirects:
         err(f"redirect chain: {src} -> {dst} -> {redirects[dst]}")
-    if not path_to_file(dst):
+    if not path_to_file(dst) and not (ROOT / dst.lstrip("/")).is_file():
         err(f"redirect target missing: {src} -> {dst}")
     if path_to_file(src) and src != "/":
         warn(f"redirected URL still has a file (never served; safe to delete): {src}")
