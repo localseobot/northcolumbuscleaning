@@ -80,19 +80,44 @@ HERO_ALT = "Clean kitchen with breakfast bar and stainless appliances"
 # What each photo actually shows. One description per photo, used wherever
 # it appears; update it here if a photo file is swapped.
 IMAGE_ALTS = {
-    "/images/hero.jpg": HERO_ALT,
-    "/images/gallery-01.jpg": "Clean kitchen with white cabinets, gray subway tile, and a glass-top stove",
-    "/images/gallery-02.jpg": "Walk-in shower with white wall tile, a glass door, and a diamond-tile floor",
-    "/images/gallery-03.jpg": "White shaker-cabinet kitchen with stainless appliances and a sink under the window",
-    "/images/gallery-04.jpg": "Bathroom with a stone-tile tub, glass doors, and a granite vanity",
-    "/images/gallery-05.jpg": "Spotless white bathtub with a white tile surround",
-    "/images/gallery-06.jpg": "Double-sink bathroom vanity with a gray countertop and black-framed mirror",
-    "/images/gallery-07.jpg": "Living room with a dark leather sectional, white coffee tables, and clean tile floor",
-    "/images/gallery-08.jpg": "Bathroom with a soaking tub under a glass-block window and a separate glass shower",
-    "/images/gallery-09.jpg": "White walk-in shower with a sliding glass door and dark wood floor",
-    "/images/gallery-10.jpg": "Bedroom with fresh white bedding, a ceiling fan, and dark wood floors",
-    "/images/gallery-11.jpg": "Empty room with polished hardwood floors and white sliding barn doors",
+    "/images/clean-kitchen-breakfast-bar.jpg": HERO_ALT,
+    "/images/clean-white-kitchen-gray-tile-backsplash.jpg": "Clean kitchen with white cabinets, gray subway tile, and a glass-top stove",
+    "/images/clean-tile-walk-in-shower.jpg": "Walk-in shower with white wall tile, a glass door, and a diamond-tile floor",
+    "/images/clean-white-shaker-kitchen.jpg": "White shaker-cabinet kitchen with stainless appliances and a sink under the window",
+    "/images/clean-bathroom-stone-tile-tub.jpg": "Bathroom with a stone-tile tub, glass doors, and a granite vanity",
+    "/images/clean-white-bathtub.jpg": "Spotless white bathtub with a white tile surround",
+    "/images/clean-double-sink-bathroom-vanity.jpg": "Double-sink bathroom vanity with a gray countertop and black-framed mirror",
+    "/images/clean-living-room-leather-sectional.jpg": "Living room with a dark leather sectional, white coffee tables, and clean tile floor",
+    "/images/clean-bathroom-soaking-tub-glass-shower.jpg": "Bathroom with a soaking tub under a glass-block window and a separate glass shower",
+    "/images/clean-shower-sliding-glass-door.jpg": "White walk-in shower with a sliding glass door and dark wood floor",
+    "/images/clean-bedroom-white-bedding.jpg": "Bedroom with fresh white bedding, a ceiling fan, and dark wood floors",
+    "/images/clean-hardwood-floors-empty-room.jpg": "Empty room with polished hardwood floors and white sliding barn doors",
 }
+
+# Photos renamed January 2027 to describe what they show: old name -> new name.
+# The build forwards the old addresses to the new ones, so keep these entries.
+IMAGE_RENAMES = {
+    "hero": "clean-kitchen-breakfast-bar",
+    "residential": "house-cleaning-columbus-ohio-living-room",
+    "recurring": "recurring-house-cleaning-columbus-ohio-living-room",
+    "deep-cleaning": "deep-cleaning-columbus-ohio-oven",
+    "move-out": "move-out-cleaning-columbus-ohio-empty-bedroom",
+    "commercial": "commercial-cleaning-columbus-ohio-salon",
+    "short-term": "airbnb-cleaning-columbus-ohio-kitchen",
+    "gallery-01": "clean-white-kitchen-gray-tile-backsplash",
+    "gallery-02": "clean-tile-walk-in-shower",
+    "gallery-03": "clean-white-shaker-kitchen",
+    "gallery-04": "clean-bathroom-stone-tile-tub",
+    "gallery-05": "clean-white-bathtub",
+    "gallery-06": "clean-double-sink-bathroom-vanity",
+    "gallery-07": "clean-living-room-leather-sectional",
+    "gallery-08": "clean-bathroom-soaking-tub-glass-shower",
+    "gallery-09": "clean-shower-sliding-glass-door",
+    "gallery-10": "clean-bedroom-white-bedding",
+    "gallery-11": "clean-hardwood-floors-empty-room",
+}
+# Photos in the homepage gallery (two across on phones).
+GALLERY_PHOTOS = {f"/images/{new}.jpg" for old, new in IMAGE_RENAMES.items() if old.startswith("gallery-")}
 
 # ============ PRICE SOURCES ============
 # Published market estimates, checked December 2026. Only P1 is
@@ -138,7 +163,7 @@ SERVICES = [
         "desc": "Standard house cleaning in Columbus, OH: kitchens, bathrooms, dusting, floors and a room-by-room checklist. Insured crews, free quotes. (614) 352-2588.",
         "eyebrow": "Our house cleaning services",
         "short": "Room-by-room cleaning for lived-in homes, one-time or on a schedule.",
-        "hero_img": "/images/residential.jpg",
+        "hero_img": "/images/house-cleaning-columbus-ohio-living-room.jpg",
         "form": "House cleaning",
         "intro": (
             "A standard house cleaning is the visit most homes need most often: kitchens and "
@@ -224,7 +249,7 @@ SERVICES = [
         "desc": "Recurring house cleaning in Columbus, OH: weekly, biweekly, or monthly visits with the same crew where possible. Free quotes. Call (614) 352-2588.",
         "eyebrow": "Our recurring house cleaning services",
         "short": "Weekly, biweekly, or monthly visits on a set schedule.",
-        "hero_img": "/images/recurring.jpg",
+        "hero_img": "/images/recurring-house-cleaning-columbus-ohio-living-room.jpg",
         "form": "Recurring house cleaning",
         "intro": (
             "Recurring house cleaning puts your home on a schedule: weekly, every other week, or "
@@ -307,7 +332,7 @@ SERVICES = [
         "desc": "Deep cleaning in Columbus, OH: inside appliances, baseboards, grout, vents, and everything a standard clean skips. Insured crews. Call (614) 352-2588.",
         "eyebrow": "Our deep cleaning services",
         "short": "Top-to-bottom detail cleaning for homes that need a reset.",
-        "hero_img": "/images/deep-cleaning.jpg",
+        "hero_img": "/images/deep-cleaning-columbus-ohio-oven.jpg",
         "form": "Deep cleaning",
         "intro": (
             "A deep clean is for homes that need more than maintenance: a first professional clean, "
@@ -387,7 +412,7 @@ SERVICES = [
         "desc": "Move-out and move-in cleaning in Columbus, OH: inside every cabinet, closet, and appliance in an empty home. For renters, sellers, buyers. (614) 352-2588.",
         "eyebrow": "Our move-out cleaning services",
         "short": "Empty-home cleaning for renters, sellers, buyers, and landlords.",
-        "hero_img": "/images/move-out.jpg",
+        "hero_img": "/images/move-out-cleaning-columbus-ohio-empty-bedroom.jpg",
         "form": "Move-in / Move-out",
         "intro": (
             "Move-out and move-in cleaning happens in an empty home, which means everything "
@@ -467,7 +492,7 @@ SERVICES = [
         "desc": "Commercial and office cleaning in Columbus, OH: offices, salons, retail, and medical suites, on evenings or weekends. Insured crews. (614) 352-2588.",
         "eyebrow": "Our commercial cleaning services",
         "short": "Offices, salons, retail, and medical suites on your schedule.",
-        "hero_img": "/images/commercial.jpg",
+        "hero_img": "/images/commercial-cleaning-columbus-ohio-salon.jpg",
         "form": "Commercial / office cleaning",
         "intro": (
             "Office and commercial cleaning for small and mid-sized spaces across the Columbus area: "
@@ -545,7 +570,7 @@ SERVICES = [
         "desc": "Airbnb and short-term rental turnover cleaning in Columbus, OH: linens, restocking, and guest-ready staging between stays. Call (614) 352-2588.",
         "eyebrow": "Our Airbnb cleaning services",
         "short": "Guest turnovers: clean, linens, restock, and staging.",
-        "hero_img": "/images/short-term.jpg",
+        "hero_img": "/images/airbnb-cleaning-columbus-ohio-kitchen.jpg",
         "form": "Airbnb / short-term rental",
         "intro": (
             "Turnover cleaning for Airbnb, VRBO, and furnished short-term rentals. Between check-out "

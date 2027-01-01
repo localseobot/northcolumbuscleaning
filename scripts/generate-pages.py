@@ -25,7 +25,7 @@ from site_data import (
     BASE, BUSINESS, COMBOS, EMAIL, FORM_OPTIONS, LOCATION_BY_SLUG, LOCATIONS,
     OLD_LOCATION_SLUGS, OLD_SERVICE_SLUGS, PHONE_DISPLAY, PHONE_E164, PHONE_SCHEMA,
     PRICE_SOURCES, SERVICE_BY_SLUG, SERVICES, TRUST, place_name,
-    GA4_ID, HERO_ALT, IMAGE_ALTS, MERGED_INTO, COMBO_TOWNS, BLOG_UNPUBLISHED, BLOCKED_LINK_DOMAINS,
+    GA4_ID, GALLERY_PHOTOS, HERO_ALT, IMAGE_ALTS, IMAGE_RENAMES, MERGED_INTO, COMBO_TOWNS, BLOG_UNPUBLISHED, BLOCKED_LINK_DOMAINS,
     JOBBER_ENABLED, JOBBER_EMBED_ID, JOBBER_PUBLIC_FORM_URL, JOBBER_EMBED_FORM_URL,
     JOBBER_EMBED_CSS, JOBBER_EMBED_JS,
 )
@@ -194,7 +194,7 @@ def business_node():
         "telephone": PHONE_SCHEMA,
         "email": EMAIL,
         "logo": {"@type": "ImageObject", "url": f"{BASE}/images/logo.svg"},
-        "image": f"{BASE}/images/hero.jpg",
+        "image": f"{BASE}/images/clean-kitchen-breakfast-bar.jpg",
         "description": (
             "House and commercial cleaning service for Columbus, Ohio and nearby suburbs: "
             "standard and recurring house cleaning, deep cleaning, move-in/move-out cleaning, "
@@ -295,7 +295,7 @@ def ga_snippet():
   <!-- /GA4 -->"""
 
 
-def head(title, desc, path, og_image="/images/hero.jpg", schema="", robots="index, follow", og_type="website", extra_head=""):
+def head(title, desc, path, og_image="/images/clean-kitchen-breakfast-bar.jpg", schema="", robots="index, follow", og_type="website", extra_head=""):
     canonical = url(path)
     t, d = esc(title), esc(desc)
     return f"""<!DOCTYPE html>
@@ -999,7 +999,7 @@ def location_page(n, posts_by_slug):
 {TRUST_LIST}
       </div>
       <div class="hero-visual">
-        {img('/images/hero.jpg', HERO_ALT, lazy=False, priority=True, sizes=HERO_SIZES)}
+        {img('/images/clean-kitchen-breakfast-bar.jpg', HERO_ALT, lazy=False, priority=True, sizes=HERO_SIZES)}
       </div>
     </div>
   </section>
@@ -1363,7 +1363,7 @@ def about_page():
 
   <section class="section">
     <div class="container narrow prose">
-      {photo_figure('/images/recurring.jpg', priority=True)}
+      {photo_figure('/images/recurring-house-cleaning-columbus-ohio-living-room.jpg', priority=True)}
       <h2>How we work</h2>
       <p>You call or send a short form. We talk through your space, what it needs, and how often you want cleaning, then give you a quote. Nothing is booked until you agree. After that, a crew arrives at the scheduled time with its own supplies and works through the checklist for your service.</p>
       <p>We&rsquo;re upfront about who does the work: cleanings are carried out by a vetted local cleaning team that works to our checklists and standards. Recurring customers get the same crew whenever possible, so the people in your home get to know it.</p>
@@ -1555,7 +1555,7 @@ def blog_post(p, posts):
         {
             "@type": "BlogPosting", "@id": url(path) + "#article", "headline": plain(p["title"])[:110],
             "description": plain(p["description"]), "datePublished": p["date_published"],
-            "dateModified": updated, "image": BASE + p.get("image", "/images/hero.jpg"),
+            "dateModified": updated, "image": BASE + p.get("image", "/images/clean-kitchen-breakfast-bar.jpg"),
             "author": {"@id": BIZ_ID}, "publisher": {"@id": BIZ_ID},
             "mainEntityOfPage": {"@id": url(path) + "#webpage"}, "inLanguage": "en-US",
             "articleSection": p.get("category", "Guides"),
@@ -1568,7 +1568,7 @@ def blog_post(p, posts):
     if svc:
         svc_line = f'<p>Want it handled for you? See our <a href="/services/{svc["slug"]}">{svc["label"].lower()} service</a> or <a href="/locations">find your town</a>.</p>'
 
-    return f"""{head(title, p['description'], path, og_image=p.get('image', '/images/hero.jpg'), schema=graph(*nodes), og_type='article')}
+    return f"""{head(title, p['description'], path, og_image=p.get('image', '/images/clean-kitchen-breakfast-bar.jpg'), schema=graph(*nodes), og_type='article')}
 {topbar()}
 {header()}
 
@@ -1580,7 +1580,7 @@ def blog_post(p, posts):
         <span class="eyebrow">{p.get('category', 'Guides')}</span>
         <h1>{p['title']}</h1>
         <p class="blog-meta">By <a href="/about">{BRAND}</a> &middot; {dates} &middot; {read_minutes(p['body'])} min read</p>
-        {photo_figure(p.get('image', '/images/hero.jpg'), priority=True)}
+        {photo_figure(p.get('image', '/images/clean-kitchen-breakfast-bar.jpg'), priority=True)}
 {p['body']}
         <aside class="about-guide">
           <h2>About this guide</h2>
@@ -1689,7 +1689,7 @@ def migrate_legacy_posts():
             "date_published": data.get("datePublished", "2026-10-21"),
             "category": "Home care tips",
             "service": service,
-            "image": data.get("image", BASE + "/images/hero.jpg").replace("https://northcolumbuscleaning.com", "").replace(BASE, ""),
+            "image": data.get("image", BASE + "/images/clean-kitchen-breakfast-bar.jpg").replace("https://northcolumbuscleaning.com", "").replace(BASE, ""),
             "summary": desc,
             "legacy": True,
             "faq": [],
@@ -1776,6 +1776,8 @@ def write_vercel_json(rmap):
     ]
     redirects += [{"source": s, "destination": d, "statusCode": 301} for s, d in MANUAL_REDIRECTS]
     redirects += [{"source": s, "destination": d, "statusCode": 301} for s, d in sorted(rmap.items())]
+    redirects += [{"source": f"/images/{old}{ext}", "destination": f"/images/{new}{ext}", "statusCode": 301}
+                  for old, new in IMAGE_RENAMES.items() for ext in (".jpg", ".webp", "-640.webp")]
     cfg["redirects"] = redirects
     p.write_text(json.dumps(cfg, indent=2) + "\n")
     print(f"  wrote vercel.json ({len(redirects)} redirects)")
@@ -1828,7 +1830,7 @@ def refresh_sources(page):
     """Rewrite the WebP <source> in front of each photo to the current format."""
     def sub(m):
         src = "/" + m.group(2).lstrip("/")
-        sizes = GALLERY_SIZES if src.startswith("/images/gallery-") else CARD_SIZES
+        sizes = GALLERY_SIZES if src in GALLERY_PHOTOS else CARD_SIZES
         return (webp_source(src, sizes) or m.group(1)) + m.group(0)[len(m.group(1)):]
     return re.sub(r'(<source [^>]*type="image/webp" />)<img src="([^"]+\.jpe?g)"', sub, page)
 

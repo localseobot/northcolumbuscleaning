@@ -918,6 +918,276 @@
       "source": "/services/short-term-rental-cleaning/worthington",
       "destination": "/locations/worthington",
       "statusCode": 301
+    },
+    {
+      "source": "/images/hero.jpg",
+      "destination": "/images/clean-kitchen-breakfast-bar.jpg",
+      "statusCode": 301
+    },
+    {
+      "source": "/images/hero.webp",
+      "destination": "/images/clean-kitchen-breakfast-bar.webp",
+      "statusCode": 301
+    },
+    {
+      "source": "/images/hero-640.webp",
+      "destination": "/images/clean-kitchen-breakfast-bar-640.webp",
+      "statusCode": 301
+    },
+    {
+      "source": "/images/residential.jpg",
+      "destination": "/images/house-cleaning-columbus-ohio-living-room.jpg",
+      "statusCode": 301
+    },
+    {
+      "source": "/images/residential.webp",
+      "destination": "/images/house-cleaning-columbus-ohio-living-room.webp",
+      "statusCode": 301
+    },
+    {
+      "source": "/images/residential-640.webp",
+      "destination": "/images/house-cleaning-columbus-ohio-living-room-640.webp",
+      "statusCode": 301
+    },
+    {
+      "source": "/images/recurring.jpg",
+      "destination": "/images/recurring-house-cleaning-columbus-ohio-living-room.jpg",
+      "statusCode": 301
+    },
+    {
+      "source": "/images/recurring.webp",
+      "destination": "/images/recurring-house-cleaning-columbus-ohio-living-room.webp",
+      "statusCode": 301
+    },
+    {
+      "source": "/images/recurring-640.webp",
+      "destination": "/images/recurring-house-cleaning-columbus-ohio-living-room-640.webp",
+      "statusCode": 301
+    },
+    {
+      "source": "/images/deep-cleaning.jpg",
+      "destination": "/images/deep-cleaning-columbus-ohio-oven.jpg",
+      "statusCode": 301
+    },
+    {
+      "source": "/images/deep-cleaning.webp",
+      "destination": "/images/deep-cleaning-columbus-ohio-oven.webp",
+      "statusCode": 301
+    },
+    {
+      "source": "/images/deep-cleaning-640.webp",
+      "destination": "/images/deep-cleaning-columbus-ohio-oven-640.webp",
+      "statusCode": 301
+    },
+    {
+      "source": "/images/move-out.jpg",
+      "destination": "/images/move-out-cleaning-columbus-ohio-empty-bedroom.jpg",
+      "statusCode": 301
+    },
+    {
+      "source": "/images/move-out.webp",
+      "destination": "/images/move-out-cleaning-columbus-ohio-empty-bedroom.webp",
+      "statusCode": 301
+    },
+    {
+      "source": "/images/move-out-640.webp",
+      "destination": "/images/move-out-cleaning-columbus-ohio-empty-bedroom-640.webp",
+      "statusCode": 301
+    },
+    {
+      "source": "/images/commercial.jpg",
+      "destination": "/images/commercial-cleaning-columbus-ohio-salon.jpg",
+      "statusCode": 301
+    },
+    {
+      "source": "/images/commercial.webp",
+      "destination": "/images/commercial-cleaning-columbus-ohio-salon.webp",
+      "statusCode": 301
+    },
+    {
+      "source": "/images/commercial-640.webp",
+      "destination": "/images/commercial-cleaning-columbus-ohio-salon-640.webp",
+      "statusCode": 301
+    },
+    {
+      "source": "/images/short-term.jpg",
+      "destination": "/images/airbnb-cleaning-columbus-ohio-kitchen.jpg",
+      "statusCode": 301
+    },
+    {
+      "source": "/images/short-term.webp",
+      "destination": "/images/airbnb-cleaning-columbus-ohio-kitchen.webp",
+      "statusCode": 301
+    },
+    {
+      "source": "/images/short-term-640.webp",
+      "destination": "/images/airbnb-cleaning-columbus-ohio-kitchen-640.webp",
+      "statusCode": 301
+    },
+    {
+      "source": "/images/gallery-01.jpg",
+      "destination": "/images/clean-white-kitchen-gray-tile-backsplash.jpg",
+      "statusCode": 301
+    },
+    {
+      "source": "/images/gallery-01.webp",
+      "destination": "/images/clean-white-kitchen-gray-tile-backsplash.webp",
+      "statusCode": 301
+    },
+    {
+      "source": "/images/gallery-01-640.webp",
+      "destination": "/images/clean-white-kitchen-gray-tile-backsplash-640.webp",
+      "statusCode": 301
+    },
+    {
+      "source": "/images/gallery-02.jpg",
+      "destination": "/images/clean-tile-walk-in-shower.jpg",
+      "statusCode": 301
+    },
+    {
+      "source": "/images/gallery-02.webp",
+      "destination": "/images/clean-tile-walk-in-shower.webp",
+      "statusCode": 301
+    },
+    {
+      "source": "/images/gallery-02-640.webp",
+      "destination": "/images/clean-tile-walk-in-shower-640.webp",
+      "statusCode": 301
+    },
+    {
+      "source": "/images/gallery-03.jpg",
+      "destination": "/images/clean-white-shaker-kitchen.jpg",
+      "statusCode": 301
+    },
+    {
+      "source": "/images/gallery-03.webp",
+      "destination": "/images/clean-white-shaker-kitchen.webp",
+      "statusCode": 301
+    },
+    {
+      "source": "/images/gallery-03-640.webp",
+      "destination": "/images/clean-white-shaker-kitchen-640.webp",
+      "statusCode": 301
+    },
+    {
+      "source": "/images/gallery-04.jpg",
+      "destination": "/images/clean-bathroom-stone-tile-tub.jpg",
+      "statusCode": 301
+    },
+    {
+      "source": "/images/gallery-04.webp",
+      "destination": "/images/clean-bathroom-stone-tile-tub.webp",
+      "statusCode": 301
+    },
+    {
+      "source": "/images/gallery-04-640.webp",
+      "destination": "/images/clean-bathroom-stone-tile-tub-640.webp",
+      "statusCode": 301
+    },
+    {
+      "source": "/images/gallery-05.jpg",
+      "destination": "/images/clean-white-bathtub.jpg",
+      "statusCode": 301
+    },
+    {
+      "source": "/images/gallery-05.webp",
+      "destination": "/images/clean-white-bathtub.webp",
+      "statusCode": 301
+    },
+    {
+      "source": "/images/gallery-05-640.webp",
+      "destination": "/images/clean-white-bathtub-640.webp",
+      "statusCode": 301
+    },
+    {
+      "source": "/images/gallery-06.jpg",
+      "destination": "/images/clean-double-sink-bathroom-vanity.jpg",
+      "statusCode": 301
+    },
+    {
+      "source": "/images/gallery-06.webp",
+      "destination": "/images/clean-double-sink-bathroom-vanity.webp",
+      "statusCode": 301
+    },
+    {
+      "source": "/images/gallery-06-640.webp",
+      "destination": "/images/clean-double-sink-bathroom-vanity-640.webp",
+      "statusCode": 301
+    },
+    {
+      "source": "/images/gallery-07.jpg",
+      "destination": "/images/clean-living-room-leather-sectional.jpg",
+      "statusCode": 301
+    },
+    {
+      "source": "/images/gallery-07.webp",
+      "destination": "/images/clean-living-room-leather-sectional.webp",
+      "statusCode": 301
+    },
+    {
+      "source": "/images/gallery-07-640.webp",
+      "destination": "/images/clean-living-room-leather-sectional-640.webp",
+      "statusCode": 301
+    },
+    {
+      "source": "/images/gallery-08.jpg",
+      "destination": "/images/clean-bathroom-soaking-tub-glass-shower.jpg",
+      "statusCode": 301
+    },
+    {
+      "source": "/images/gallery-08.webp",
+      "destination": "/images/clean-bathroom-soaking-tub-glass-shower.webp",
+      "statusCode": 301
+    },
+    {
+      "source": "/images/gallery-08-640.webp",
+      "destination": "/images/clean-bathroom-soaking-tub-glass-shower-640.webp",
+      "statusCode": 301
+    },
+    {
+      "source": "/images/gallery-09.jpg",
+      "destination": "/images/clean-shower-sliding-glass-door.jpg",
+      "statusCode": 301
+    },
+    {
+      "source": "/images/gallery-09.webp",
+      "destination": "/images/clean-shower-sliding-glass-door.webp",
+      "statusCode": 301
+    },
+    {
+      "source": "/images/gallery-09-640.webp",
+      "destination": "/images/clean-shower-sliding-glass-door-640.webp",
+      "statusCode": 301
+    },
+    {
+      "source": "/images/gallery-10.jpg",
+      "destination": "/images/clean-bedroom-white-bedding.jpg",
+      "statusCode": 301
+    },
+    {
+      "source": "/images/gallery-10.webp",
+      "destination": "/images/clean-bedroom-white-bedding.webp",
+      "statusCode": 301
+    },
+    {
+      "source": "/images/gallery-10-640.webp",
+      "destination": "/images/clean-bedroom-white-bedding-640.webp",
+      "statusCode": 301
+    },
+    {
+      "source": "/images/gallery-11.jpg",
+      "destination": "/images/clean-hardwood-floors-empty-room.jpg",
+      "statusCode": 301
+    },
+    {
+      "source": "/images/gallery-11.webp",
+      "destination": "/images/clean-hardwood-floors-empty-room.webp",
+      "statusCode": 301
+    },
+    {
+      "source": "/images/gallery-11-640.webp",
+      "destination": "/images/clean-hardwood-floors-empty-room-640.webp",
+      "statusCode": 301
     }
   ]
 }
