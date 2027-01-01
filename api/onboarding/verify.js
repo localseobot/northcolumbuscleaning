@@ -2,7 +2,7 @@
 //
 // POST { email, code }
 // On success, clears the stored code, sets a fresh nonce, and returns a signed
-// onboarding token (24h) that the page uses for the existing state/w9/
+// onboarding token (24h) that the page uses for the existing state/w9/coi/
 // agreement/checklist endpoints.
 
 import { ghl } from "../_lib/ghl.js";

@@ -310,6 +310,7 @@ the buyer answering the calls, there is no transcript of ours to audit.
 
 ```sh
 node scripts/test-lead-model.mjs
+node scripts/test-onboarding.mjs
 ```
 
 Covers the billing arithmetic in both pricing modes, month grouping, the
@@ -382,9 +383,16 @@ A cleaner gets the onboarding link from GoHighLevel + this app:
    `contactId`, `email`, or `phone`. That mints `/onboard?t=<token>`, texts it
    from the internal cleaner line `(614) 714-3794`, and emails it through
    Resend. The token lasts 14 days.
-3. The cleaner completes a W-9, signs the contractor agreement, and confirms
-   they reviewed the checklist. Those steps post to `/api/onboarding/w9`,
-   `/api/onboarding/agreement`, and `/api/onboarding/checklist`.
+3. The cleaner completes a W-9, uploads a current certificate of insurance,
+   signs the contractor agreement, and confirms they reviewed the checklist.
+   Those steps post to `/api/onboarding/w9`, `/api/onboarding/coi`,
+   `/api/onboarding/agreement`, and `/api/onboarding/checklist`. Onboarding
+   does not complete until the certificate is on file. The GHL contact
+   record stores the same kind of status the W-9 uses: a done flag, the
+   Drive link, insurer name, policy expiration, and a verification flag.
+
+Before deploying the insurance step, create the GHL contact custom fields
+and set `GDRIVE_COI_FOLDER_ID` (see `scripts/setup-onboarding-coi.mjs`).
 
 Self-serve on `/onboard` (email + 6-digit code) only works when the contact is
 tagged `onboarding:eligible`. That tag used to be set by `api/provider-sync.js`

@@ -1,7 +1,7 @@
 // One-time passcode (OTP) helpers for self-serve onboarding.
 //
 // The provider proves they control the email/phone on file before they can
-// submit a W-9 / sign the agreement. No DB: we store a salted HASH of the code
+// submit a W-9 / certificate of insurance / sign the agreement. No DB: we store a salted HASH of the code
 // (never the code itself) on the GHL contact, packed with an expiry and an
 // attempt counter, in the onboarding_otp custom field as "hash:exp:attempts".
 //

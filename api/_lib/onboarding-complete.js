@@ -2,7 +2,7 @@
 //
 // Called after every task submission. Re-fetches the contact fresh from GHL
 // (single source of truth — avoids acting on a stale in-memory copy), and if
-// all three tasks are done AND we haven't already finished, fires the
+// all four tasks are done AND we haven't already finished, fires the
 // completion sequence exactly once:
 //   1. set onboarding_complete = "yes" FIRST (shrinks the double-fire window)
 //   2. move the Recruitment opportunity to "Onboarded Applicant"
@@ -16,13 +16,13 @@
 import { ghl } from "./ghl.js";
 import { sendSlack } from "./slack.js";
 import {
-  CONTACT_ONBOARDING_W9_DONE,
-  CONTACT_ONBOARDING_AGREEMENT_DONE,
-  CONTACT_ONBOARDING_CHECKLIST_DONE,
   CONTACT_ONBOARDING_COMPLETE,
+  missingOnboardingTasks,
   readContactField,
   isYes,
+  contactHasCoiOnFile,
 } from "./onboarding-fields.js";
+import { resolveCoiFieldIds } from "./onboarding-coi-fields.js";
 
 export const RECRUITMENT_PIPELINE_ID = "MG4rWvwS5GaUT2jSJHdQ";
 export const STAGE_APPLICANT_FOR_INTERVIEW = "cac9a533-e524-448e-b11f-e98beafc64e0";
@@ -49,10 +49,17 @@ export async function completeIfDone(contactId) {
     return { status: "already" };
   }
 
-  const w9 = isYes(readContactField(contact, CONTACT_ONBOARDING_W9_DONE));
-  const agreement = isYes(readContactField(contact, CONTACT_ONBOARDING_AGREEMENT_DONE));
-  const checklist = isYes(readContactField(contact, CONTACT_ONBOARDING_CHECKLIST_DONE));
-  if (!(w9 && agreement && checklist)) {
+  let coiIds = {};
+  try {
+    coiIds = await resolveCoiFieldIds();
+  } catch (_) {
+    // If the COI fields cannot be resolved, treat insurance as missing so
+    // onboarding cannot complete without a stored certificate.
+  }
+  const missing = missingOnboardingTasks(contact, {
+    coiDone: contactHasCoiOnFile(contact, coiIds),
+  });
+  if (missing.length) {
     return { status: "pending" };
   }
 
@@ -120,7 +127,7 @@ export async function completeIfDone(contactId) {
       type: "section",
       text: {
         type: "mrkdwn",
-        text: "Onboarding complete — W-9, signed contractor agreement, and checklist review are all done.",
+        text: "Onboarding complete — W-9, certificate of insurance, signed contractor agreement, and checklist review are all done.",
       },
     },
   ];
